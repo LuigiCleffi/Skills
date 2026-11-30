@@ -28,7 +28,7 @@ These are heuristics, not laws. Each finding should explain the concrete cost to
 
 ## Output format
 
-When `review` (comes with `npx skills-code-kit`) is installed, follow its finding structure, severity levels and coverage section, and put the heuristic code in each finding title (for example `[Medium] G5 Duplication`). Otherwise give a two-or-three-sentence summary, then findings ordered by importance (code, location, what, why it matters, suggested fix), then smaller nits grouped as one-liners, then one or two lines on what's good.
+When `review` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`) is installed, follow its finding structure, severity levels and coverage section, and put the heuristic code in each finding title (for example `[Medium] G5 Duplication`). Otherwise give a two-or-three-sentence summary, then findings ordered by importance (code, location, what, why it matters, suggested fix), then smaller nits grouped as one-liners, then one or two lines on what's good.
 
 Keep each finding tight. Don't report the same root cause under several codes; give the primary code and mention related ones in passing.
 

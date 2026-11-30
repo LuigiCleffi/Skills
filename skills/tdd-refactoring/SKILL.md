@@ -162,6 +162,6 @@ Reverse it when a field is used by only one method.
 - `../tdd-design-patterns/SKILL.md`: the patterns these refactorings lead to (Composite, Imposter, Template Method).
 - `../tdd-green-bar-patterns/SKILL.md`: One to Many and getting to green before refactoring.
 - `../tdd-mastering-tdd/SKILL.md`: how big refactoring steps should be.
-- `tdd-how-suite-it-is` (comes with `npx skills-code-kit`): Migrate Data in practice (single test to suite).
+- `tdd-how-suite-it-is` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`): Migrate Data in practice (single test to suite).
 - `../clean-code-functions/SKILL.md`: small methods, short parameter lists.
 - `../clean-code-legacy-refactoring/SKILL.md`: refactoring code that has few tests.

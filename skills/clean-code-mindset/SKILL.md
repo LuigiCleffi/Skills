@@ -21,7 +21,7 @@ This skill is the "why" behind the rest of the clean-code skills. It helps the A
 
 ## What clean code looks like
 
-The qualities of clean code and why mess slows delivery are described in `CleanCode/README.md` (comes with `npx skills-code-kit`) (sections 2–5). Three qualities from the book add to that list:
+The qualities of clean code and why mess slows delivery are described in `CleanCode/README.md` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`) (sections 2–5). Three qualities from the book add to that list:
 
 - **Tested.** Code without tests isn't clean, however elegant.
 - **Shows care.** It looks like someone who cared wrote it, and there's nothing obvious left to improve.
@@ -44,4 +44,4 @@ Leave the code a little cleaner than you found it. Small acts count: rename a mi
 
 ## Related skills
 
-The concrete rules live in the other Clean Code skills, listed in `CleanCode/README.md` (comes with `npx skills-code-kit`).
+The concrete rules live in the other Clean Code skills, listed in `CleanCode/README.md` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`).

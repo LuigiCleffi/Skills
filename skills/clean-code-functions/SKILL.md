@@ -33,7 +33,7 @@ A switch or if-chain on a type code inherently does N things, and it tends to be
 
 ## 5. Descriptive names
 
-A small function that does one thing is easy to name well. Prefer a long, descriptive name to a short, cryptic one or a comment, and use the same verbs and nouns across related functions (`include_setup_pages`, `include_suite_setup_page`, `include_setup_page`). General naming rules live in `CleanCode/MeaningfulNames/ROOT.md` (comes with `npx skills-code-kit`).
+A small function that does one thing is easy to name well. Prefer a long, descriptive name to a short, cryptic one or a comment, and use the same verbs and nouns across related functions (`include_setup_pages`, `include_suite_setup_page`, `include_setup_page`). General naming rules live in `CleanCode/MeaningfulNames/ROOT.md` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`).
 
 ## 6. Arguments
 
