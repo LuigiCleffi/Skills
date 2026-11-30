@@ -120,6 +120,38 @@ details { background: var(--surface); border: 1px solid var(--border); border-ra
 details summary { cursor: pointer; font-weight: 600; }
 details p { margin: 10px 0 0; color: var(--muted); }
 .theme-toggle { margin-top: 24px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--muted); font: 13px var(--sans); cursor: pointer; }
+.pipeline { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin: 20px 0; }
+.modes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.modes button { padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font: 14px var(--sans); cursor: pointer; }
+.modes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.modes .hint { flex-basis: 100%; color: var(--muted); font-size: 14px; }
+.track-wrap { position: relative; overflow-x: auto; padding: 14px 2px 10px; scrollbar-width: thin; }
+.track { position: relative; display: flex; gap: 6px; width: max-content; min-width: 100%; }
+.track::before { content: ""; position: absolute; left: 14px; right: 14px; top: 13px; height: 2px; background: var(--border); }
+.track .progress { position: absolute; left: 14px; top: 13px; height: 2px; width: 0; background: var(--accent); transition: width 0.6s ease; }
+.track .marker { position: absolute; top: 3px; left: 0; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); transition: left 0.6s ease; animation: pulse 1.8s ease-out infinite; pointer-events: none; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+.stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 92px; padding: 0; border: 0; background: none; color: var(--muted); font: 12.5px/1.3 var(--sans); text-align: center; cursor: pointer; }
+.stage .dot { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); font-weight: 700; font-size: 12px; transition: background 0.3s, border-color 0.3s, color 0.3s; }
+.stage.optional .dot { border-style: dashed; }
+.stage.passed .dot { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.stage[aria-current="step"] { color: var(--text); font-weight: 600; }
+.stage[aria-current="step"] .dot { background: transparent; border-color: transparent; color: var(--surface); }
+.stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.stage-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.stage-detail .pane { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--bg); }
+.stage-detail h3 { margin: 0 0 8px; font-size: 16px; }
+.stage-detail dl { margin: 0; font-size: 15px; }
+.stage-detail dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 10px; }
+.stage-detail dt:first-child { margin-top: 0; }
+.stage-detail dd { margin: 2px 0 0; }
+.stage-detail .next { border-color: var(--accent); background: var(--accent-soft); }
+.say { display: flex; align-items: flex-start; gap: 8px; margin-top: 6px; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 10px 10px 10px 12px; font-size: 14.5px; }
+.say span { flex: 1; font-style: italic; }
+.controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.controls button { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: 14px var(--sans); cursor: pointer; }
+.controls button:disabled { opacity: 0.45; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .track .marker { animation: none; } .track .marker, .track .progress { transition: none; } }
 footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
 @media (max-width: 860px) {
   .layout { grid-template-columns: 1fr; gap: 0; padding: 0 16px; }
@@ -139,6 +171,7 @@ footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border
       <li><a href="#quick-start">Quick start</a></li>
       <li><a href="#choose">Choose your groups</a></li>
       <li><a href="#flow">How a feature flows</a></li>
+      <li><a href="#pipeline">Pipeline guide</a></li>
       <li><a href="#architecture">Architecture with you</a></li>
       <li><a href="#harness">The harness</a></li>
       <li><a href="#prompts">What to type</a></li>
@@ -217,6 +250,59 @@ npx skills add LuigiCleffi/Skills --skill tdd-green-bar-patterns</code></pre>
         <li><b>Review and QA</b><span>Review the whole diff, then run every acceptance criterion and edge case for real, with evidence.</span></li>
         <li><b>Code review, pull request, finish</b><span>A fresh-session review of the committed diff, a pull request a person reviews in minutes, and cleanup after the merge.</span></li>
       </ol>
+    </section>
+
+    <section id="pipeline">
+      <h2>Pipeline guide: what comes next</h2>
+      <p>You do not need the Scrum team to follow the flow. Run the stages yourself with the <code>/kit-*</code> commands, or let the harness run them all. Pick the kind of change, then click the stage you just finished: the guide shows what that stage leaves behind, how you know it is done, and exactly what to type next.</p>
+      <div class="pipeline" id="pipeline-guide">
+        <div class="modes" role="group" aria-label="Kind of change">
+          <button type="button" data-mode="feature" aria-pressed="true">Feature</button>
+          <button type="button" data-mode="fix" aria-pressed="false">Fix</button>
+          <button type="button" data-mode="chore" aria-pressed="false">Chore</button>
+          <span class="hint" id="mode-hint"></span>
+        </div>
+        <div class="track-wrap"><div class="track" id="track" role="list" aria-label="Pipeline stages"><div class="progress" id="progress"></div><div class="marker" id="marker" aria-hidden="true"></div></div></div>
+        <div class="stage-detail" aria-live="polite">
+          <div class="pane">
+            <h3 id="now-title"></h3>
+            <dl>
+              <dt>Start it with</dt><dd><code id="now-cmd"></code> or in plain words:<div class="say"><span id="now-say"></span><button class="copy" type="button" id="now-copy">Copy</button></div></dd>
+              <dt>It leaves behind</dt><dd id="now-record"></dd>
+              <dt>It is done when</dt><dd id="now-done"></dd>
+            </dl>
+          </div>
+          <div class="pane next">
+            <h3 id="next-title"></h3>
+            <dl id="next-body">
+              <dt>Type this next</dt><dd><code id="next-cmd"></code> or in plain words:<div class="say"><span id="next-say"></span><button class="copy" type="button" id="next-copy">Copy</button></div></dd>
+              <dt>Why it comes next</dt><dd id="next-why"></dd>
+            </dl>
+          </div>
+        </div>
+        <div class="controls">
+          <button type="button" id="stage-prev">Previous stage</button>
+          <button type="button" id="stage-next">Next stage</button>
+          <button type="button" id="stage-play" aria-pressed="false">Play the walkthrough</button>
+        </div>
+      </div>
+      <h3>Automate the whole run</h3>
+      <p>To have the agent walk the pipeline for you, install <code>harness</code> and type <code>/kit-run add a refund button to the order page</code>, or ask in plain words: <span class="prompt">"Run the harness for: add a refund button to the order page."</span> It classifies the change as a feature, fix, or chore, runs only the stages that kind needs, stops whenever a question is yours to answer, and records each stage in <code>docs/harness/</code>. At any point, type <code>/kit-next</code>, ask <span class="prompt">"Where are we in the pipeline?"</span>, or run <code>node harness/gate.mjs status</code> to see what is done and what is next.</p>
+      <h3>The <code>/kit-*</code> commands</h3>
+      <p>For Claude Code and OpenCode, the installer adds one slash command per installed stage. Each runs its stage and ends by telling you the next command to type, so after <code>/kit-plan</code> you are told to run <code>/kit-research</code> when the domain needs it, or else <code>/kit-spec</code>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>/kit-next</code></td><td>Says where the work stands and what to type next. Only reads.</td></tr>
+          <tr><td><code>/kit-run</code></td><td>Runs the whole pipeline through the harness, stopping at your questions.</td></tr>
+          <tr><td><code>/kit-explore</code> · <code>/kit-plan</code> · <code>/kit-research</code> · <code>/kit-spec</code></td><td>From an idea to a checked specification.</td></tr>
+          <tr><td><code>/kit-strategy</code> · <code>/kit-architecture</code> · <code>/kit-domain</code> · <code>/kit-scenarios</code> · <code>/kit-uiux</code></td><td>Design before code; each runs only when it applies.</td></tr>
+          <tr><td><code>/kit-build</code> · <code>/kit-review</code> · <code>/kit-qa</code> · <code>/kit-code-review</code></td><td>Build test first, then review and prove it.</td></tr>
+          <tr><td><code>/kit-pr</code> · <code>/kit-finish</code></td><td>Open the pull request, then clean up after the merge.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Only the stages you installed get a command. Pass <code>--commands claude,opencode</code> to choose the tools, or <code>--commands none</code> to leave them out. With the <a href="#mcp">MCP server</a>, the workflows are also prompts, such as <code>/mcp__skills-code-kit__architecture</code> in Claude Code.</p>
+      <div class="callout"><p>Want roles and sprints instead? Install <code>scrum</code> and the PO, PM, and Tech Lead run these same stages for you, ceremony by ceremony. A single fix or small feature never opens a sprint.</p></div>
     </section>
 
     <section id="architecture">
@@ -419,6 +505,141 @@ npx skills-code-kit verify      # what was edited, deleted, or is outdated since
       applyFilter();
     });
   });
+
+
+  var STAGES = [
+    { id: "explore", cmd: "/kit-explore", name: "Explore", modes: ["feature"], optional: true, say: "I have an idea: what if customers could pause their subscription instead of cancelling?", record: "A short note: the real problem, an honest objection, options, and a decision.", done: "You decided to go ahead, wait, or drop the idea.", why: "Only an idea you decided to pursue is worth planning." },
+    { id: "plan", cmd: "/kit-plan", name: "Plan", modes: ["feature"], say: "Plan this feature: customers can pause their subscription for up to three months.", record: "The product plan: goals, users, scope, and success criteria, with no stack chosen.", done: "The plan says Open Questions: None.", why: "Every later stage reads the plan instead of the chat." },
+    { id: "research", cmd: "/kit-research", name: "Research", modes: ["feature"], optional: true, say: "Research the rules for pausing subscriptions in Brazil before we write the spec.", record: "Cited research notes and proposed business rules.", done: "You confirmed or rejected each proposed rule.", why: "The spec should only state rules you confirmed." },
+    { id: "spec", cmd: "/kit-spec", name: "Specification", modes: ["feature", "fix"], fixOptional: true, say: "Write the specification for the pause feature, with acceptance criteria.", record: "SpecifyRequirements.md: testable requirements and acceptance criteria, in slices.", done: "Every requirement has acceptance criteria someone can test.", why: "The checklist catches gaps before anyone designs or builds." },
+    { id: "checklist", cmd: "/kit-spec", name: "Checklist", modes: ["feature"], say: "Check the pause specification against the checklist.", record: "The completed checklist, every item Ready.", done: "No item is left open.", why: "Design should start from a spec that holds together." },
+    { id: "reproduce", cmd: "/kit-build", name: "Reproduce", modes: ["fix"], say: "The discount is applied twice in the cart; write a failing test first.", record: "A failing test, or exact steps that show the bug.", done: "The test fails for the reason the bug report gives.", why: "A fix is only proven by a test that failed before it." },
+    { id: "strategy", cmd: "/kit-strategy", name: "Strategy", modes: ["feature"], optional: true, say: "Review the pause specification as a strategy: is it the right bet for the right customer?", record: "StrategyBrief.md: positioning, first release, and a metric.", done: "You agreed on the first release and how to measure it.", why: "Architecture should serve the release you chose." },
+    { id: "architecture", cmd: "/kit-architecture", name: "Architecture", modes: ["feature"], optional: true, say: "The plan is done; help me choose the architecture and stack.", record: "docs/architecture/Architecture.md and one ADR per decision.", done: "You confirmed every choice, or the stage was skipped because the ADRs already cover it.", why: "The domain model lives inside the structure you picked." },
+    { id: "ddd", cmd: "/kit-domain", name: "Domain model", modes: ["feature", "fix"], optional: true, say: "Model the aggregates and invariants for subscription pauses.", record: "DomainModel.md and glossary terms.", done: "Every rule in the spec has a home in the model.", why: "Scenarios use the model's words." },
+    { id: "bdd", cmd: "/kit-scenarios", name: "Scenarios", modes: ["feature"], say: "Write the Gherkin scenarios for pausing a subscription.", record: "Feature files with failing scenarios.", done: "Each acceptance criterion has a scenario that runs and fails.", why: "They are the outer loop the build makes pass." },
+    { id: "uiux", cmd: "/kit-uiux", name: "UI/UX", modes: ["feature"], optional: true, say: "Decide the screens, states, and accessibility for pausing a subscription.", record: "UIUXDecisions.md: flows, screens in every state, copy.", done: "Every screen has its empty, loading, error, and success states decided.", why: "The build needs to know what each screen shows." },
+    { id: "gates", cmd: "/kit-build", name: "Knowledge and ADR gates", modes: ["feature", "fix", "chore"], say: "Check the business rules and ADRs that govern this change.", record: "The rules and decisions consulted, named in the run.", done: "Every rule and decision the change touches was read or recorded.", why: "Code should follow earlier decisions, not re-make them." },
+    { id: "build", cmd: "/kit-build", name: "Build with TDD", modes: ["feature", "fix", "chore"], say: "Build it test first, task by task.", record: "Code, tests, and the commands that prove each task.", done: "Every scenario and test passes.", why: "A second look catches what the author cannot see." },
+    { id: "review", cmd: "/kit-review", name: "Review", modes: ["feature", "fix", "chore"], say: "Review the whole diff against our standards.", record: "Findings, each fixed or reported.", done: "No finding is left open.", why: "QA proves it works for real, not only in tests." },
+    { id: "qa", cmd: "/kit-qa", name: "QA", modes: ["feature", "fix"], say: "Run every acceptance criterion and give me the evidence.", record: "A QA report with Verdict: PASS.", done: "Every criterion and edge case ran for real, with evidence.", why: "The committed diff gets a reviewer with fresh eyes." },
+    { id: "code-review", cmd: "/kit-code-review", name: "Code review", modes: ["feature", "fix"], say: "From a fresh session: review the diff from main to HEAD against our standards and the spec.", record: "A review of the committed diff.", done: "Blocking findings are fixed.", why: "Only reviewed work goes up for a person to merge." },
+    { id: "pr", cmd: "/kit-pr", name: "Pull request", modes: ["feature", "fix", "chore"], say: "Open the pull request and watch CI until it is green.", record: "A pull request a person reviews in minutes.", done: "CI is green and a person approved it.", why: "After the merge, the run closes and the branch is cleaned up." },
+    { id: "finish", cmd: "/kit-finish", name: "Finish", modes: ["feature", "fix", "chore"], say: "The pull request is merged; finish the run.", record: "The run closed, the worktree and merged branches removed, lessons kept.", done: "The change landed and nothing is left open.", why: "" }
+  ];
+  var HINTS = {
+    feature: "New or changed behavior someone will notice. Stages with a dashed circle run only when they apply.",
+    fix: "Behavior is wrong against an existing spec or rule: reproduce it, then fix it. Stages with a dashed circle run only when they apply.",
+    chore: "No behavior change, such as dependencies or refactoring under green tests."
+  };
+
+  var guide = document.getElementById("pipeline-guide");
+  if (guide) {
+    var track = document.getElementById("track");
+    var marker = document.getElementById("marker");
+    var progress = document.getElementById("progress");
+    var playButton = document.getElementById("stage-play");
+    var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var mode = "feature", index = 0, visible = [], timer = null, touched = false;
+
+    function isOptional(stage) { return stage.optional || (mode === "fix" && stage.fixOptional); }
+
+    function render() {
+      visible = STAGES.filter(function (stage) { return stage.modes.indexOf(mode) !== -1; });
+      track.querySelectorAll(".stage").forEach(function (node) { node.remove(); });
+      visible.forEach(function (stage, position) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "stage" + (isOptional(stage) ? " optional" : "");
+        button.setAttribute("role", "listitem");
+        button.innerHTML = '<span class="dot">' + (position + 1) + '</span><span></span>';
+        button.lastChild.textContent = stage.name;
+        if (isOptional(stage)) button.setAttribute("aria-label", stage.name + ", when it applies");
+        button.addEventListener("click", function () { stop(); select(position); });
+        track.appendChild(button);
+      });
+      document.getElementById("mode-hint").textContent = HINTS[mode];
+      select(Math.min(index, visible.length - 1));
+    }
+
+    function select(position) {
+      index = position;
+      var nodes = track.querySelectorAll(".stage");
+      nodes.forEach(function (node, i) {
+        node.classList.toggle("passed", i < index);
+        if (i === index) node.setAttribute("aria-current", "step"); else node.removeAttribute("aria-current");
+      });
+      var current = nodes[index];
+      var center = current.offsetLeft + current.offsetWidth / 2;
+      marker.style.left = center + "px";
+      progress.style.width = Math.max(0, center - 14) + "px";
+      var wrap = track.parentNode;
+      if (center < wrap.scrollLeft + 40 || center > wrap.scrollLeft + wrap.clientWidth - 40) {
+        wrap.scrollTo({ left: center - wrap.clientWidth / 2, behavior: reduceMotion ? "auto" : "smooth" });
+      }
+
+      var stage = visible[index], next = visible[index + 1];
+      document.getElementById("now-title").textContent = "You are at " + (index + 1) + ". " + stage.name;
+      document.getElementById("now-cmd").textContent = stage.cmd;
+      document.getElementById("now-say").textContent = "\u201c" + stage.say + "\u201d";
+      document.getElementById("now-copy").setAttribute("data-copy", stage.say);
+      document.getElementById("now-record").textContent = stage.record;
+      document.getElementById("now-done").textContent = stage.done;
+      var nextBody = document.getElementById("next-body");
+      if (next) {
+        document.getElementById("next-title").textContent = "Next: " + (index + 2) + ". " + next.name + (isOptional(next) ? ", when it applies" : "");
+        document.getElementById("next-cmd").textContent = next.cmd;
+        document.getElementById("next-say").textContent = "\u201c" + next.say + "\u201d";
+        document.getElementById("next-copy").setAttribute("data-copy", next.say);
+        document.getElementById("next-why").textContent = stage.why + (isOptional(next) ? " If it does not apply, skip to the stage after it and say why." : "");
+        nextBody.hidden = false;
+      } else {
+        document.getElementById("next-title").textContent = "That is the whole pipeline. Bring the next request.";
+        nextBody.hidden = true;
+      }
+      document.getElementById("stage-prev").disabled = index === 0;
+      document.getElementById("stage-next").disabled = index === visible.length - 1;
+    }
+
+    function stop() {
+      touched = true;
+      clearInterval(timer); timer = null;
+      playButton.setAttribute("aria-pressed", "false");
+      playButton.textContent = "Play the walkthrough";
+    }
+    function play() {
+      if (index === visible.length - 1) select(0);
+      playButton.setAttribute("aria-pressed", "true");
+      playButton.textContent = "Pause the walkthrough";
+      timer = setInterval(function () {
+        if (index >= visible.length - 1) { stop(); return; }
+        select(index + 1);
+      }, 2400);
+    }
+
+    guide.querySelectorAll(".modes button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        stop();
+        mode = button.dataset.mode;
+        guide.querySelectorAll(".modes button").forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
+        index = 0;
+        render();
+      });
+    });
+    document.getElementById("stage-prev").addEventListener("click", function () { stop(); select(index - 1); });
+    document.getElementById("stage-next").addEventListener("click", function () { stop(); select(index + 1); });
+    playButton.addEventListener("click", function () { if (timer) stop(); else play(); });
+    window.addEventListener("resize", function () { select(index); });
+
+    render();
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries, observer) {
+        if (!entries[0].isIntersecting) return;
+        observer.disconnect();
+        if (!touched) play();
+      }, { threshold: 0.5 }).observe(guide);
+    }
+  }
 
   var links = document.querySelectorAll("nav.toc li a");
   var sections = Array.prototype.map.call(links, function (link) { return document.querySelector(link.getAttribute("href")); });
