@@ -1,6 +1,6 @@
 {
   "name": "skills-code-kit",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Installs agent instructions, a stage-gated harness, safety guards, and QA workflows into your project, for Claude Code, Codex, OpenCode, and any MCP client.",
   "scripts": {
     "build": "tsc",
@@ -43,7 +43,7 @@
   "bugs": {
     "url": "https://github.com/LuigiCleffi/Skills/issues"
   },
-  "homepage": "https://github.com/LuigiCleffi/Skills#readme",
+  "homepage": "https://luigicleffi.github.io/Skills/",
   "dependencies": {
     "@inquirer/prompts": "^8.7.4",
     "@modelcontextprotocol/sdk": "^1.32.2",

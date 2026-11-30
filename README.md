@@ -4,6 +4,8 @@ Reusable instructions for AI coding agents to help developers build software tha
 
 **Skills Code Kit** provides focused instruction sets for Clean Code, development workflows, code reviews, test-driven development (TDD), behavior-driven development (BDD), domain-driven design (DDD), JavaScript, LLMs and machine learning systems, databases, data-intensive system design, DevOps and cloud infrastructure, marketing, product definition, and UI/UX decisions. Install the instructions you need directly into an existing project without cloning this repository.
 
+**New here? Read the guide: [luigicleffi.github.io/Skills](https://luigicleffi.github.io/Skills/)** — quick start, which groups to pick, how a feature flows from plan to pull request, what to type, and how to get the most out of the kit.
+
 ## Why Skills Code Kit?
 
 AI coding tools can generate code quickly, but speed alone does not guarantee quality.
@@ -773,6 +775,7 @@ The repository separates its working instruction documents from the templates di
 | `templates/tools/` | `review-context.mjs`, which lists the project rules a diff reaches (installed with the review groups), and `worktree-slot.mjs` with its `worktree.json` (the worktrees group). |
 | `templates/docs/qa/` | The edge-case battery, installed with TDD, BDD, and QA. |
 | `tests/` | `node --test` suites for the installed scripts and the compiled installer modules. |
+| `site/` | The usage guide published to GitHub Pages by `.github/workflows/pages.yml`; `tests/site.test.mjs` keeps its group list and version in step with the CLI. |
 | `evals/routing/` | The routing eval's corpus and baseline, run by `scripts/routing-eval.mjs`. |
 | `CleanCode_Uncle_Bob/` | Working copy of the core Clean Code standards. |
 | `ProductDefinition/` | Planning and specification documents. |
