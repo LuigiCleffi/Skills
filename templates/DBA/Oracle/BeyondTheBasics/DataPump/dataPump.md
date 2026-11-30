@@ -32,7 +32,7 @@ grant read, write on directory dp_dir to app_owner;
 
 Put parameters in a parameter file to avoid shell quoting problems:
 
-```
+```text
 # exp_orders.par
 DIRECTORY=dp_dir
 DUMPFILE=orders_%U.dmp
@@ -44,7 +44,7 @@ PARALLEL=2
 JOB_NAME=exp_orders
 ```
 
-```
+```text
 expdp app_owner PARFILE=exp_orders.par
 ```
 
@@ -71,7 +71,7 @@ Useful export parameters:
 
 ## Import essentials
 
-```
+```text
 # imp_orders.par
 DIRECTORY=dp_dir
 DUMPFILE=orders_%U.dmp

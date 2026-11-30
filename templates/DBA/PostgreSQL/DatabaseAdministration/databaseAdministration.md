@@ -54,7 +54,7 @@ If the server will not start after an edit: read the newest file in the log dire
 
 ## pg_hba.conf
 
-```
+```text
 # TYPE   DATABASE  USER       ADDRESS          METHOD
 local    all       postgres                    peer
 host     app_db    app_user   10.0.5.0/24      scram-sha-256

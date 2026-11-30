@@ -53,7 +53,7 @@ Wrap these in the project's build tool or `package.json` scripts so CI and devel
 
 In continuous delivery every build is a potential release. Build and package once, then promote that same artifact through quality gates.
 
-```
+```text
 commit stage       compile, unit specs, integration tests      (minutes, gates the rest)
      |  artifact v1.8.3 (built once)
 acceptance stage   automated acceptance criteria + living docs (sharded)

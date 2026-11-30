@@ -35,7 +35,7 @@ When every item is Done, or the Tech Lead and PO agree the rest cannot finish, t
 
 Write one entry in the sprint's Daily log, under the date or session:
 
-```
+```text
 - [Dev] Moved: T-001-2 to Review. Next: T-002-1. Blocked by: nothing
 - [DBA] Moved: T-001-1 to Done. Next: nothing assigned. Blocked by: nothing
 - Toward the Sprint Goal: on track, 1 of 3 items Done

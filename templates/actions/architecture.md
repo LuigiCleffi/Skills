@@ -160,7 +160,7 @@ For each slot the chosen shapes open, recommend a technology with two or three a
 | Authentication | A managed identity provider, a self-hosted one, the framework's own |
 | AI components | Model provider and model, retrieval, evaluation (see `LLM/README.md`) |
 
-Confirm each slot with the engineer and record its ADR. Stacks are chosen per slot but checked as a whole: flag pairings that fight each other.
+Confirm each slot with the engineer and record its ADR. Stacks are chosen per slot but checked as a whole: flag pairings that fight each other. Once the languages are chosen, list each one with the folders it covers under *Project Languages* in `AGENTS.md`, so every later example and test is written in them.
 
 ### Step 4 — The engineering conversation
 

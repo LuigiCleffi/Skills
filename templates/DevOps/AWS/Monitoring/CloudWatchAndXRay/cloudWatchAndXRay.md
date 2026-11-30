@@ -85,7 +85,7 @@ aws logs put-metric-filter --log-group-name /app/prod/orders-api \
 
 - Logs Insights for investigation:
 
-```
+```text
 fields @timestamp, @message
 | filter level = "ERROR"
 | stats count(*) as errors by bin(5m)

@@ -47,7 +47,7 @@ Writing from application code to the database, then the search index, then the c
 - **Initial snapshot**: a new derived system needs the full current state, not just recent changes. Take a consistent snapshot tied to a log position and apply changes from exactly that position (Debezium does this by default).
 - **Log compaction**: with keyed full-row change events, a compacted topic keeps the latest value per key (a null value is a tombstone meaning delete). A new consumer reading from offset 0 rebuilds the whole dataset without touching the source database.
 
-```
+```text
 # Kafka topic for keyed CDC / state changelog
 cleanup.policy=compact
 min.compaction.lag.ms=3600000
@@ -145,7 +145,7 @@ await db.tx(async (t) => {
 });
 ```
 
-```
+```text
 # Kafka producer / consumer for transactional read-process-write
 enable.idempotence=true
 acks=all

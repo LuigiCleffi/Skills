@@ -48,7 +48,7 @@ psql -X -A -t -v ON_ERROR_STOP=1 -v since='2026-01-01' -d app_db \
 
 `~/.psqlrc` on Unix, `%APPDATA%\postgresql\psqlrc.conf` on Windows. Each command on a single line.
 
-```
+```text
 \set PROMPT1 '%n@%M:%>%x %/%R%# '
 \pset null '(null)'
 \timing on

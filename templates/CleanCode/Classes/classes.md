@@ -50,7 +50,7 @@ Don't restructure speculatively. If a class is small and stable, leave it. Restr
 
 **Isolate from change (Dependency Inversion).** Code that depends on concrete details is at risk when those details change, and it's hard to test. Depend on abstractions instead:
 
-```
+```python
 class Portfolio:
     def __init__(self, exchange: StockExchange):   # interface
         self._exchange = exchange

@@ -679,6 +679,8 @@ No repository clone is required.
 
 ## The role of `AGENTS.md`
 
+**Project languages.** The installer detects the project's languages from its build files (`tsconfig.json` or a `typescript` dependency, `package.json`, `pom.xml`, `build.gradle`, `*.csproj`, `go.mod`, `pyproject.toml`, `Gemfile`, `Cargo.toml`, and others), at the root and in each module of a monorepo (`apps/*`, `packages/*`, `services/*`, `client`, `server`). It lists them under **Project Languages** in `AGENTS.md`. Agents write every code example, test, and code block in a record in those languages. The libraries keep each book's examples in the book's language (Python, Java, and others), and every code block names its language, so agents translate an example instead of copying it. When nothing is detected, agents ask the engineer which language to use, and the architecture stage records the choice.
+
 `AGENTS.md` provides the AI agent with an entry point to the installed instructions.
 
 It identifies the relevant instruction files and establishes working expectations, including:

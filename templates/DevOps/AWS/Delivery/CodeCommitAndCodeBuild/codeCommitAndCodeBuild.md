@@ -26,7 +26,7 @@ pip install git-remote-codecommit
 git clone codecommit::eu-west-1://dev-profile@orders-service
 ```
 
-```
+```text
 # ~/.ssh/config for the SSH method; one key per purpose, protected with a passphrase
 Host git-codecommit.*.amazonaws.com
   User APKAEXAMPLEKEYID

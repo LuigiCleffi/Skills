@@ -119,7 +119,7 @@ Current note: CRDT libraries such as Automerge and Yjs are now common for local-
 - Even with `w + r > n` you can read stale data: sloppy quorums, concurrent writes resolved by LWW, a write concurrent with a read, a failed write left on some replicas (not rolled back), or a node restored from an older replica. Treat quorums as probability tuning, not linearizability, and do not expect read-your-writes or monotonic reads for free.
 - Multi-datacenter: count replicas per datacenter and wait only for a local quorum (Cassandra `LOCAL_QUORUM`), letting remote replication proceed async.
 
-```
+```text
 -- cqlsh: per-session consistency for a read-heavy path that must see its own writes
 CONSISTENCY LOCAL_QUORUM;
 ```
