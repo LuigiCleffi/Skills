@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 import { cleanUp, makeProject, repoDirectory } from "./helpers.mjs";
@@ -93,6 +93,53 @@ describe("install --yes", () => {
     kit(project, "install", "--groups", "scrum", "--yes", "--overwrite");
     assert.doesNotMatch(read(project, "scrum/handoff.md"), /local note/);
     assert.equal(kit(project, "verify").code, 0);
+  });
+});
+
+describe("pipeline slash commands", () => {
+  const commandsIn = (project, folder) => readdirSync(path.join(project, folder)).sort();
+
+  it("adds one /kit-* command per installed stage for the tools found, each naming the next stage", () => {
+    const project = makeProject();
+    mkdirSync(path.join(project, ".claude"));
+    assert.equal(kit(project, "install", "--groups", "product,bdd,dev", "--yes").code, 0);
+    assert.deepEqual(commandsIn(project, ".claude/commands"), [
+      "kit-build.md", "kit-next.md", "kit-plan.md", "kit-scenarios.md", "kit-spec.md",
+    ]);
+    const plan = read(project, ".claude/commands/kit-plan.md");
+    assert.match(plan, /^description: ".+"$/m);
+    assert.match(plan, /Follow `ProductDefinition\/plan\.md` for: \$ARGUMENTS/);
+    assert.match(plan, /- Next: `\/kit-spec`/);
+    assert.match(read(project, ".claude/commands/kit-next.md"), /\| `\/kit-scenarios` \|/);
+    assert.equal(existsSync(path.join(project, ".opencode")), false);
+  });
+
+  it("names the stage after an optional one, and adds /kit-run with the harness", () => {
+    const project = makeProject();
+    assert.equal(kit(project, "install", "--groups", "harness", "--commands", "opencode", "--yes").code, 0);
+    assert.ok(commandsIn(project, ".opencode/commands").includes("kit-run.md"));
+    const plan = read(project, ".opencode/commands/kit-plan.md");
+    assert.match(plan, /- Next: `\/kit-research`.*when the domain/);
+    assert.match(plan, /- If it does not apply, then: `\/kit-spec`/);
+    assert.match(read(project, ".opencode/commands/kit-next.md"), /node harness\/gate\.mjs status/);
+  });
+
+  it("adds none when told, when no tool is found, or when no stage is installed", () => {
+    const withClaude = makeProject();
+    mkdirSync(path.join(withClaude, ".claude"));
+    kit(withClaude, "install", "--groups", "dev", "--commands", "none", "--yes");
+    assert.equal(existsSync(path.join(withClaude, ".claude/commands")), false);
+
+    const bare = makeProject();
+    assert.match(kit(bare, "install", "--groups", "dev", "--yes").out, /Pass --commands claude/);
+
+    const noStage = makeProject();
+    assert.doesNotMatch(kit(noStage, "install", "--groups", "guards", "--commands", "claude", "--yes").out, /\.claude\/commands/);
+    assert.equal(existsSync(path.join(noStage, ".claude/commands")), false);
+  });
+
+  it("rejects an unknown tool", () => {
+    assert.match(kit(makeProject(), "--groups", "dev", "--commands", "vim").out, /Unknown command tool: vim/);
   });
 });
 

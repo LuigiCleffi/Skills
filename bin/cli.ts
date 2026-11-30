@@ -18,6 +18,7 @@ import {
   detectAgentTools,
   generateAgentFiles,
 } from "./agents.js";
+import { commandTools, detectCommandTools, generateCommandFiles } from "./commands.js";
 import { classify, hashContent, hashFile, readLock, verifyProject, writeLock } from "./lock.js";
 import { detectLanguages, languagesSection, type DetectedLanguage } from "./languages.js";
 import { detectMcpClients, mcpClients, registerMcpServer } from "./mcpConfig.js";
@@ -51,6 +52,7 @@ type InstallOptions = {
   groups?: string[];
   playwright?: boolean;
   agents?: string[];
+  commands?: string[];
   harness?: "warn" | "block" | "none";
   guards?: boolean;
   checks?: boolean;
@@ -82,6 +84,8 @@ Install options (each one answers its question; the rest are asked):
                            no MCP server, never overwrite edited files)
   --playwright / --no-playwright
   --agents claude,opencode,codex   Scrum role agents for these tools ("none" for none)
+  --commands claude,opencode       The /kit-* pipeline slash commands for these tools
+                                   ("none" for none; default: the tools found)
   --harness warn|block|none        The harness gate hook in Claude Code
   --guards / --no-guards           The guards hook in Claude Code
   --harness-helpers / --no-harness-helpers
@@ -127,6 +131,7 @@ function parseInstallOptions(args: string[]): InstallOptions {
       playwright: { type: "boolean" },
       "no-playwright": { type: "boolean" },
       agents: { type: "string" },
+      commands: { type: "string" },
       harness: { type: "string" },
       guards: { type: "boolean" },
       "no-guards": { type: "boolean" },
@@ -150,6 +155,8 @@ function parseInstallOptions(args: string[]): InstallOptions {
 
   const agents = list(values.agents);
   checkValues("agent tool", agents, agentTools.map((tool) => tool.value));
+  const commands = list(values.commands);
+  checkValues("command tool", commands, commandTools.map((tool) => tool.value));
   const mcp = list(values.mcp);
   checkValues("MCP client", mcp, mcpClients.map((client) => client.value));
 
@@ -165,6 +172,7 @@ function parseInstallOptions(args: string[]): InstallOptions {
     groups,
     playwright: flag(values.playwright, values["no-playwright"]),
     agents,
+    commands,
     harness: harness as InstallOptions["harness"],
     guards: flag(values.guards, values["no-guards"]),
     checks: flag(values.checks, values["no-checks"]),
@@ -1002,6 +1010,10 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
     }
   }
 
+  for (const file of await generateKitCommands(listedSkills)) {
+    generatedFiles.set(file.path, file.content);
+  }
+
   const skillFiles = await Promise.all(selectedSkills.map(listSkillFiles));
   const filesToInstall = [
     ...new Set([...skillFiles.flat(), ...generatedFiles.keys()]),
@@ -1334,6 +1346,25 @@ async function chooseAgentTools(): Promise<AgentTool[]> {
   }));
 
   return agentTools.filter((tool) => selectedValues.includes(tool.value));
+}
+
+// The /kit-* commands follow every installed group, so a rerun with more
+// groups links the new stages in. They go to the tools named on the command
+// line, or else to the tools found in the project; no question is asked.
+async function generateKitCommands(listedSkills: Skill[]): Promise<{ path: string; content: string }[]> {
+  const tools = options.commands
+    ? commandTools.filter((tool) => options.commands!.includes(tool.value))
+    : await detectCommandTools(projectDirectory);
+  const groups = listedSkills.map((skill) => skill.value);
+  const files = generateCommandFiles(tools, groups);
+
+  if (tools.length === 0 && options.commands === undefined && generateCommandFiles(commandTools, groups).length > 0) {
+    console.log(
+      "\nNo Claude Code or OpenCode configuration found, so the /kit-* commands were not added. Pass --commands claude (or opencode) to add them.",
+    );
+  }
+
+  return files;
 }
 
 // Claude Code reads CLAUDE.md, not AGENTS.md, so it gets a CLAUDE.md that

@@ -39,7 +39,7 @@ npx skills-code-kit install --groups dev,review,tdd,harness --yes
 ```
 
 - `--all` or `--groups a,b` picks the groups (`npx skills-code-kit list` shows them and what each requires).
-- `--harness warn|block|none`, `--harness-helpers` / `--no-harness-helpers`, `--update-notice` / `--no-update-notice`, `--guards` / `--no-guards`, `--checks` / `--no-checks`, `--worktree-hook` / `--no-worktree-hook`, `--playwright` / `--no-playwright`, `--agents claude,codex,opencode`, and `--mcp claude,codex,opencode` answer the other questions (`none` for an empty list).
+- `--harness warn|block|none`, `--harness-helpers` / `--no-harness-helpers`, `--update-notice` / `--no-update-notice`, `--guards` / `--no-guards`, `--checks` / `--no-checks`, `--worktree-hook` / `--no-worktree-hook`, `--playwright` / `--no-playwright`, `--agents claude,codex,opencode`, `--commands claude,opencode`, and `--mcp claude,codex,opencode` answer the other questions (`none` for an empty list).
 - Under `--yes` the defaults are: the harness hook warns, the harness helpers, guards, checks, worktree, and update notice hooks are on, Playwright only if it is configured, Scrum agents for the AI tools found in the project, no MCP server.
 - Files you edited since the last install are kept unless you add `--overwrite`.
 
@@ -659,6 +659,10 @@ Architecture decision records run alongside every stage: `ddd`, `uiux`, and `dev
 
 The business knowledge base runs alongside them the same way: every stage that specifies, models, builds, or reviews behavior passes the knowledge gate (`docs/knowledge/README.md`) and captures each rule it learns through `actions/knowledge.md`.
 
+### Slash commands for each stage
+
+For Claude Code and OpenCode, the installer adds one slash command per installed stage, so you can drive the pipeline yourself without the Scrum team: `/kit-explore`, `/kit-plan`, `/kit-research`, `/kit-spec`, `/kit-strategy`, `/kit-architecture`, `/kit-domain`, `/kit-scenarios`, `/kit-uiux`, `/kit-build`, `/kit-review`, `/kit-qa`, `/kit-code-review`, `/kit-pr`, and `/kit-finish`. Each one runs its stage and ends by naming the next installed stage, and the one after it when the next is optional. `/kit-next` says where the work stands and what to type next, and with the harness, `/kit-run` runs the whole pipeline. They go to the tools found in the project (`.claude/` or `CLAUDE.md`, `.opencode/` or `opencode.json`); `--commands claude,opencode` names the tools, and `--commands none` leaves them out.
+
 With the harness installed, `actions/harness.md` runs these stages for you, records each one in `docs/harness/`, and `harness/gate.mjs` flags code edits (or blocks them, if you chose that) until the stages before implementation are settled.
 
 Clean Code, JavaScript, LLM, database, data-intensive system, DevOps, and marketing skills apply wherever the task needs them.
@@ -770,6 +774,7 @@ The repository separates its working instruction documents from the templates di
 |---|---|
 | `bin/cli.ts` | TypeScript source code for the installer. |
 | `bin/agents.ts` | Detects the project's AI tool and generates the Scrum role agents in its native format. |
+| `bin/commands.ts` | Generates the `/kit-*` slash commands for the installed stages, each naming the next one. |
 | `bin/mcp.ts` | The optional MCP server (`skills-code-kit mcp`): gate, rule, and harness tools, workflow prompts, and gate resources. |
 | `bin/gates.ts`, `bin/rules.ts`, `bin/harnessRuns.ts`, `bin/markdown.ts` | What the MCP tools do: consult the gates, capture rules, and run the harness, over the Markdown records. |
 | `bin/mcpConfig.ts` | Registers the MCP server in each AI tool's configuration. |
