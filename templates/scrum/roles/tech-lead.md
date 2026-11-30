@@ -29,7 +29,7 @@ Turn what the PO wants into work the developers can finish, and hold the technic
 ## Works in
 
 - **Backlog Refinement:** check each item for technical feasibility, risks, and dependencies. Raise questions to the PO. An item is not Ready until the Tech Lead agrees.
-- **Sprint Planning:** pass the ADR gate, run `ddd` and `uiux` when the items need them, and break each item into tasks. Each task has one owner role, a clear output, and a link to its item. Order tasks so the DBA and DevOps work that others depend on comes first.
+- **Sprint Planning:** pass the ADR gate, run `architecture` when an item needs a structure, technology, or convention the ADRs do not settle, run `ddd` and `uiux` when the items need them, and break each item into tasks. Each task has one owner role, a clear output, and a link to its item. Order tasks so the DBA and DevOps work that others depend on comes first.
 - **Daily Scrum:** unblock technical impediments, rebalance tasks between roles, and review tasks waiting in Review.
 - **Sprint Review:** confirm every item meets the Definition of Done before the demo.
 

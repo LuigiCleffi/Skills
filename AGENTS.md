@@ -29,6 +29,7 @@ Consult the relevant files when planning features, defining requirements, changi
 - `actions/code-review.md` — standards and spec review of a committed diff against a named fixed point, using the repository's standards and the installed knowledge base.
 - `actions/tdd.md` — test-driven development workflow.
 - `actions/strategy.md` — strategy review of a checked spec against the marketing knowledge base, before the domain model.
+- `actions/architecture.md` — after a technology-agnostic plan and spec: suggests code and infrastructure architectures, then technologies, then settles the engineering conventions with the engineer, who decides each choice; each decision becomes an ADR.
 - `actions/ddd.md` — domain model and ubiquitous language from specs, before scenarios, screens, and code.
 - `actions/bdd.md` — examples and executable scenarios from specs, the outer loop for dev and tdd.
 - `actions/uiux.md` — UI/UX decisions and design handoff from specs to dev and tdd.
@@ -41,7 +42,7 @@ Follow the applicable workflow for the task. Consult multiple workflows when nec
 
 ### Workflow Order
 
-For a feature, follow the stages in this order: `ProductDefinition/plan.md`, then `actions/research.md` when the domain is unfamiliar, regulated, or rule-heavy, then `spec-definition.md`, then `spec-checklist.md`, then `actions/strategy.md` when the change is customer-facing or the product is a marketing tool, then `actions/ddd.md` when the change touches domain concepts or rules, then `actions/bdd.md` when the change has business behavior to illustrate, then `actions/uiux.md` when the change has a user-facing surface, then `actions/dev.md` (scenarios as the outer loop, `actions/tdd.md` as the inner loop), then `actions/review.md`, then `actions/code-review.md` from a fresh session on the committed diff. Apply the other instruction sources where the task needs them.
+For a feature, follow the stages in this order: `ProductDefinition/plan.md`, then `actions/research.md` when the domain is unfamiliar, regulated, or rule-heavy, then `spec-definition.md`, then `spec-checklist.md`, then `actions/strategy.md` when the change is customer-facing or the product is a marketing tool, then `actions/architecture.md` for a new product or when the change needs a structure, technology, or convention the ADRs do not settle, then `actions/ddd.md` when the change touches domain concepts or rules, then `actions/bdd.md` when the change has business behavior to illustrate, then `actions/uiux.md` when the change has a user-facing surface, then `actions/dev.md` (scenarios as the outer loop, `actions/tdd.md` as the inner loop), then `actions/review.md`, then `actions/code-review.md` from a fresh session on the committed diff. Apply the other instruction sources where the task needs them.
 
 ### Architecture Decisions
 

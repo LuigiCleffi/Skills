@@ -54,6 +54,10 @@
       "expected": "actions/strategy.md"
     },
     {
+      "prompt": "The plan is done; help me choose the architecture and stack: monolith or microservices, React or Angular, Spring Boot or NestJS",
+      "expected": "actions/architecture.md"
+    },
+    {
       "prompt": "Model the aggregates and invariants for enrollment before we write code",
       "expected": "actions/ddd.md"
     },
