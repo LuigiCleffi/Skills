@@ -1,6 +1,6 @@
 ---
 name: harness
-description: "Run a change through the whole spec-driven workflow in order, and keep the evidence: classify the request (feature, fix, or chore), open a run in docs/harness/, run each stage the mode needs (plan, research, spec-definition, spec-checklist, strategy, ddd, bdd, uiux, the knowledge and ADR gates, dev with tdd, review, code-review), record each stage as done with its record, or skipped with a reason, and close the run. Declares the triggers a change hits (schema, permission, public contract, concurrency, new entity, cross module), which decide how deep the run goes. Keeps docs/harness/active.json, which the installed gate script (harness/gate.mjs) reads to warn about (or block) edits to production code and tests until every pre-code stage is settled, and checks each stage's record before it counts as done. Use for any request that will change guarded code; for a question or a change to docs only, no run is needed."
+description: "Run a change through the whole spec-driven workflow in order, and keep the evidence: classify the request (feature, fix, or chore), open a run in docs/harness/, run each stage the mode needs (plan, research, spec-definition, spec-checklist, strategy, architecture, ddd, bdd, uiux, the knowledge and ADR gates, dev with tdd, review, code-review), record each stage as done with its record, or skipped with a reason, and close the run. Declares the triggers a change hits (schema, permission, public contract, concurrency, new entity, cross module), which decide how deep the run goes. Keeps docs/harness/active.json, which the installed gate script (harness/gate.mjs) reads to warn about (or block) edits to production code and tests until every pre-code stage is settled, and checks each stage's record before it counts as done. Use for any request that will change guarded code; for a question or a change to docs only, no run is needed."
 ---
 
 # harness — Spec-Driven Delivery, Enforced
@@ -28,18 +28,19 @@ An idea that is not yet a clear request goes through `actions/explore.md` first,
 | 4 | `spec-checklist` | `ProductDefinition/specs/spec-checklist.md` | checklist, all items Ready | ● | | |
 | 5 | `reproduce` | `actions/tdd.md` | a failing test or exact reproduction steps | | ● | |
 | 6 | `strategy` | `actions/strategy.md` | `StrategyBrief.md` | ● | | |
-| 7 | `ddd` | `actions/ddd.md` | `DomainModel.md`, glossary | ◆ | ◆ | |
-| 8 | `bdd` | `actions/bdd.md` | feature files, failing scenarios | ● | | |
-| 9 | `uiux` | `actions/uiux.md` | `UIUXDecisions.md` | ● | | |
-| 10 | `knowledge-gate` | `actions/knowledge.md` | rules consulted | ● | ● | |
-| 11 | `adr-gate` | `actions/adr.md` | ADRs consulted or recorded | ● | ● | ● |
-| 12 | `tasks` | `actions/dev.md` (Plan the tasks) | `docs/harness/tasks/<slug>.md`, each task with files, change, and a Verify command | ◆ | ◆ | |
-| 13 | `dev` | `actions/dev.md` + `actions/tdd.md` | code, tests, checks run | ● | ● | ● |
-| 14 | `review` | `actions/review.md` | findings resolved | ● | ● | ● |
-| 15 | `qa` | `actions/qa.md` | QA report with **Verdict:** PASS | ● | ● | |
-| 16 | `code-review` | `actions/code-review.md` | review of the committed diff | ● | ● | |
+| 7 | `architecture` | `actions/architecture.md` | `docs/architecture/Architecture.md`, ADRs for each decision | ● | | |
+| 8 | `ddd` | `actions/ddd.md` | `DomainModel.md`, glossary | ◆ | ◆ | |
+| 9 | `bdd` | `actions/bdd.md` | feature files, failing scenarios | ● | | |
+| 10 | `uiux` | `actions/uiux.md` | `UIUXDecisions.md` | ● | | |
+| 11 | `knowledge-gate` | `actions/knowledge.md` | rules consulted | ● | ● | |
+| 12 | `adr-gate` | `actions/adr.md` | ADRs consulted or recorded | ● | ● | ● |
+| 13 | `tasks` | `actions/dev.md` (Plan the tasks) | `docs/harness/tasks/<slug>.md`, each task with files, change, and a Verify command | ◆ | ◆ | |
+| 14 | `dev` | `actions/dev.md` + `actions/tdd.md` | code, tests, checks run | ● | ● | ● |
+| 15 | `review` | `actions/review.md` | findings resolved | ● | ● | ● |
+| 16 | `qa` | `actions/qa.md` | QA report with **Verdict:** PASS | ● | ● | |
+| 17 | `code-review` | `actions/code-review.md` | review of the committed diff | ● | ● | |
 
-● = the stage is in the mode. ◆ = the stage joins the mode when the run declares a trigger (see Depth). Stages 1 to 12 are the **pre-code stages**: the gate script requires each one the run needs to be settled before guarded code changes. The modes, their triggered stages, and the triggers are defined in `harness/config.json`, so a project can tighten or loosen them.
+● = the stage is in the mode. ◆ = the stage joins the mode when the run declares a trigger (see Depth). Stages 1 to 13 are the **pre-code stages**: the gate script requires each one the run needs to be settled before guarded code changes. The modes, their triggered stages, and the triggers are defined in `harness/config.json`, so a project can tighten or loosen them.
 
 A stage whose workflow is not installed is recorded `n/a: not installed`. A stage that does not apply is recorded `skipped: <reason>` ("skipped: no user-facing surface"). A stage is never skipped without a reason, and `dev` follows the reasons the workflows themselves give for skipping (for example "DDD: not applicable").
 
@@ -102,6 +103,7 @@ harness/
     "spec": "done",
     "spec-checklist": "done",
     "strategy": "skipped: internal back-office feature",
+    "architecture": "skipped: covered by Architecture.md and ADR-0003",
     "ddd": "done",
     "bdd": "done",
     "uiux": "skipped: no user-facing surface",
@@ -189,7 +191,7 @@ A run that the user stops is set to **Abandoned** with the reason, and `active.j
 Every turn rereads the whole conversation, so a run that does all its stages in one context pays for the plan's exploration again on every line of code. The records exist so it does not have to.
 
 - **The records are the handoff.** A stage reads the records of the earlier stages, not the conversation that produced them. Start `dev` and `code-review` from a fresh or compacted session (in Claude Code, `/compact` or a new session); the brief says so when that stage is next. Compact again after a long exploration, and start a new session (or `/clear`) for an unrelated request instead of mixing topics.
-- **Spend effort where it decides.** `harness/config.json` sorts the stages under `context`: `deep` stages (plan, research, spec, strategy, ddd, uiux, adr-gate, tasks, review, code-review) decide what gets built and need the strongest model and high effort; `routine` stages (spec-checklist, reproduce, bdd, knowledge-gate, dev, qa) carry out what the records already decided, and a faster model is enough. The brief names the tier of the next stage. Both reviews stay `deep`, since a reviewer is never on a weaker model than the author (see *Agents, models, and effort*). When dev finds the records do not decide something, that is a pre-code stage going back to `pending`, not a reason to raise the effort. Move a routine job to a cheaper model only once it has passed there repeatedly, and never save on a stage that plans or judges: rework costs more than the tokens.
+- **Spend effort where it decides.** `harness/config.json` sorts the stages under `context`: `deep` stages (plan, research, spec, strategy, architecture, ddd, uiux, adr-gate, tasks, review, code-review) decide what gets built and need the strongest model and high effort; `routine` stages (spec-checklist, reproduce, bdd, knowledge-gate, dev, qa) carry out what the records already decided, and a faster model is enough. The brief names the tier of the next stage. Both reviews stay `deep`, since a reviewer is never on a weaker model than the author (see *Agents, models, and effort*). When dev finds the records do not decide something, that is a pre-code stage going back to `pending`, not a reason to raise the effort. Move a routine job to a cheaper model only once it has passed there repeatedly, and never save on a stage that plans or judges: rework costs more than the tokens.
 - **Read through the gates.** The knowledge gate, the ADR gate, and `docs/design/RULES.md` route to the few files a task needs; read those, and the section of a long file you need, not whole folders. Never paste a repository, a lockfile, generated code, or build output into context.
 - **Keep command output short.** Look at `git diff --stat` before a full diff, then read the diff one file at a time. Run tests with a quiet or failures-only reporter and cut long output to what matters (`| tail -50`, `grep -n`). A record cites what a command showed ("42 passed"), never the whole log. When debugging a failure from its logs, read them in full: compressed output (a wrapper such as RTK, a summary reporter) is lossy, and the line it drops is often the cause.
 - **Brief sub-agents tightly.** A sub-agent (the code-review axes, the QA fresh agent, a search) gets the goal, the files, and what done looks like, and returns a conclusion, not file dumps. Records and the questions you put to the user stay in full sentences: terse writing saves the most where the reader can infer least. So does every summary a later stage works from: the conversation is the agent's working memory, and replies trimmed to keywords leave it nothing to reason from.
@@ -227,7 +229,7 @@ When the Skills Code Kit MCP server is installed, prefer its tools to editing th
     "concurrency": { "description": "two requests, jobs, or users can race on the same data", "paths": [] }
   },
   "modes": {
-    "feature": { "stages": ["plan", "research", "spec", "spec-checklist", "strategy", "bdd", "uiux", "knowledge-gate", "adr-gate"], "triggered": ["ddd", "tasks"] },
+    "feature": { "stages": ["plan", "research", "spec", "spec-checklist", "strategy", "architecture", "bdd", "uiux", "knowledge-gate", "adr-gate"], "triggered": ["ddd", "tasks"] },
     "fix": { "stages": ["reproduce", "knowledge-gate", "adr-gate"], "triggered": ["spec", "ddd", "tasks"] },
     "chore": { "stages": ["adr-gate"], "triggered": [] }
   },

@@ -63,6 +63,7 @@
         "spec",
         "spec-checklist",
         "strategy",
+        "architecture",
         "bdd",
         "uiux",
         "knowledge-gate",
@@ -98,6 +99,7 @@
       "research",
       "spec",
       "strategy",
+      "architecture",
       "ddd",
       "uiux",
       "adr-gate",
@@ -154,6 +156,19 @@
         "Open Questions: None."
       ],
       "maxWords": 2000
+    },
+    "architecture": {
+      "headings": [
+        "Architecture Drivers",
+        "Code Architecture",
+        "Infrastructure Architecture",
+        "Technology Stack",
+        "Engineering Conventions"
+      ],
+      "require": [
+        "Open Questions: None."
+      ],
+      "maxWords": 3000
     },
     "ddd": {
       "headings": [

@@ -60,6 +60,7 @@ const stageOrder = [
   "spec-checklist",
   "reproduce",
   "strategy",
+  "architecture",
   "ddd",
   "bdd",
   "uiux",
@@ -825,6 +826,7 @@ const stageWorkflows = {
   "spec-checklist": "ProductDefinition/specs/spec-checklist.md",
   reproduce: "actions/tdd.md",
   strategy: "actions/strategy.md",
+  architecture: "actions/architecture.md",
   ddd: "actions/ddd.md",
   bdd: "actions/bdd.md",
   uiux: "actions/uiux.md",
@@ -861,7 +863,7 @@ export function briefOf(config) {
 }
 
 const defaultContext = {
-  deep: ["plan", "research", "spec", "strategy", "ddd", "uiux", "adr-gate", "tasks", "review", "code-review"],
+  deep: ["plan", "research", "spec", "strategy", "architecture", "ddd", "uiux", "adr-gate", "tasks", "review", "code-review"],
   routine: ["spec-checklist", "reproduce", "bdd", "knowledge-gate", "dev", "qa"],
   freshBefore: ["dev", "code-review"],
 };

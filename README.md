@@ -196,6 +196,8 @@ This group includes planning and specification documents to help define:
 
 The specification step splits before it writes: a request that names an area, has several operations or roles, or needs "and" in its title is cut into vertical slices, and only the first is specified. It asks in rounds of up to four questions, each with a recommended answer, and turns what nobody can answer into an open question with an owner.
 
+The plan stays technology-agnostic: it captures the architecture drivers in product terms (load, latency, availability, data, integrations, compliance, team, budget) and records a technology only as a constraint the user mandates, with its reason. Architectures and technologies are suggested afterwards, by `actions/architecture.md`.
+
 **Installed files:**
 
 - `ProductDefinition/plan.md`
@@ -404,7 +406,7 @@ Selecting this group also installs the business knowledge base.
 
 **Purpose:** Run every change through the workflow in order, as deep as its risk calls for, and keep the evidence, so an agent does not skip from the request straight to the code.
 
-`actions/harness.md` classifies the request as a feature, fix, or chore, opens a run in `docs/harness/`, and runs the stages the run needs: plan, research, spec, checklist, strategy, DDD, BDD, UI/UX, the knowledge and ADR gates, then dev with TDD, review, and code review. Each stage is recorded as done with the record it produced, or skipped with a reason. The run record keeps the evidence and the user's approvals.
+`actions/harness.md` classifies the request as a feature, fix, or chore, opens a run in `docs/harness/`, and runs the stages the run needs: plan, research, spec, checklist, strategy, architecture, DDD, BDD, UI/UX, the knowledge and ADR gates, then dev with TDD, review, and code review. Each stage is recorded as done with the record it produced, or skipped with a reason. The run record keeps the evidence and the user's approvals.
 
 **Depth follows risk.** The run also declares the triggers the change hits: `schema`, `permission`, `public-contract`, `concurrency`, `new-entity`, `cross-module`. With none, the run stays light; with one, the mode's deeper stages join it (the domain model for a feature; the spec and the domain model for a fix whose cause is in the design). Triggers with paths are also detected: editing a migration in a run that did not declare `schema` is reported.
 
@@ -581,6 +583,21 @@ A Claude Code output style, `.claude/output-styles/plain-answers.md`, turned on 
 
 **Installed files:** `tools/context-audit.mjs`, `tools/context-audit.json`.
 
+### 35. Architecture With the Engineer
+
+**Purpose:** Turn a technology-agnostic plan into an architecture the engineer chooses, step by step, so no agent picks a stack or a structure on its own.
+
+The plan and the spec name no technology; a stack the user mandates is recorded there as a constraint with its reason. Once both are settled, `actions/architecture.md` runs in four steps, always in this order:
+
+1. **Drivers:** confirms, in product terms, what decides the architecture: users and load, latency, availability, data, integrations, clients, compliance, team, budget, and deadline.
+2. **Shapes, still technology-agnostic:** suggests two or three code architectures (modular monolith, services, microservices, serverless; layered, hexagonal, vertical slices; events or request and response; API gateway or BFF) and infrastructure architectures (managed platform, containers, serverless, edge; datastores by kind; topology, delivery, observability), each tied to the drivers.
+3. **Technologies:** only now suggests the stack for each slot: React, Angular, Vue, Svelte, or none on the client; TypeScript; Java with Spring Boot, C# with .NET, Node.js with NestJS, Hono, or Fastify, Go, or Python on the server; datastores, messaging, cloud, infrastructure as code, and CI/CD.
+4. **The engineering conversation:** walks the engineer through repository and folder layout, how modules talk, REST, GraphQL, tRPC, or gRPC, shared contracts, component structure (atomic design, feature-sliced, or another), client state and rendering, TypeScript strictness, debug mode and local development, observability, errors, configuration and secrets, testing layout, code quality, and environments. The engineer can add any topic.
+
+At every step it recommends with alternatives and trade-offs for this product; the engineer decides. Each confirmed decision becomes an ADR through `actions/adr.md`, and the whole is written to `docs/architecture/Architecture.md`, which `ddd`, `uiux`, and `dev` build on. In the harness it is the `architecture` stage of a feature run, after strategy and before the domain model, and is skipped with the ADRs that cover it when a feature decides nothing new.
+
+**Installed file:** `actions/architecture.md` (installs `adr` too; the harness and the Scrum team install it).
+
 ## Optional MCP server
 
 At the end of installation, the installer asks whether to also install the **Skills Code Kit MCP server** (default: no). It is not a separate project to maintain: the server ships inside this package and runs with `npx -y skills-code-kit@<version> mcp`, pinned to the version you installed, so it always matches the installed templates. The installer only registers it with the AI tools you pick, preselecting the ones it detects, and merges into each tool's existing configuration:
@@ -609,15 +626,16 @@ When the workflow groups are installed together, a feature moves through them in
 2. Domain research: `actions/research.md`, when the domain is unfamiliar, regulated, or rule-heavy.
 3. Specification: `spec-definition.md`, then `spec-checklist.md`.
 4. Strategy review: `actions/strategy.md`, when the change is customer-facing or the product is a marketing tool.
-5. Domain model: `actions/ddd.md`, when the change touches domain concepts or rules.
-6. Examples and scenarios: `actions/bdd.md`, when the change has business behavior to illustrate.
-7. UI/UX decisions: `actions/uiux.md`, when the change has a user-facing surface.
-8. Implementation: `actions/dev.md`, with BDD scenarios as the outer loop and `actions/tdd.md` as the inner loop, or in direct mode, as `uiux` recommends.
-9. Review: `actions/review.md`.
-10. QA: `actions/qa.md`, with `actions/ui-review.md` when screens changed.
-11. Code review: `actions/code-review.md` on the committed diff from a fresh session.
-12. Pull request: `actions/pr.md`, after `checks/checks.mjs` stamps the commit.
-13. After the merge: `actions/finish.md`, and `actions/test-guide.md` when people test by hand.
+5. Architecture: `actions/architecture.md`, for a new product or a feature that needs a structure, technology, or convention the ADRs do not settle; the engineer decides each choice.
+6. Domain model: `actions/ddd.md`, when the change touches domain concepts or rules.
+7. Examples and scenarios: `actions/bdd.md`, when the change has business behavior to illustrate.
+8. UI/UX decisions: `actions/uiux.md`, when the change has a user-facing surface.
+9. Implementation: `actions/dev.md`, with BDD scenarios as the outer loop and `actions/tdd.md` as the inner loop, or in direct mode, as `uiux` recommends.
+10. Review: `actions/review.md`.
+11. QA: `actions/qa.md`, with `actions/ui-review.md` when screens changed.
+12. Code review: `actions/code-review.md` on the committed diff from a fresh session.
+13. Pull request: `actions/pr.md`, after `checks/checks.mjs` stamps the commit.
+14. After the merge: `actions/finish.md`, and `actions/test-guide.md` when people test by hand.
 
 Architecture decision records run alongside every stage: `ddd`, `uiux`, and `dev` pass the ADR gate (`docs/adr/README.md`) before deciding and record each new architectural decision through `actions/adr.md`, and both reviews check the diff against the ADRs the gate routes to.
 
@@ -758,7 +776,7 @@ The repository separates its working instruction documents from the templates di
 | `evals/routing/` | The routing eval's corpus and baseline, run by `scripts/routing-eval.mjs`. |
 | `CleanCode_Uncle_Bob/` | Working copy of the core Clean Code standards. |
 | `ProductDefinition/` | Planning and specification documents. |
-| `actions/` | Development, review, code review, TDD, BDD, DDD, strategy, UI/UX, ADR, knowledge base, research, and harness workflows. |
+| `actions/` | Development, review, code review, TDD, BDD, DDD, strategy, architecture, UI/UX, ADR, knowledge base, research, and harness workflows. |
 | `AGENTS.md` | Repository-level entry point for AI coding instructions. |
 
 Keep the distributed templates synchronized with their corresponding working copies whenever you update an instruction.

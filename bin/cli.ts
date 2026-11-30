@@ -226,6 +226,13 @@ const skills: Skill[] = [
     files: ["actions/adr.md"],
   },
   {
+    value: "architecture",
+    name: "Architecture with the engineer",
+    description: "After a technology-agnostic plan and spec: suggests code and infrastructure architectures, then technologies, then walks the engineer through layout, communication, API style, components, debug mode, and conventions; the engineer decides, and each decision becomes an ADR",
+    files: ["actions/architecture.md"],
+    requires: ["adr"],
+  },
+  {
     value: "knowledge",
     name: "Business knowledge base",
     description: "Glossary, one file per business rule, and research notes in docs/knowledge/, behind a gate every stage consults",
@@ -243,7 +250,7 @@ const skills: Skill[] = [
     name: "Spec-driven harness",
     description: "Runs every stage in order with a run record in docs/harness/, and a gate that warns (or, if you choose, blocks) when code is edited before the pre-code stages are settled",
     files: ["actions/harness.md", "harness/gate.mjs", "harness/config.json"],
-    requires: ["product", "research", "knowledge", "adr", "dev", "tdd", "review", "qa", "context-audit"],
+    requires: ["product", "research", "knowledge", "adr", "architecture", "dev", "tdd", "review", "qa", "context-audit"],
   },
   {
     value: "qa",
@@ -424,6 +431,7 @@ const skills: Skill[] = [
     requires: [
       "product",
       "adr",
+      "architecture",
       "ddd",
       "bdd",
       "uiux",
@@ -457,6 +465,10 @@ const workflowStages: { skill: string; step: string }[] = [
   {
     skill: "marketing",
     step: "`actions/strategy.md` — strategy review against the marketing knowledge base, when the change is customer-facing or the product is a marketing tool",
+  },
+  {
+    skill: "architecture",
+    step: "`actions/architecture.md` — once the plan and spec are settled: suggest code and infrastructure architectures, then technologies, then settle the engineering conventions with the engineer, who decides each choice",
   },
   {
     skill: "ddd",

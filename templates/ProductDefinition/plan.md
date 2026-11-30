@@ -4,6 +4,15 @@
 
 The goal is to reach a state where the product's intent, behavior at the product level, boundaries, and constraints are sufficiently explicit that the requirements specification can be created without guessing the user's intent.
 
+### Technology stays out of the plan
+
+The plan is technology-agnostic. Do not suggest or choose frameworks, languages, datastores, cloud providers, or architecture styles here; those come after the plan and the spec are settled, in `actions/architecture.md` when it is installed.
+
+- **Capture the architecture drivers in product terms** while planning: who uses the product and how many, how fast it must respond, how available it must be, what data it keeps and for how long, which systems it talks to, which clients it serves, security, privacy and compliance obligations, the team, the budget, and the deadline. They become the inputs the architecture stage suggests code and infrastructure architectures from.
+- **A technology the user mandates is a constraint, not a choice.** When the user says "it must run on our Azure tenant" or "the team only writes C#", record it with its reason under constraints and carry it forward. Do not debate it here.
+- **A technology the user only prefers is deferred.** Record it as an input for the architecture stage ("prefers React"), not as a decision.
+- When the plan is complete, tell the user that once the spec is checked, the architecture stage will suggest code and infrastructure architectures, then technologies, then walk them through how the code is organized and connected; they decide each choice there.
+
 ### 1. Identify every unresolved decision
 
 Before completion, systematically review the plan for:

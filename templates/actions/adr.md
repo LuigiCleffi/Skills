@@ -34,6 +34,7 @@ plan → spec-definition → spec-checklist → [strategy] → ddd → bdd → u
 ## Skill boundaries
 
 - `spec-definition`: decides **what** the product does. A product question is never settled in an ADR; send it back.
+- `architecture`: leads the engineer from the product's drivers to code and infrastructure shapes, technologies, and engineering conventions. Each choice the engineer confirms there is recorded here, one ADR per decision.
 - `ddd`: decides the domain model. Bounded contexts, context relationships, and layering choices that outlive the feature are recorded as ADRs; the per-feature model stays in `DomainModel.md`.
 - `uiux`: decides the interface. Front-end architecture choices (state management, design system adoption, rendering strategy) are recorded as ADRs; screen-level decisions stay in `UIUXDecisions.md`.
 - `dev`: consults the gate before implementing and asks `adr` to record any architectural decision it makes or the user confirms.
