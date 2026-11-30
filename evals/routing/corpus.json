@@ -166,6 +166,14 @@
       "expected": "actions/pr-review.md"
     },
     {
+      "prompt": "https://github.com/acme/shop/pull/88 is out of date with main, rebase it and fix the conflicts",
+      "expected": "actions/rebase.md"
+    },
+    {
+      "prompt": "Resolve the merge conflicts on this GitLab merge request: https://gitlab.com/acme/api/-/merge_requests/14",
+      "expected": "actions/rebase.md"
+    },
+    {
       "prompt": "Write the manual test steps for QA for the refund feature that was merged",
       "expected": "actions/test-guide.md"
     },

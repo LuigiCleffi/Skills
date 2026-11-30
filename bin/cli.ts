@@ -322,6 +322,12 @@ const skills: Skill[] = [
     files: ["actions/pr-review.md"],
   },
   {
+    value: "rebase",
+    name: "Rebase a pull request",
+    description: "From a pull request link on GitHub, GitLab, Azure DevOps, Bitbucket, or Gitea, brings its branch up to date with the target, resolves each conflict keeping both sides' intent, runs the checks, and pushes with a lease only on your OK",
+    files: ["actions/rebase.md", "tools/pr-link.mjs"],
+  },
+  {
     value: "explore",
     name: "Explore an idea",
     description: "Think an idea through before any plan: the real problem, an honest objection, two or three options with their cost, and a decision to go ahead, wait, or drop it",
