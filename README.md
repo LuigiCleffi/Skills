@@ -616,6 +616,14 @@ At every step it recommends with alternatives and trade-offs for this product; t
 
 **Installed file:** `actions/architecture.md` (installs `adr` too; the harness and the Scrum team install it).
 
+### 36. Rebase a Pull Request From Any Code Host
+
+**Purpose:** Bring a pull request that fell behind its target branch up to date and fix its conflicts, wherever the code is hosted.
+
+Paste a pull request link and ask to fix its conflicts or update it with main. `tools/pr-link.mjs` reads the link from GitHub (and GitHub Enterprise), GitLab, Azure DevOps (cloud or on-premises), Bitbucket Cloud or Data Center, and Gitea, Forgejo, or Codeberg. It reports the repository, the number, the matching git remote, and the command that reads the pull request's branches on that host. `actions/rebase.md` then fetches every remote, moves the local target branch forward (a `git pull` that never creates a merge commit), switches to the pull request's branch, keeps a backup branch, and rebases onto the target. It resolves each conflict by reading what both sides meant, regenerates lock files instead of hand-merging them, and asks when the two sides disagree on behavior. It runs the checks, compares the commits before and after with `git range-diff`, and pushes with `--force-with-lease` only after you approve. An agent cannot use `git rebase -i`'s editor, so squashing or reordering is agreed with you first and given to git as a todo file.
+
+**Installed files:** `actions/rebase.md`, `tools/pr-link.mjs`.
+
 ## Optional MCP server
 
 At the end of installation, the installer asks whether to also install the **Skills Code Kit MCP server** (default: no). It is not a separate project to maintain: the server ships inside this package and runs with `npx -y skills-code-kit@<version> mcp`, pinned to the version you installed, so it always matches the installed templates. The installer only registers it with the AI tools you pick, preselecting the ones it detects, and merges into each tool's existing configuration:

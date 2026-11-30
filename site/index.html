@@ -353,6 +353,7 @@ node harness/gate.mjs scope --base origin/main   # modules touched that no recor
           <tr><td class="prompt">The discount is applied twice in the cart; write a failing test first</td><td><code>tdd</code></td></tr>
           <tr><td class="prompt">Run every acceptance criterion of the refund feature and give me the evidence</td><td><code>qa</code></td></tr>
           <tr><td class="prompt">Review the diff from main to HEAD against our standards and the spec</td><td><code>code-review</code></td></tr>
+          <tr><td class="prompt">https://dev.azure.com/contoso/Shop/_git/web/pullrequest/120 has conflicts with main, fix them</td><td><code>rebase</code></td></tr>
           <tr><td class="prompt">Run sprint planning for the next three backlog items</td><td><code>scrum</code></td></tr>
         </tbody>
       </table></div>
@@ -408,6 +409,7 @@ node harness/gate.mjs scope --base origin/main   # modules touched that no recor
           <tr data-kind="workflow"><td><code>code-review</code></td><td>Two-axis review of a committed diff against your standards, the knowledge base, and the spec.</td></tr>
           <tr data-kind="workflow"><td><code>pull-request</code></td><td>A pull request a person reviews in minutes: the template, a QA script comment, CI watched until green, and review comments triaged.</td></tr>
           <tr data-kind="workflow"><td><code>pr-review</code></td><td>Helps you review someone else's pull request: a summary, what no check covered, each decision walked through, and a drafted review.</td></tr>
+          <tr data-kind="workflow"><td><code>rebase</code></td><td>From a pull request link on GitHub, GitLab, Azure DevOps, Bitbucket, or Gitea: brings the branch up to date with its target, resolves the conflicts, runs the checks, and pushes with a lease only on your OK.</td></tr>
           <tr data-kind="workflow"><td><code>finish</code></td><td>After a merge: prove it landed, close the run, remove the worktree and merged branches, and keep the lessons.</td></tr>
           <tr data-kind="workflow"><td><code>scrum</code></td><td>PO, PM, Tech Lead, Dev, DBA, and DevOps roles, the ceremonies, and a board in <code>docs/scrum/</code>.</td></tr>
           <tr data-kind="safety"><td><code>guards</code></td><td>A Claude Code hook that refuses reading or leaking secrets, writing protected files such as migrations, destructive shell commands, and commits to protected branches.</td></tr>

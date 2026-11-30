@@ -30,6 +30,7 @@ const BREAKS = {
   "tools/kit-update.mjs": { code: 0, stderr: /^$/ },
   "tools/mermaid-check.mjs": { code: 2, stderr: /^mermaid-check: / },
   "tools/palette-check.mjs": { prepare: remove("tools/palette.json"), code: 2, stderr: /^palette-check: / },
+  "tools/pr-link.mjs": { code: 2, stderr: /^pr-link: / },
   "tools/review-context.mjs": { args: ["main"], code: 2, stderr: /^review-context: / },
   "tools/rulers.mjs": { prepare: remove("tools/rulers.json"), code: 2, stderr: /^rulers: / },
   "tools/rules-check.mjs": { prepare: remove("tools/rules-check.json"), code: 2, stderr: /^rules-check: / },

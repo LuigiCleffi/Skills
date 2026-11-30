@@ -30,6 +30,7 @@ const INVOCATIONS = {
   },
   "tools/mermaid-check.mjs": {},
   "tools/palette-check.mjs": {},
+  "tools/pr-link.mjs": { args: ["https://github.com/owner/repo/pull/42"] },
   "tools/review-context.mjs": {},
   "tools/rulers.mjs": {},
   "tools/rules-check.mjs": {},
