@@ -176,6 +176,10 @@ footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border
 npx skills-code-kit list        # every group and what it also installs
 npx skills-code-kit --help      # every command and option</code></pre>
       <p class="muted">Without a terminal and without <code>--yes</code>, the installer stops with exit code 2 instead of waiting for an answer.</p>
+      <h3>Single skills with <code>npx skills</code></h3>
+      <p>The 8 TDD pattern and 16 Clean Code chapters are also published on their own for <a href="https://skills.sh">skills.sh</a> and any agent the <code>skills</code> command supports, along with a <code>skills-code-kit</code> skill that installs the whole kit. They copy skill folders only: the workflows, harness gate, hooks, and guards come with <code>npx skills-code-kit</code>.</p>
+<pre><code>npx skills add LuigiCleffi/Skills --list
+npx skills add LuigiCleffi/Skills --skill tdd-green-bar-patterns</code></pre>
     </section>
 
     <section id="choose">
