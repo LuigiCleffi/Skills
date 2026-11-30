@@ -9,7 +9,9 @@
     "release": "bash scripts/publish.sh",
     "check:frontmatter": "node scripts/check-frontmatter.mjs",
     "test": "npm run build && node --test 'tests/*.test.mjs'",
-    "eval:routing": "node scripts/routing-eval.mjs"
+    "eval:routing": "node scripts/routing-eval.mjs",
+    "build:skills": "node scripts/build-skills.mjs",
+    "check:skills": "node scripts/build-skills.mjs --check"
   },
   "repository": {
     "type": "git",

@@ -45,6 +45,22 @@ npx skills-code-kit install --groups dev,review,tdd,harness --yes
 
 Without a terminal and without `--yes`, the installer stops with exit code 2 instead of waiting for an answer. `npx skills-code-kit --help` lists every command and option.
 
+### Single skills with `npx skills`
+
+[![skills.sh](https://skills.sh/b/LuigiCleffi/Skills)](https://skills.sh/LuigiCleffi/Skills)
+
+The `skills/` folder publishes some skills on their own, for the [skills.sh](https://skills.sh) directory and any agent that the `skills` command supports:
+
+```bash
+npx skills add LuigiCleffi/Skills --list
+npx skills add LuigiCleffi/Skills --skill tdd-green-bar-patterns
+```
+
+- `skills-code-kit` tells the agent how to install the whole kit with `npx skills-code-kit`.
+- The 8 TDD pattern chapters (`tdd-*`) and 16 Clean Code chapters (`clean-code-*`) work without the kit.
+
+`npx skills add` only copies skill folders. The workflows, the harness gate, the hooks, and the guards come only with `npx skills-code-kit`. The chapter skills are generated from `templates/` by `npm run build:skills`, and a test fails when `skills/` is out of date.
+
 ## Available instruction groups
 
 ### 1. Clean Code Standards
