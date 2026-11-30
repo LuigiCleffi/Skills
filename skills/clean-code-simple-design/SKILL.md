@@ -37,7 +37,7 @@ Removing even small duplication, a few lines at a time, often reveals hidden res
 ### Rule 3: Expressive
 
 Code is easy to write when you understand the problem deeply, and hard for the next person to read. Most of the cost of a project is long-term maintenance, so make intent clear:
-- Choose good names (see `CleanCode/MeaningfulNames/ROOT.md` (comes with `npx skills-code-kit`)).
+- Choose good names (see `CleanCode/MeaningfulNames/ROOT.md` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`)).
 - Keep functions and classes small.
 - Use standard nomenclature and pattern names (`Command`, `Visitor`, `Decorator`) so the design is communicated quickly.
 - Write well-crafted unit tests. They're documentation by example.

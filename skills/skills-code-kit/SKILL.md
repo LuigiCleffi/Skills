@@ -1,6 +1,6 @@
 ---
 name: skills-code-kit
-description: Installs Skills Code Kit into the current project with `npx skills-code-kit`, adding workflow instructions (plan, spec, dev, TDD, review, code review, QA), a stage-gated harness, safety guards, and knowledge libraries (Clean Code, TDD, BDD, DDD, JavaScript, LLM, databases, data systems, DevOps, marketing, UI/UX). Use when the user asks to set up the kit, wants a test-first or spec-first workflow with gates, or asks for one of its instruction groups by name.
+description: Installs Skills Code Kit into the current project with `npx skills-code-kit`, adding workflow instructions (plan, spec, dev, TDD, review, code review, QA), a stage-gated harness, safety guards, and knowledge libraries (Clean Code, TDD, BDD, DDD, JavaScript, LLM, databases, data systems, DevOps, marketing, UI/UX). Use when the user asks to set up the kit in a project that does not have it yet, wants a test-first or spec-first workflow with gates, or asks for one of its instruction groups by name. Checks first whether the kit is already installed or vendored, and never reinstalls it then.
 ---
 
 # Skills Code Kit
@@ -9,6 +9,25 @@ This skill does not hold the kit itself. It tells you how to install it with
 the kit's own installer. The installer adds what `npx skills add` cannot: the
 group dependencies, the harness gate script, Claude Code hooks, safety guards,
 and a lock file that `update` uses later.
+
+## First, check whether the kit is already here
+
+Do not run the installer in a project that already has the kit. Look for any
+of these:
+
+- `AGENTS.md` (or `CLAUDE.md`) mentions `skills-code-kit`, lists workflows
+  such as `actions/harness.md`, or says not to run the installer;
+- `.skills-code-kit/lock.json` exists;
+- a copy of the kit's templates exists anywhere in the project, for example
+  a folder holding `actions/harness.md` and `harness/gate.mjs` (some
+  projects vendor it, such as `.agents/skills-code-kit/`).
+
+If you find one, the kit is installed: use the files already there and follow
+the project's `AGENTS.md`, which wins over this skill. Update only the way that
+`AGENTS.md` describes. When it names no update procedure and the project has
+`.skills-code-kit/lock.json`, `npx skills-code-kit@latest` updates it, after the
+user agrees. Never run the installer to add an option such as `--no-guards` or
+`--harness none`: changing the gate or the guards is the project owner's call.
 
 ## Before installing
 

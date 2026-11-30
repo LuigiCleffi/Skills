@@ -129,7 +129,7 @@ def test_missing_rate_raises():
 ## Related
 
 - `../tdd-testing-patterns/SKILL.md`: test doubles (Mock Object, Self Shunt, Log String, Crash Test Dummy) used inside these fixtures.
-- `tdd-set-the-table` (comes with `npx skills-code-kit`): where setUp was test-driven into the framework.
-- `tdd-cleaning-up-after` (comes with `npx skills-code-kit`): where tearDown was test-driven into the framework.
-- `tdd-how-suite-it-is` (comes with `npx skills-code-kit`): building TestSuite and running many tests.
+- `tdd-set-the-table` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`): where setUp was test-driven into the framework.
+- `tdd-cleaning-up-after` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`): where tearDown was test-driven into the framework.
+- `tdd-how-suite-it-is` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`): building TestSuite and running many tests.
 - `../clean-code-unit-tests/SKILL.md`: what a clean, readable test looks like.

@@ -4,7 +4,7 @@
 
 Codes follow Chapter 17 of *Clean Code*. Each entry gives the smell, why it matters, and the typical fix. Modern notes mark advice that's dated or language-specific.
 
-This catalog is a citation index. When a finding needs more than its one-line fix, use the skill that covers the topic in depth: comments (C) in `../clean-code-comments/SKILL.md`, functions (F) in `../clean-code-functions/SKILL.md`, names (N) in `CleanCode/MeaningfulNames/ROOT.md` (comes with `npx skills-code-kit`), tests (T) in `../clean-code-unit-tests/SKILL.md`, and general heuristics in the skill for their subject (for example G5 in `../clean-code-simple-design/SKILL.md`, G23 and G36 in `../clean-code-objects-vs-data/SKILL.md`).
+This catalog is a citation index. When a finding needs more than its one-line fix, use the skill that covers the topic in depth: comments (C) in `../clean-code-comments/SKILL.md`, functions (F) in `../clean-code-functions/SKILL.md`, names (N) in `CleanCode/MeaningfulNames/ROOT.md` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`), tests (T) in `../clean-code-unit-tests/SKILL.md`, and general heuristics in the skill for their subject (for example G5 in `../clean-code-simple-design/SKILL.md`, G23 and G36 in `../clean-code-objects-vs-data/SKILL.md`).
 
 ## Contents
 - Comments: C1–C5

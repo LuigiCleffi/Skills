@@ -83,3 +83,25 @@ describe("build-skills", () => {
     assert.match(result.stderr, /could not finish/);
   });
 });
+
+// The entry skill was installed in a project that vendors the kit, and it told
+// agents to run the installer that project's AGENTS.md forbids.
+describe("the skills-code-kit entry skill", () => {
+  const entry = () => readFileSync(path.join(repoDirectory, "skills/skills-code-kit/SKILL.md"), "utf8");
+
+  it("checks for an installed or vendored kit before the install steps", () => {
+    const text = entry();
+    const check = text.indexOf("## First, check whether the kit is already here");
+    assert.ok(check !== -1 && check < text.indexOf("## Install"), "the check must come before the install steps");
+    assert.match(text, /\.skills-code-kit\/lock\.json/);
+    assert.match(text, /actions\/harness\.md` and `harness\/gate\.mjs`/);
+  });
+
+  it("never sends agents to the installer from a chapter skill without saying the kit may already be there", () => {
+    const offending = readdirSync(path.join(repoDirectory, "skills")).flatMap((name) => {
+      const file = path.join(repoDirectory, "skills", name, "SKILL.md");
+      return readFileSync(file, "utf8").includes("(comes with `npx skills-code-kit`)") ? [name] : [];
+    });
+    assert.deepEqual(offending, []);
+  });
+});

@@ -115,7 +115,7 @@ function rewriteReferences(content, source, output, outputs) {
     if (published) return `\`${path.relative(path.dirname(output), published)}\``;
 
     const label = frontmatterName(target) ?? path.relative(templateDirectory, target);
-    return `\`${label}\` (comes with \`npx skills-code-kit\`)`;
+    return `\`${label}\` (part of the full kit: already in the project when the kit is installed, otherwise added by \`npx skills-code-kit\`)`;
   });
 }
 

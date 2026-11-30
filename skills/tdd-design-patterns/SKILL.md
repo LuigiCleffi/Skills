@@ -153,7 +153,7 @@ writeTo(w: IndentingWriter) {
 
 - `../tdd-refactoring/SKILL.md`: the small, safe steps used to introduce these patterns.
 - `../tdd-green-bar-patterns/SKILL.md`: get to green first, then refactor toward a pattern.
-- `tdd-makin-objects` (comes with `npx skills-code-kit`): Factory Method introduced to decouple tests from subclasses.
-- `tdd-abstraction-finally` (comes with `npx skills-code-kit`): Expression and Sum as Imposter and Composite.
+- `tdd-makin-objects` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`): Factory Method introduced to decouple tests from subclasses.
+- `tdd-abstraction-finally` (part of the full kit: already in the project when the kit is installed, otherwise added by `npx skills-code-kit`): Expression and Sum as Imposter and Composite.
 - `../clean-code-objects-vs-data/SKILL.md`: polymorphism versus conditionals.
 - `../clean-code-simple-design/SKILL.md`: removing duplication as the driver of design.
