@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { codeBlocks } from "./code-blocks.mjs";
 
 const repoDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const templateDirectory = path.join(repoDirectory, "templates");
@@ -118,8 +119,20 @@ function rewriteReferences(content, source, output, outputs) {
   });
 }
 
+// Languages that are not a project's application code: an example in one of
+// them needs no translation.
+const NEUTRAL_LANGUAGES = new Set(["text", "bash", "sh", "shell", "json", "yaml", "yml", "markdown", "md", "gherkin", "mermaid", "sql", "diff"]);
+
+const LANGUAGE_NOTE =
+  "> **Examples and your project's language.** The examples here use the language of the book they come from. Before using one, translate it into the language and idioms of the project you are working in. Never copy an example in another language into it.\n";
+
+function hasCodeExamples(content) {
+  return codeBlocks(content).some((block) => !NEUTRAL_LANGUAGES.has(block.language));
+}
+
 function withMarker(content, source) {
-  const note = `${MARKER} from templates/${path.relative(templateDirectory, source)}. Edit the source, then run \`npm run build:skills\`. -->\n`;
+  const languageNote = hasCodeExamples(content) ? `\n${LANGUAGE_NOTE}` : "";
+  const note = `${MARKER} from templates/${path.relative(templateDirectory, source)}. Edit the source, then run \`npm run build:skills\`. -->\n${languageNote}`;
   const match = content.match(FRONTMATTER);
   return match ? `${match[0]}\n${note}${content.slice(match[0].length)}` : `${note}\n${content}`;
 }

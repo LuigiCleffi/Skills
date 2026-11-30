@@ -120,7 +120,7 @@ Modules are chapters of the model's story: put together what must be understood 
 - Separate the domain from UI, application and infrastructure code. Beyond that, do not let frameworks impose per-layer packages that scatter one concept's data, behavior and mapping across folders.
 - Keep everything that implements one conceptual object in one module, unless you really deploy it separately. Generated code may live apart.
 
-```
+```text
 src/
   scheduling/        appointment.ts, timeSlot.ts, appointmentRepository.ts, rescheduling.ts
   medicalRecords/    patient.ts, vaccination.ts, dosage.ts

@@ -1,5 +1,7 @@
 ## AI Skills
 
+> **Examples and the project's language.** The examples in these skills use the language of the book they come from. Before using one, translate it into the project's language and idioms, listed under *Project Languages* in `AGENTS.md`. Never copy an example in another language into the project.
+
 Before building or changing a pipeline, infrastructure code, a deployment,
 monitoring, or cloud resources, identify which infrastructure the project
 runs on. Read the platform-neutral practices, then only the entry point for

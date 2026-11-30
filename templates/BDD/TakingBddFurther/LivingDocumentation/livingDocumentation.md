@@ -68,7 +68,7 @@ Offer more than one view; each serves a different reader.
 
 - **Requirements hierarchy** (capability > feature > story > scenario): best for "what does the system do and how". Mirror it in directories so the tool can derive it without a backlog:
 
-  ```
+  ```text
   features/
     time_off/
       submitting_requests/submit_leave_request.feature

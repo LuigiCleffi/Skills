@@ -153,7 +153,7 @@ footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border
 
   <main id="top">
     <header class="hero">
-      <div class="eyebrow">Guide · version 1.9.2</div>
+      <div class="eyebrow">Guide · version 1.10.0</div>
       <h1>Make your AI coding agent plan, build, and review like a careful team.</h1>
       <p class="lead">Skills Code Kit installs instructions, a stage-gated workflow, safety guards, and QA into your project. Your agent then turns a request into a plan, a spec, an architecture <em>you</em> choose, tests, code, and a reviewed pull request, keeping a record of each step.</p>
       <div class="cmd"><span>npx skills-code-kit</span><button class="copy" type="button" data-copy="npx skills-code-kit">Copy</button></div>
@@ -368,6 +368,7 @@ npx skills-code-kit verify      # what was edited, deleted, or is outdated since
       <details><summary>Does it send my code anywhere?</summary><p>No. The installer copies Markdown and Node.js scripts into your project. The update notice only checks the npm registry for a newer version, and never downloads anything.</p></details>
       <details><summary>Is this too much process for a small change?</summary><p>No. A fix or chore runs only a few stages, and a feature with no triggers skips the domain model and task list. Questions and documentation-only changes need no run at all.</p></details>
       <details><summary>Can I turn the gate off?</summary><p>Yes. Set <code>"enforce": "off"</code> in <code>harness/config.json</code>, or <code>HARNESS_GATE=off</code> for one shell. The agent is told never to do this on its own.</p></details>
+      <details><summary>The library examples are in Python or Java. Will my TypeScript project get Python code?</summary><p>No. The installer detects your project's languages from its build files (TypeScript, JavaScript, Java, Kotlin, C#, Go, Python, Ruby, Rust, and more, per module in a monorepo) and lists them under <b>Project Languages</b> in <code>AGENTS.md</code>. The libraries keep each book's examples in the book's language, with the language named on every code block, and agents translate them into your language and its idioms instead of copying them. With nothing detected, the agent asks you, and the architecture stage records the choice.</p></details>
       <details><summary>Will it choose my framework for me?</summary><p>No. The architecture stage recommends, explains the trade-offs, and records <em>your</em> choice. A recommendation nobody confirmed is not a decision.</p></details>
       <details><summary>Where is the source?</summary><p>On <a href="https://github.com/LuigiCleffi/Skills">GitHub</a>, with the full reference in the <a href="https://github.com/LuigiCleffi/Skills#readme">README</a> and releases on <a href="https://www.npmjs.com/package/skills-code-kit">npm</a>.</p></details>
     </section>

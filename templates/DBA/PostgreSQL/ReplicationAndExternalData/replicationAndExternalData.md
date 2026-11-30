@@ -38,7 +38,7 @@ ALTER SYSTEM SET archive_mode = on;
 ALTER SYSTEM SET archive_command = 'cp %p /var/lib/pgsql/wal_archive/%f';
 ```
 
-```
+```text
 # pg_hba.conf: allow only the standby subnet
 host  replication  replicator  10.0.0.0/24  md5
 ```
@@ -55,7 +55,7 @@ Version note: `wal_keep_segments` was replaced by `wal_keep_size` (in MB) in Pos
 2. Stop the standby server and move aside its data directory.
 3. Clone the primary, streaming WAL and writing standby settings:
 
-```
+```text
 pg_basebackup -h 10.0.0.1 -p 5432 -U replicator \
   -D /var/lib/pgsql/data --checkpoint=fast -X stream -R
 ```

@@ -67,7 +67,7 @@ First set objectives: the target ratio of international to total sales, and whet
 
 Five modes, in rising **commitment, risk, control and profit potential**:
 
-```
+```text
 Indirect exporting -> Direct exporting -> Licensing -> Joint venture -> Direct investment
 ```
 

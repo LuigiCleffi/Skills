@@ -21,7 +21,7 @@ The loading user needs INSERT on the target table (and DELETE when using `REPLAC
 
 Delimited data:
 
-```
+```text
 -- Load daily order extract
 LOAD DATA
 INFILE 'orders.csv'
@@ -37,7 +37,7 @@ TRAILING NULLCOLS
 
 Fixed-width data uses positions; no lengths are needed because start and end give the width:
 
-```
+```text
 (customer_id POSITION(01:10) INTEGER EXTERNAL,
  name        POSITION(11:60) CHAR NULLIF name=BLANKS "UPPER(:name)")
 ```
@@ -68,7 +68,7 @@ Pick a delimiter that never appears inside values, or enclose values in quotes.
 
 ## Running a load
 
-```
+```text
 sqlldr userid=loader@dev control=orders.ctl log=orders.log \
        errors=0 discardmax=100 rows=5000
 ```

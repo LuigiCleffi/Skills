@@ -136,6 +136,8 @@ If `tdd` is unavailable, explain the limitation and ask whether to proceed direc
 
 ### 4. Implement the smallest correct change
 
+Write code, tests, and every example in the project's language, listed under *Project Languages* in `AGENTS.md`. Library skills show examples in their book's language (Python, Java, and others); translate the idea into the project's language and idioms, and never copy an example in another language.
+
 When the project is JavaScript or TypeScript and `JavaScript/README.md` is installed, read the language skills it routes to for the code you are about to write (functions, data structures, objects and classes, errors, modules, async, DOM and events, HTTP, Node.js) and follow their idioms and red flags.
 
 When the change uses a large language model or another ML model and `LLM/README.md` is installed, read the skills it routes to for the component you are building (prompts, retrieval, agents and tools, fine-tuning, embeddings, inference, data pipelines, deployment) and check the change against their red flags.

@@ -40,7 +40,7 @@ aws cloudtrail start-logging --name org-audit     # a new trail does not record 
 - Data events (S3 object level, Lambda invoke, DynamoDB item level) can be very high volume; select specific buckets or use advanced event selectors.
 - Deliver to CloudWatch Logs for metric filters and alarms (root login, console login without MFA, IAM policy changes, security group changes) and for Logs Insights:
 
-```
+```text
 filter eventSource = "ec2.amazonaws.com" and eventName like /AuthorizeSecurityGroup|RevokeSecurityGroup/
 | fields eventTime, userIdentity.arn, sourceIPAddress, requestParameters.groupId
 | sort eventTime desc

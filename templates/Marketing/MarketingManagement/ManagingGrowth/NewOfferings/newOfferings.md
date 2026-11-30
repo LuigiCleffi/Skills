@@ -27,7 +27,7 @@ Treat new-offering development as a disciplined funnel: many cheap ideas, fewer 
 
 ## The stage-gate framework
 
-```
+```text
 Idea generation -> [idea validation] -> Concept development -> [concept validation]
 -> Business-model design -> [business-model validation] -> Offering implementation
 -> [offering validation / market test] -> Commercial deployment

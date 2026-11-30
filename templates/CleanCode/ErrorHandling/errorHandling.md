@@ -34,7 +34,7 @@ A stack trace tells where an error happened but not what was being attempted. Er
 
 Don't classify errors by where they come from if every caller treats them the same. If three different library exceptions all lead to "log and retry," wrap them into one type. Wrapping a third-party API is especially valuable:
 
-```
+```python
 class LocalPort:
     def open(self):
         try:
@@ -51,7 +51,7 @@ This minimizes dependence on the vendor, lets you change libraries, makes testin
 
 Sometimes an exception or a null check sits in the middle of business logic for an expected situation:
 
-```
+```text
 try:
     total += expense_dao.get_meals(employee_id).total
 except MealExpensesNotFound:

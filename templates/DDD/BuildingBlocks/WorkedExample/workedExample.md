@@ -113,7 +113,7 @@ Current note: in many teams this kind of cross-aggregate follow-up (a return ins
 
 Wrong: `entities/`, `values/`, `services/` (grouped by pattern, high coupling, low cohesion). Right, the story the business tells (sales signs customers, operations rents and inspects, back office bills):
 
-```
+```text
 customers/   customer, contact, rentalPlan
 rentals/     rentalAgreement, rentalTerms, tool, depot, inspection, availability
 billing/     invoice, money, tariff

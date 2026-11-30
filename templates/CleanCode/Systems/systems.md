@@ -11,7 +11,7 @@ No single person can manage all the details of a city, yet cities work. They hav
 
 Startup, which builds and wires objects together, is a different concern from runtime logic. Mixing them is a common mess:
 
-```
+```python
 def get_service(self):
     if self._service is None:
         self._service = MyServiceImpl(...)   # lazy init inside business code

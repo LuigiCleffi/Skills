@@ -19,6 +19,7 @@ import {
   generateAgentFiles,
 } from "./agents.js";
 import { classify, hashContent, hashFile, readLock, verifyProject, writeLock } from "./lock.js";
+import { detectLanguages, languagesSection, type DetectedLanguage } from "./languages.js";
 import { detectMcpClients, mcpClients, registerMcpServer } from "./mcpConfig.js";
 
 type Skill = {
@@ -625,6 +626,7 @@ ${screenshots}
 function generateAgentsMd(
   selectedSkills: Skill[],
   usesPlaywright: boolean,
+  languages: DetectedLanguage[],
 ): string {
   const sections = selectedSkills.map((skill) => {
     const links = skill.files
@@ -758,7 +760,7 @@ Use them to guide implementation, code reviews, testing, and planning.
 
 ${sections.join("\n\n")}
 
-${workflowSection}${harnessSection}${knowledgeSection}${adrSection}${pullRequestSection}${worktreeSection}${rulesSection}## Working Rules
+${languagesSection(languages)}${workflowSection}${harnessSection}${knowledgeSection}${adrSection}${pullRequestSection}${worktreeSection}${rulesSection}## Working Rules
 
 1. Understand the existing codebase and architecture before making changes.
 2. Read the relevant instruction files before starting a task.
@@ -991,7 +993,7 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
   // AGENTS.md is always generated to provide an entry point to the
   // instruction files selected by the developer.
   const generatedFiles = new Map([
-    ["AGENTS.md", generateAgentsMd(listedSkills, usesPlaywright)],
+    ["AGENTS.md", generateAgentsMd(listedSkills, usesPlaywright, await detectLanguages(projectDirectory))],
   ]);
 
   if (selectedSkills.some((skill) => skill.value === "scrum")) {
