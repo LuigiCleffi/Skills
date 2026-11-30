@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills Code Kit Guide</title>
+<meta name="description" content="How to install and get the most out of Skills Code Kit: agent instructions, a stage-gated harness, safety guards, and QA workflows for Claude Code, Codex, OpenCode, Cursor, and any MCP client.">
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f3f1ec;
+  --text: #1d1b18;
+  --muted: #5f5a52;
+  --border: #e3dfd6;
+  --accent: #2f5d50;
+  --accent-soft: #e2ece8;
+  --code-bg: #1f2422;
+  --code-text: #e8eee9;
+  --warn: #8a5a00;
+  --warn-soft: #fbf0d9;
+  --radius: 10px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141614;
+    --surface: #1b1e1c;
+    --surface-2: #232724;
+    --text: #e9ebe8;
+    --muted: #a3a9a4;
+    --border: #2f3431;
+    --accent: #7fc1ad;
+    --accent-soft: #213430;
+    --code-bg: #0e100f;
+    --code-text: #e8eee9;
+    --warn: #e6b45c;
+    --warn-soft: #33291a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141614;
+  --surface: #1b1e1c;
+  --surface-2: #232724;
+  --text: #e9ebe8;
+  --muted: #a3a9a4;
+  --border: #2f3431;
+  --accent: #7fc1ad;
+  --accent-soft: #213430;
+  --code-bg: #0e100f;
+  --code-text: #e8eee9;
+  --warn: #e6b45c;
+  --warn-soft: #33291a;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+code { font-family: var(--mono); font-size: 0.88em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 5px; overflow-wrap: anywhere; }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); max-width: 1180px; margin: 0 auto; gap: 48px; padding: 0 24px; }
+nav.toc { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 32px 0; font-size: 14px; }
+nav.toc .brand { font-weight: 700; font-size: 15px; margin-bottom: 18px; display: block; color: var(--text); text-decoration: none; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; }
+nav.toc li a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+nav.toc li a:hover, nav.toc li a.active { background: var(--accent-soft); color: var(--text); }
+main { padding: 32px 0 96px; min-width: 0; }
+header.hero { padding: 24px 0 8px; }
+.eyebrow { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: 0.02em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 8px 0 16px; letter-spacing: -0.02em; }
+h2 { font-size: 26px; margin: 72px 0 12px; letter-spacing: -0.01em; }
+h3 { font-size: 18px; margin: 32px 0 8px; }
+p.lead { font-size: 19px; color: var(--muted); max-width: 680px; margin: 0 0 24px; }
+.muted { color: var(--muted); }
+.cmd { display: flex; align-items: center; gap: 8px; background: var(--code-bg); color: var(--code-text); border-radius: var(--radius); padding: 12px 12px 12px 16px; font-family: var(--mono); font-size: 15px; max-width: 560px; }
+.cmd span { flex: 1; overflow-x: auto; white-space: nowrap; }
+.cmd span::before { content: "$ "; opacity: 0.5; }
+button.copy { background: transparent; color: var(--code-text); border: 1px solid #ffffff33; border-radius: 6px; padding: 4px 10px; font: 13px var(--sans); cursor: pointer; }
+button.copy:hover { border-color: #ffffff88; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 14px 16px; border-radius: var(--radius); overflow-x: auto; font: 14px/1.55 var(--mono); }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+.badge { font-size: 13px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); background: var(--surface); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 20px 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.card .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 var(--radius) var(--radius) 0; margin: 20px 0; }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+.callout p { margin: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 16px 0; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.table-wrap table { margin: 0; }
+.table-wrap tr:last-child td { border-bottom: none; }
+.flow { list-style: none; padding: 0; margin: 20px 0; counter-reset: stage; }
+.flow li { counter-increment: stage; position: relative; padding: 0 0 18px 44px; }
+.flow li::before { content: counter(stage); position: absolute; left: 0; top: 1px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.flow li::after { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 1px; background: var(--border); }
+.flow li:last-child::after { display: none; }
+.flow li.key::before { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.flow b { display: block; }
+.flow span { color: var(--muted); font-size: 15px; }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); margin-left: 6px; font-weight: 500; white-space: nowrap; }
+.filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+.filter input { flex: 1 1 220px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 15px; }
+.filter button { padding: 7px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font: 14px var(--sans); cursor: pointer; }
+.filter button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+#groups td:first-child { white-space: nowrap; }
+.prompt { font-style: italic; }
+details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; margin: 10px 0; }
+details summary { cursor: pointer; font-weight: 600; }
+details p { margin: 10px 0 0; color: var(--muted); }
+.theme-toggle { margin-top: 24px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--muted); font: 13px var(--sans); cursor: pointer; }
+footer { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; gap: 0; padding: 0 16px; }
+  nav.toc { position: static; max-height: none; padding: 20px 0 0; border-bottom: 1px solid var(--border); }
+  nav.toc ol { display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 14px; }
+  nav.toc li a { padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; }
+  .theme-toggle { display: none; }
+  h2 { margin-top: 56px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="Contents">
+    <a class="brand" href="#top">Skills Code Kit</a>
+    <ol>
+      <li><a href="#quick-start">Quick start</a></li>
+      <li><a href="#choose">Choose your groups</a></li>
+      <li><a href="#flow">How a feature flows</a></li>
+      <li><a href="#architecture">Architecture with you</a></li>
+      <li><a href="#harness">The harness</a></li>
+      <li><a href="#prompts">What to type</a></li>
+      <li><a href="#tips">Get the most out of it</a></li>
+      <li><a href="#catalog">All groups</a></li>
+      <li><a href="#mcp">MCP server</a></li>
+      <li><a href="#update">Update and verify</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ol>
+    <button class="theme-toggle" type="button" id="theme">Toggle theme</button>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <div class="eyebrow">Guide · version 1.9.1</div>
+      <h1>Make your AI coding agent plan, build, and review like a careful team.</h1>
+      <p class="lead">Skills Code Kit installs instructions, a stage-gated workflow, safety guards, and QA into your project. Your agent then turns a request into a plan, a spec, an architecture <em>you</em> choose, tests, code, and a reviewed pull request, keeping a record of each step.</p>
+      <div class="cmd"><span>npx skills-code-kit</span><button class="copy" type="button" data-copy="npx skills-code-kit">Copy</button></div>
+      <div class="badges">
+        <span class="badge">Claude Code</span><span class="badge">Codex</span><span class="badge">OpenCode</span><span class="badge">Cursor</span><span class="badge">Any MCP client</span><span class="badge">Node.js 20+</span>
+      </div>
+    </header>
+
+    <section id="quick-start">
+      <h2>Quick start</h2>
+      <p>Run the installer from the root of the project you want to improve. Nothing to clone, no account to create.</p>
+      <div class="grid">
+        <div class="card"><div class="num">1</div><h3>Install</h3><p>Run <code>npx skills-code-kit</code>, pick <b>Install everything</b> or the groups you need, review the file list, and confirm.</p></div>
+        <div class="card"><div class="num">2</div><h3>Open your agent</h3><p>The installer writes an <code>AGENTS.md</code> entry point. Claude Code, Codex, OpenCode, and Cursor read it at the start of each session.</p></div>
+        <div class="card"><div class="num">3</div><h3>Ask for something real</h3><p>Describe the change in plain words, such as "add a refund button to the order page". The agent routes it to the right workflow.</p></div>
+      </div>
+      <h3>Without questions (agents and CI)</h3>
+      <p>Every question has a flag, and <code>--yes</code> takes the default for the rest:</p>
+<pre><code>npx skills-code-kit install --groups dev,review,tdd,harness --yes
+npx skills-code-kit list        # every group and what it also installs
+npx skills-code-kit --help      # every command and option</code></pre>
+      <p class="muted">Without a terminal and without <code>--yes</code>, the installer stops with exit code 2 instead of waiting for an answer.</p>
+    </section>
+
+    <section id="choose">
+      <h2>Choose your groups</h2>
+      <p>Groups install what they depend on, so start from what you want to happen and let the installer add the rest.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>If you want…</th><th>Install</th></tr></thead>
+        <tbody>
+          <tr><td>Better code and honest reviews, with little ceremony</td><td><code>--groups clean-code,dev,review,tdd</code></td></tr>
+          <tr><td>The whole spec-driven flow, from idea to reviewed pull request</td><td><code>--groups harness,uiux,bdd,ddd,code-review,pull-request</code></td></tr>
+          <tr><td>A product that still needs its architecture and stack chosen</td><td><code>--groups harness</code> (it includes <code>architecture</code>)</td></tr>
+          <tr><td>A Scrum team of role agents: PO, PM, Tech Lead, Dev, DBA, DevOps</td><td><code>--groups scrum</code></td></tr>
+          <tr><td>Protection against destructive commands, leaked secrets, and pushes to protected branches</td><td><code>--groups guards,checks</code></td></tr>
+          <tr><td>Domain knowledge for your stack</td><td>Add <code>javascript</code>, <code>dba</code>, <code>data-systems</code>, <code>devops</code>, <code>llm</code>, or <code>marketing</code></td></tr>
+          <tr><td>Everything</td><td><code>--all</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="flow">
+      <h2>How a feature flows</h2>
+      <p>For a feature, the installed stages run in this order. Each one writes a short record that the next stage reads, so nothing depends on a long chat history. A stage that does not apply is skipped, and the record says why.</p>
+      <ol class="flow">
+        <li><b>Explore <span class="tag">optional</span></b><span>An idea that is not a request yet: the real problem, an honest objection, options, and a decision to go ahead, wait, or drop it.</span></li>
+        <li><b>Plan</b><span>Goals, users, scope, and success criteria, with zero open questions. Technology-agnostic: no stack is chosen here.</span></li>
+        <li><b>Research <span class="tag">when the domain is regulated or unfamiliar</span></b><span>Cited research into laws, standards, and practice, proposing business rules for you to confirm.</span></li>
+        <li><b>Specification and checklist</b><span>Testable requirements and acceptance criteria, cut into slices that ship apart, then checked for readiness.</span></li>
+        <li><b>Strategy <span class="tag">customer-facing</span></b><span>Is this the right bet for the right customer? Positioning, first release, and a metric.</span></li>
+        <li class="key"><b>Architecture <span class="tag">new in 1.9</span></b><span>Suggested code and infrastructure architectures, then technologies, then the engineering conversation. You decide every choice. <a href="#architecture">More below</a>.</span></li>
+        <li><b>Domain model <span class="tag">domain concepts or rules</span></b><span>Bounded context, ubiquitous language, aggregates, and invariants.</span></li>
+        <li><b>Scenarios</b><span>Concrete examples and executable Gherkin scenarios: the outer test loop.</span></li>
+        <li><b>UI/UX <span class="tag">user-facing surface</span></b><span>Flows, screens in every state, accessibility, copy, and UI acceptance checks.</span></li>
+        <li><b>Knowledge and ADR gates</b><span>Read the business rules and architecture decisions that govern the change, and only those.</span></li>
+        <li><b>Build with TDD</b><span>Small tasks, each with the command that proves it; tests first, scenarios as the outer loop.</span></li>
+        <li><b>Review and QA</b><span>Review the whole diff, then run every acceptance criterion and edge case for real, with evidence.</span></li>
+        <li><b>Code review, pull request, finish</b><span>A fresh-session review of the committed diff, a pull request a person reviews in minutes, and cleanup after the merge.</span></li>
+      </ol>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture, decided by you</h2>
+      <p>Left alone, an agent picks the stack and structure it knows best. The <code>architecture</code> stage makes the choices explicit and leaves each one to the engineer running the kit. The plan and spec stay technology-agnostic. If you <em>require</em> a technology ("must run on our Azure tenant"), it is recorded as a constraint with its reason.</p>
+      <div class="grid">
+        <div class="card"><div class="num">1</div><h3>Drivers</h3><p>Users and load, latency, availability, data, integrations, clients, compliance, team, budget, and deadline, all in product terms.</p></div>
+        <div class="card"><div class="num">2</div><h3>Shapes</h3><p>Two or three code and infrastructure architectures, with no technology named yet: modular monolith or services, hexagonal or vertical slices, gateway or BFF, serverless or containers.</p></div>
+        <div class="card"><div class="num">3</div><h3>Technologies</h3><p>Only now, per slot: React, Angular, Vue, Svelte, or none; TypeScript; Spring Boot, .NET, NestJS, Hono, Fastify, Go, or Python; datastores, cloud, and infrastructure as code.</p></div>
+        <div class="card"><div class="num">4</div><h3>Engineering conversation</h3><p>Folder layout, how modules talk, REST, GraphQL, tRPC, or gRPC, component structure such as atomic design, state, debug mode, observability, testing layout, and environments.</p></div>
+      </div>
+      <p>Each step comes with a recommendation, the alternatives, and the trade-off for <em>your</em> product. Each decision you confirm becomes an architecture decision record (ADR) that later sessions must follow, and the whole is written to <code>docs/architecture/Architecture.md</code>. On a later feature that decides nothing new, the stage is skipped, naming the ADRs that cover it.</p>
+      <div class="callout"><p>Try it: <span class="prompt">"The plan is done; help me choose the architecture and stack: monolith or microservices, React or Angular, Spring Boot or NestJS."</span></p></div>
+    </section>
+
+    <section id="harness">
+      <h2>The harness: depth that follows risk</h2>
+      <p>The harness (<code>actions/harness.md</code>) runs the stages in order and keeps a run record in <code>docs/harness/</code>. It first classifies the request:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Mode</th><th>When</th><th>Stages before code</th></tr></thead>
+        <tbody>
+          <tr><td><b>Feature</b></td><td>New or changed behavior someone will notice</td><td>Plan, research, spec, checklist, strategy, architecture, scenarios, UI/UX, knowledge and ADR gates</td></tr>
+          <tr><td><b>Fix</b></td><td>Behavior is wrong against an existing spec, rule, or contract</td><td>Reproduce with a failing test, knowledge and ADR gates</td></tr>
+          <tr><td><b>Chore</b></td><td>No behavior change: dependencies, build, refactoring under green tests</td><td>ADR gate</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>Triggers add depth.</b> When a change touches a schema, permissions, a public contract, concurrency, a new entity, or several modules, the run adds the domain model and a task list. A one-line copy change stays light.</p>
+      <p><b>The gate.</b> <code>harness/gate.mjs</code> runs as a Claude Code hook before each edit, and from the command line for any tool or CI. While pre-code stages are pending, editing production code or tests gets a warning by default, or is refused if your team chooses <code>"enforce": "block"</code>.</p>
+<pre><code>node harness/gate.mjs status                 # the active run and what is pending
+node harness/gate.mjs validate spec &lt;file&gt;   # check one stage's record
+node harness/gate.mjs scope --base origin/main   # modules touched that no record claims</code></pre>
+    </section>
+
+    <section id="prompts">
+      <h2>What to type</h2>
+      <p>You do not need to name workflows. Describe what you want, and the agent opens the one that fits. Some requests and where they go:</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>You type</th><th>Opens</th></tr></thead>
+        <tbody>
+          <tr><td class="prompt">I have an idea: what if customers could pause their subscription instead of cancelling?</td><td><code>explore</code></td></tr>
+          <tr><td class="prompt">Add a refund button to the order page</td><td><code>harness</code></td></tr>
+          <tr><td class="prompt">What does the law say about consumer refund windows in Brazil before we spec this?</td><td><code>research</code></td></tr>
+          <tr><td class="prompt">Turn this feature request into a specification with acceptance criteria</td><td><code>spec-definition</code></td></tr>
+          <tr><td class="prompt">The plan is done; help me choose the architecture and stack</td><td><code>architecture</code></td></tr>
+          <tr><td class="prompt">We decided to use Postgres row-level security for tenants; record that decision</td><td><code>adr</code></td></tr>
+          <tr><td class="prompt">Model the aggregates and invariants for enrollment before we write code</td><td><code>ddd</code></td></tr>
+          <tr><td class="prompt">Decide the screens, states, and accessibility for the new onboarding flow</td><td><code>uiux</code></td></tr>
+          <tr><td class="prompt">The discount is applied twice in the cart; write a failing test first</td><td><code>tdd</code></td></tr>
+          <tr><td class="prompt">Run every acceptance criterion of the refund feature and give me the evidence</td><td><code>qa</code></td></tr>
+          <tr><td class="prompt">Review the diff from main to HEAD against our standards and the spec</td><td><code>code-review</code></td></tr>
+          <tr><td class="prompt">Run sprint planning for the next three backlog items</td><td><code>scrum</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="tips">
+      <h2>Get the most out of it</h2>
+      <h3>Answer the questions; that is the point</h3>
+      <p>The plan, spec, and architecture stages stop until every material question is answered. Answer them, or explicitly accept a working assumption. A record that says <code>Open Questions: None.</code> is what lets later stages build without guessing.</p>
+      <h3>Let the records be the handoff</h3>
+      <p>Start the build and the code review from a fresh or compacted session (<code>/compact</code> or a new session in Claude Code). The records carry what was decided, so the agent does not reread the whole planning conversation for every line of code.</p>
+      <h3>Spend effort where it decides</h3>
+      <p>Planning, specification, architecture, domain modeling, and both reviews need the strongest model and high effort. The checklist, scenarios, implementation, and QA follow what the records decided, so a faster model is usually enough. A reviewer should never run on a weaker model than the author.</p>
+      <h3>Keep decisions in one place</h3>
+      <p>Business rules go in the knowledge base (<code>docs/knowledge/</code>) and architecture decisions in ADRs (<code>docs/adr/</code>). Each has a gate, a README that routes the agent to the few records a task needs, so it follows earlier decisions instead of re-making them.</p>
+      <h3>Turn repeated mistakes into rules</h3>
+      <p>The generated <code>AGENTS.md</code> starts an empty <b>Project Rules</b> table. When a review catches the same mistake twice, add a row with an ID, where it applies, and what enforces it. Docs then link to the ID instead of restating the rule.</p>
+      <h3>Tune the harness to your repository</h3>
+      <p>Edit <code>harness/config.json</code> to set which paths are guarded, which triggers apply, and how each record is checked. Start in <code>warn</code>. Switch to <code>block</code> only when the team agrees, because a gate that blocks recoverable mistakes tends to get turned off.</p>
+      <h3>Watch what loads before the first prompt</h3>
+      <p><code>node tools/context-audit.mjs</code> shows what each agent tool loads at session start, largest first, against a token budget. Keep <code>AGENTS.md</code> a routing table, not a manual.</p>
+      <div class="callout warn"><p>The gate guards against skipping stages by accident. It is not a security boundary. For damage that cannot be undone, such as leaked secrets, destructive commands, or hand-edited migrations, install <code>guards</code>.</p></div>
+    </section>
+
+    <section id="catalog">
+      <h2>All instruction groups</h2>
+      <p>The output of <code>npx skills-code-kit list</code>, by kind. Install any of them with <code>--groups name,name</code>.</p>
+      <div class="filter" role="group" aria-label="Filter groups">
+        <input type="search" id="group-search" placeholder="Search groups, such as review, react, or migration" aria-label="Search groups">
+        <button type="button" data-kind="all" aria-pressed="true">All</button>
+        <button type="button" data-kind="workflow" aria-pressed="false">Workflows</button>
+        <button type="button" data-kind="safety" aria-pressed="false">Safety and tools</button>
+        <button type="button" data-kind="library" aria-pressed="false">Knowledge libraries</button>
+      </div>
+      <div class="table-wrap"><table id="groups">
+        <thead><tr><th>Group</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr data-kind="workflow"><td><code>harness</code></td><td>Runs every stage in order with a run record, and a gate that warns (or blocks) when code is edited before the pre-code stages are settled. Also installs product, research, knowledge, adr, architecture, dev, tdd, review, qa, and context-audit.</td></tr>
+          <tr data-kind="workflow"><td><code>explore</code></td><td>Think an idea through before any plan: the real problem, an honest objection, options with their cost, and a decision.</td></tr>
+          <tr data-kind="workflow"><td><code>product</code></td><td>Planning and specification templates: a technology-agnostic plan, the spec, and its readiness checklist.</td></tr>
+          <tr data-kind="workflow"><td><code>research</code></td><td>Cited research into the domain's laws, standards, and practice before the spec, proposing rules for you to confirm.</td></tr>
+          <tr data-kind="workflow"><td><code>marketing</code></td><td>Strategy review of specs, plus the strategy, positioning, marketing, and persuasion library.</td></tr>
+          <tr data-kind="workflow"><td><code>architecture</code></td><td>Suggests code and infrastructure architectures, then technologies, then walks you through layout, communication, API style, components, debug mode, and conventions. You decide, and each decision becomes an ADR.</td></tr>
+          <tr data-kind="workflow"><td><code>adr</code></td><td>One ADR per architectural decision, plus the gate that routes each task to the ADRs that govern it.</td></tr>
+          <tr data-kind="workflow"><td><code>knowledge</code></td><td>Glossary, one file per business rule, and research notes, behind a gate every stage consults.</td></tr>
+          <tr data-kind="workflow"><td><code>ddd</code></td><td>Domain modeling, ubiquitous language, and the DDD pattern library.</td></tr>
+          <tr data-kind="workflow"><td><code>bdd</code></td><td>Examples, executable Gherkin scenarios, and the BDD pattern library.</td></tr>
+          <tr data-kind="workflow"><td><code>uiux</code></td><td>Design handoff between specs and dev, plus the UI/UX skill library.</td></tr>
+          <tr data-kind="workflow"><td><code>dev</code></td><td>Implementing features and fixing bugs, in TDD or direct mode.</td></tr>
+          <tr data-kind="workflow"><td><code>tdd</code></td><td>The testing workflow and the TDD test pattern library.</td></tr>
+          <tr data-kind="workflow"><td><code>review</code></td><td>Review standards and quality checks.</td></tr>
+          <tr data-kind="workflow"><td><code>qa</code></td><td>One scenario per acceptance criterion and per applicable edge case, each run for real with evidence.</td></tr>
+          <tr data-kind="workflow"><td><code>code-review</code></td><td>Two-axis review of a committed diff against your standards, the knowledge base, and the spec.</td></tr>
+          <tr data-kind="workflow"><td><code>pull-request</code></td><td>A pull request a person reviews in minutes: the template, a QA script comment, CI watched until green, and review comments triaged.</td></tr>
+          <tr data-kind="workflow"><td><code>pr-review</code></td><td>Helps you review someone else's pull request: a summary, what no check covered, each decision walked through, and a drafted review.</td></tr>
+          <tr data-kind="workflow"><td><code>finish</code></td><td>After a merge: prove it landed, close the run, remove the worktree and merged branches, and keep the lessons.</td></tr>
+          <tr data-kind="workflow"><td><code>scrum</code></td><td>PO, PM, Tech Lead, Dev, DBA, and DevOps roles, the ceremonies, and a board in <code>docs/scrum/</code>.</td></tr>
+          <tr data-kind="safety"><td><code>guards</code></td><td>A Claude Code hook that refuses reading or leaking secrets, writing protected files such as migrations, destructive shell commands, and commits to protected branches.</td></tr>
+          <tr data-kind="safety"><td><code>checks</code></td><td>Runs the checks a commit's diff reaches and stamps the commit. A hook refuses to open a pull request from an unstamped commit.</td></tr>
+          <tr data-kind="safety"><td><code>ui-review</code></td><td>Every screen a change touches, in each state, at four widths, after a reload, with an accessibility scan.</td></tr>
+          <tr data-kind="safety"><td><code>design-rules</code></td><td>The product's interface rules with stable IDs, and the defects that must not come back.</td></tr>
+          <tr data-kind="safety"><td><code>worktrees</code></td><td>Gives each git worktree its own ports and database name, so several agent sessions can run the app at once.</td></tr>
+          <tr data-kind="safety"><td><code>context-audit</code></td><td>What each agent tool loads before the first prompt, largest first, against a token budget CI can enforce.</td></tr>
+          <tr data-kind="safety"><td><code>cycle-metrics</code></td><td>Sprint numbers from git and GitHub: merged pull requests, time to merge, reviewless merges, CI failures, reverts, and escaped defects.</td></tr>
+          <tr data-kind="safety"><td><code>kit-updates</code></td><td>At the start of a Claude Code session, says when a newer version is out, with the command that updates the same groups.</td></tr>
+          <tr data-kind="safety"><td><code>help</code></td><td>A first-session guide, diagnosis of known problems, a one-step undo, and a read-only check of the machine.</td></tr>
+          <tr data-kind="safety"><td><code>writing-style</code></td><td>A Claude Code output style: answer first, numbers instead of adjectives, and what is not done stated plainly.</td></tr>
+          <tr data-kind="library"><td><code>clean-code</code></td><td>Core principles, elegance, and code quality.</td></tr>
+          <tr data-kind="library"><td><code>javascript</code></td><td>Idiomatic JavaScript and TypeScript for the browser and Node.js.</td></tr>
+          <tr data-kind="library"><td><code>llm</code></td><td>Foundation-model apps, prompts, RAG, agents, evaluation, fine-tuning, LLM internals, and production ML systems.</td></tr>
+          <tr data-kind="library"><td><code>dba</code></td><td>SQL, schema design, security, tuning, and administration for Oracle and PostgreSQL.</td></tr>
+          <tr data-kind="library"><td><code>data-systems</code></td><td>Data models, storage, replication, partitioning, transactions, and batch and stream processing.</td></tr>
+          <tr data-kind="library"><td><code>devops</code></td><td>Delivery practices, infrastructure as code, CI/CD, monitoring, and AWS or Azure per platform.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted" id="group-empty" hidden>No group matches that search.</p>
+    </section>
+
+    <section id="mcp">
+      <h2>Optional MCP server</h2>
+      <p>At the end of installation you can register the bundled MCP server with Claude Code, Cursor, OpenCode, or Codex. It runs with <code>npx -y skills-code-kit@&lt;version&gt; mcp</code>, pinned to the version you installed.</p>
+      <ul>
+        <li><b>Tools:</b> <code>knowledge_gate</code>, <code>adr_gate</code>, <code>capture_rule</code>, and the harness tools (<code>harness_open_run</code>, <code>harness_set_stage</code>, <code>harness_status</code>, <code>harness_close_run</code>, and more). The harness tools use your project's own <code>harness/gate.mjs</code>, so they and the hook never disagree.</li>
+        <li><b>Prompts:</b> one per installed workflow, so a client can start any workflow by name.</li>
+        <li><b>Resources:</b> <code>AGENTS.md</code>, the knowledge and ADR gates, and the glossary.</li>
+      </ul>
+    </section>
+
+    <section id="update">
+      <h2>Update and verify</h2>
+<pre><code>npx skills-code-kit@latest      # update to the newest version
+npx skills-code-kit verify      # what was edited, deleted, or is outdated since install</code></pre>
+      <p>The installer records a checksum of every file it writes in <code>.skills-code-kit/lock.json</code>. On the next run, unchanged files are updated without asking. Files you edited are listed, and you choose whether to overwrite them. If your project already has a custom <code>AGENTS.md</code>, review that list carefully.</p>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <details><summary>Which AI tools does it work with?</summary><p>Any tool that reads <code>AGENTS.md</code>, including Claude Code, Codex, OpenCode, and Cursor. The hooks (gate, guards, checks) are Claude Code hooks, and their scripts also run from the command line, a git hook, or CI. Any MCP client can use the optional server.</p></details>
+      <details><summary>Does it send my code anywhere?</summary><p>No. The installer copies Markdown and Node.js scripts into your project. The update notice only checks the npm registry for a newer version, and never downloads anything.</p></details>
+      <details><summary>Is this too much process for a small change?</summary><p>No. A fix or chore runs only a few stages, and a feature with no triggers skips the domain model and task list. Questions and documentation-only changes need no run at all.</p></details>
+      <details><summary>Can I turn the gate off?</summary><p>Yes. Set <code>"enforce": "off"</code> in <code>harness/config.json</code>, or <code>HARNESS_GATE=off</code> for one shell. The agent is told never to do this on its own.</p></details>
+      <details><summary>Will it choose my framework for me?</summary><p>No. The architecture stage recommends, explains the trade-offs, and records <em>your</em> choice. A recommendation nobody confirmed is not a decision.</p></details>
+      <details><summary>Where is the source?</summary><p>On <a href="https://github.com/LuigiCleffi/Skills">GitHub</a>, with the full reference in the <a href="https://github.com/LuigiCleffi/Skills#readme">README</a> and releases on <a href="https://www.npmjs.com/package/skills-code-kit">npm</a>.</p></details>
+    </section>
+
+    <footer>
+      Skills Code Kit · <a href="https://github.com/LuigiCleffi/Skills">GitHub</a> · <a href="https://www.npmjs.com/package/skills-code-kit">npm</a> · <a href="https://github.com/LuigiCleffi/Skills/releases">Releases</a>
+    </footer>
+  </main>
+</div>
+<script>
+(function () {
+  document.querySelectorAll("button.copy").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var text = button.getAttribute("data-copy");
+      var done = function () { button.textContent = "Copied"; setTimeout(function () { button.textContent = "Copy"; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+    });
+  });
+
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem("theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  document.getElementById("theme").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+
+  var search = document.getElementById("group-search");
+  var kindButtons = document.querySelectorAll(".filter button");
+  var rows = document.querySelectorAll("#groups tbody tr");
+  var kind = "all";
+  function applyFilter() {
+    var query = search.value.trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function (row) {
+      var visible = (kind === "all" || row.dataset.kind === kind) && row.textContent.toLowerCase().indexOf(query) !== -1;
+      row.hidden = !visible;
+      if (visible) shown++;
+    });
+    document.getElementById("group-empty").hidden = shown > 0;
+  }
+  search.addEventListener("input", applyFilter);
+  kindButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      kind = button.dataset.kind;
+      kindButtons.forEach(function (other) { other.setAttribute("aria-pressed", String(other === button)); });
+      applyFilter();
+    });
+  });
+
+  var links = document.querySelectorAll("nav.toc li a");
+  var sections = Array.prototype.map.call(links, function (link) { return document.querySelector(link.getAttribute("href")); });
+  if ("IntersectionObserver" in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (link) { link.classList.toggle("active", link.getAttribute("href") === "#" + entry.target.id); });
+      });
+    }, { rootMargin: "0px 0px -70% 0px" });
+    sections.forEach(function (section) { if (section) observer.observe(section); });
+  }
+})();
+</script>
+</body>
+</html>
