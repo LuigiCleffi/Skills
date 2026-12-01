@@ -102,6 +102,12 @@ Read when writing tests first, choosing the next test, getting a failing test to
 
 Read when writing, testing, or reviewing JavaScript or TypeScript: values and coercion, functions and closures, arrays and objects, higher-order functions, classes, errors, regular expressions, modules, async code, the DOM and events, canvas, HTTP and forms, or Node.js. It routes to one skill per chapter of Marijn Haverbeke's *Eloquent JavaScript*, consulted by `actions/dev.md`, `actions/tdd.md`, `actions/bdd.md`, and `actions/review.md` when the project is JavaScript.
 
+### Modern Web Platform
+
+`templates/ModernWeb/README.md`
+
+Read when writing, reviewing, or modernizing HTML, CSS, or browser JavaScript: modals, popovers, menus, tooltips, forms and validation, responsive layout, theming, motion and view transitions, page and interaction performance, accessible native components, passkeys and untrusted HTML, built-in JavaScript APIs that replace utility libraries, and on-device AI. It routes by capability to one skill each, with the Baseline browser support policy and a catalog of legacy patterns to replace, consulted by `actions/dev.md`, `actions/review.md`, `actions/code-review.md`, `actions/uiux.md`, and `actions/ui-review.md`.
+
 ### LLMs and Machine Learning Systems
 
 `templates/LLM/README.md`

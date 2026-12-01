@@ -2,7 +2,7 @@
 
 Reusable instructions for AI coding agents to help developers build software that is clear, correct, maintainable, and aligned with product requirements.
 
-**Skills Code Kit** provides focused instruction sets for Clean Code, development workflows, code reviews, test-driven development (TDD), behavior-driven development (BDD), domain-driven design (DDD), JavaScript, LLMs and machine learning systems, databases, data-intensive system design, DevOps and cloud infrastructure, marketing, product definition, and UI/UX decisions. Install the instructions you need directly into an existing project without cloning this repository.
+**Skills Code Kit** provides focused instruction sets for Clean Code, development workflows, code reviews, test-driven development (TDD), behavior-driven development (BDD), domain-driven design (DDD), JavaScript, the modern web platform, LLMs and machine learning systems, databases, data-intensive system design, DevOps and cloud infrastructure, marketing, product definition, and UI/UX decisions. Install the instructions you need directly into an existing project without cloning this repository.
 
 **New here? Read the guide: [luigicleffi.github.io/Skills](https://luigicleffi.github.io/Skills/)** — quick start, which groups to pick, how a feature flows from plan to pull request, what to type, and how to get the most out of the kit.
 
@@ -118,7 +118,7 @@ The review workflow focuses on:
 
 Both reviews start from the project rules the diff reaches. Rules live once, as rows of the "Project Rules" table in an `AGENTS.md` (`| ID | Rule | Applies to | Enforced by | Checkable | Why |`), and a rule in `api/AGENTS.md` applies only under `api/`. `node tools/review-context.mjs <fixed-point>` (or `--worktree`) lists the rules the changed files fall under, separating the ones a linter, test, or hook already enforces, so the reviewer reads those rules instead of every convention file and cites them by ID.
 
-`actions/code-review.md` is a separate, standalone review of the committed diff between `HEAD` and a fixed point you name (a commit, branch, tag, `main`, `HEAD~5`). It runs two axes in separate sub-agents. Standards checks the code against the repository's own documented conventions first, then against the installed knowledge base: the Clean Code heuristic catalog as the smell baseline, plus the JavaScript, LLM, TDD, BDD, DDD, DBA, DataSystems, DevOps, and UI/UX skills that match what the diff touches. Spec checks it against the originating issue or `SpecifyRequirements.md` and its companion records (`DomainModel.md`, feature files, `UIUXDecisions.md`, `StrategyBrief.md`). Every finding cites a rule, a heuristic code, or a spec line. The report keeps the two axes apart and never gives one blended verdict. Run it from a fresh session, not the one that wrote the code.
+`actions/code-review.md` is a separate, standalone review of the committed diff between `HEAD` and a fixed point you name (a commit, branch, tag, `main`, `HEAD~5`). It runs two axes in separate sub-agents. Standards checks the code against the repository's own documented conventions first, then against the installed knowledge base: the Clean Code heuristic catalog as the smell baseline, plus the JavaScript, ModernWeb, LLM, TDD, BDD, DDD, DBA, DataSystems, DevOps, and UI/UX skills that match what the diff touches. Spec checks it against the originating issue or `SpecifyRequirements.md` and its companion records (`DomainModel.md`, feature files, `UIUXDecisions.md`, `StrategyBrief.md`). Every finding cites a rule, a heuristic code, or a spec line. The report keeps the two axes apart and never gives one blended verdict. Run it from a fresh session, not the one that wrote the code.
 
 It reads the review comments already on the pull request and their replies, so a finding the author refuted is not raised again. A diff over about 15 files or 800 lines is split by unit and risk, and the report says what was reviewed in depth, lightly, or not at all. Only findings that change the merge decision stay (cost later, a pattern others will copy, data or security risk, a concrete failure, code that need not exist, text that lies), merged by fix and capped at about five per axis; each says which layer its fix belongs to, a guardrail that let it through first.
 
@@ -363,7 +363,7 @@ The team stops for the user at four gates: the backlog and Sprint Goal, every ne
 
 Every time the team hands control back to the user, it ends with the same cycle handoff (`scrum/handoff.md`): what was implemented in this cycle, what is next and who owns it, and one question, such as whether to call the PO to plan the next step or let the team move on.
 
-Selecting this group also installs the workflows it routes to: product definition, ADR, DDD, BDD, UI/UX, development, TDD, review, code review, and the pull request template. Clean Code, JavaScript, LLM, DBA, data-intensive systems, DevOps, and marketing are used when installed.
+Selecting this group also installs the workflows it routes to: product definition, ADR, DDD, BDD, UI/UX, development, TDD, review, code review, and the pull request template. Clean Code, JavaScript, modern web platform, LLM, DBA, data-intensive systems, DevOps, and marketing are used when installed.
 
 **Installed files:**
 
@@ -624,6 +624,24 @@ Paste a pull request link and ask to fix its conflicts or update it with main. `
 
 **Installed files:** `actions/rebase.md`, `tools/pr-link.mjs`.
 
+### 37. Modern Web Platform
+
+**Purpose:** Steer agents away from the legacy front-end patterns that fill their training data and toward what the browser now does natively, adopted safely.
+
+`ModernWeb/README.md` routes by capability: the agent names what it is building as a platform primitive ("modal confirmation dialog", "auto-growing textarea"), then reads only the matching skill. Each skill names the native HTML, CSS, or API solution, the **MANDATORY** accessibility rules, the Baseline status of each feature at the time of writing, the smallest responsible fallback, red flags for `review`, and testing notes for `tdd`. The approach follows Google Chrome's [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) project; the skills are written for this kit and need no CLI or network call.
+
+They help AI agents:
+
+- Use `<dialog>`, `popover`, invokers, anchor positioning, `<details>`, `:has()`, container queries, `light-dark()`, View Transitions, scroll-driven animations, `field-sizing`, `:user-invalid`, speculation rules, `fetchpriority`, `scheduler.yield()`, passkeys, the Sanitizer API, and built-in APIs instead of hand-built widgets and utility libraries.
+- Follow one browser support policy: Widely available features need no fallback; Newly available and Limited features carry critical behavior only with a small fallback; Origin Trial and volatile single-engine features need the user's consent. `BaselinePolicy/` says how to find, propose, and record the policy.
+- Modernize a codebase or review a diff with `LegacyPatterns/`: twenty legacy patterns, each with a search pattern, its replacement, and a "Keep when" rubric checked before anything is reported.
+
+`dev`, `review`, `code-review`, `tdd`, `uiux`, `ui-review`, and `adr` consult it when it is installed.
+
+**Installed files:**
+
+- `ModernWeb/` — the `README.md` entry point plus `BaselinePolicy/`, `DialogsAndPopovers/`, `Forms/`, `CssLayoutAndStyling/`, `MotionAndTransitions/`, `Performance/`, `AccessibleComponents/`, `SecurityAndIdentity/`, `ModernJavaScriptApis/`, `BuiltInAi/`, and `LegacyPatterns/`, one skill each.
+
 ## Optional MCP server
 
 At the end of installation, the installer asks whether to also install the **Skills Code Kit MCP server** (default: no). It is not a separate project to maintain: the server ships inside this package and runs with `npx -y skills-code-kit@<version> mcp`, pinned to the version you installed, so it always matches the installed templates. The installer only registers it with the AI tools you pick, preselecting the ones it detects, and merges into each tool's existing configuration:
@@ -673,7 +691,7 @@ For Claude Code and OpenCode, the installer adds one slash command per installed
 
 With the harness installed, `actions/harness.md` runs these stages for you, records each one in `docs/harness/`, and `harness/gate.mjs` flags code edits (or blocks them, if you chose that) until the stages before implementation are settled.
 
-Clean Code, JavaScript, LLM, database, data-intensive system, DevOps, and marketing skills apply wherever the task needs them.
+Clean Code, JavaScript, modern web platform, LLM, database, data-intensive system, DevOps, and marketing skills apply wherever the task needs them.
 
 With the Scrum team installed, the ceremonies run these stages instead: Backlog Refinement covers product definition, strategy, and BDD discovery; Sprint Planning covers DDD, UI/UX, and the ADR gate; the Daily Scrum covers implementation and review per task; the Sprint Review covers acceptance and code review. The generated `AGENTS.md` then points to `scrum/README.md` instead of listing the stage order.
 
@@ -766,6 +784,7 @@ The repository separates its working instruction documents from the templates di
 │   ├── DataSystems/
 │   ├── DevOps/
 │   ├── JavaScript/
+│   ├── ModernWeb/
 │   ├── LLM/
 │   ├── Marketing/
 │   ├── ProductDefinition/
@@ -797,6 +816,7 @@ The repository separates its working instruction documents from the templates di
 | `templates/DDD/` | DDD pattern library, one skill per chapter of Evans's *Domain-Driven Design*, consulted by `actions/ddd.md`. |
 | `templates/BDD/` | BDD pattern library, one skill per chapter of *BDD in Action*, consulted by `actions/bdd.md`. |
 | `templates/JavaScript/` | JavaScript skill library, one skill per chapter of *Eloquent JavaScript*, consulted by `dev`, `tdd`, `bdd` and `review`. |
+| `templates/ModernWeb/` | Modern web platform skills, one per capability (dialogs and popovers, forms, layout, motion, performance, accessibility, security, JavaScript APIs, built-in AI), plus the Baseline support policy and the legacy-pattern catalog. |
 | `templates/LLM/` | LLM and ML skills, one folder per book: `AIEngineering/`, `HandsOnLLM/`, `BuildLLMFromScratch/` and `DesigningMLSystems/`, each holding one skill per chapter. |
 | `templates/TDD/` | TDD test pattern library, one skill per chapter of Kent Beck's book. |
 | `templates/scrum/` | Scrum team: `roles/`, `ceremonies/`, and the `board/` templates copied to a project's `docs/scrum/`. |

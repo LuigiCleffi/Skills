@@ -165,7 +165,7 @@ Run before designing or implementing, and before judging a diff.
 Run when an architectural decision is made: by the user, in `ddd` or `uiux`, during `dev`, or when a review finds an undocumented one already in the code.
 
 1. **Check it is new.** Search the gate's register for an ADR on the same question. If one exists, amend nothing: write a new ADR that supersedes it.
-2. **Gather the context.** Requirements and their IDs, the existing code and patterns, constraints, and the quality attributes at stake. When the installed knowledge base covers the area (`DataSystems/`, `DBA/`, `DevOps/`, `DDD/`, `LLM/`, `JavaScript/`), read the skills its README routes to and use them to frame the options and trade-offs.
+2. **Gather the context.** Requirements and their IDs, the existing code and patterns, constraints, and the quality attributes at stake. When the installed knowledge base covers the area (`DataSystems/`, `DBA/`, `DevOps/`, `DDD/`, `LLM/`, `JavaScript/`, `ModernWeb/`), read the skills its README routes to and use them to frame the options and trade-offs.
 3. **Lay out the options.** At least two real options with their trade-offs in this project, not in general.
 4. **Confirm the decision.** An architectural decision belongs to the user or the people they name. Recommend one option with its reason and ask; mark the ADR **Proposed** until it is confirmed, then **Accepted** with the deciders recorded. A decision the user already gave is recorded as given.
 5. **Write the ADR** with the next free number, in the format above. Make the Compliance section specific enough to check.

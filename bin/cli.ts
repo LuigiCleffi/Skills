@@ -380,6 +380,13 @@ const skills: Skill[] = [
     directories: ["JavaScript"],
   },
   {
+    value: "modern-web",
+    name: "Modern web platform",
+    description: "Native HTML, CSS, and browser APIs before JavaScript and libraries: dialogs and popovers, forms, layout, motion, performance, accessibility, security, Baseline support policy, and a legacy-pattern catalog",
+    files: ["ModernWeb/README.md"],
+    directories: ["ModernWeb"],
+  },
+  {
     value: "llm",
     name: "LLMs and machine learning systems",
     description: "Foundation-model apps, prompts, RAG, agents, evaluation, fine-tuning, LLM internals, and production ML systems",

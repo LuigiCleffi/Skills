@@ -61,6 +61,7 @@ When `UIUX/README.md` is installed, it routes to one skill per section of the *U
 | Locales, formatting, right-to-left text | `UIUX/Internationalization/internationalization.md` |
 | AI-assisted features | `UIUX/ArtificialIntelligence/artificialIntelligence.md` |
 | Acceptance, end-to-end, accessibility, and localization tests | `UIUX/Testing/testing.md` |
+| Native components and browser support for the chosen interactions (dialog, popover, drawer, menu, tooltip, form controls, transitions) | The capability skills `ModernWeb/README.md` routes to, and `ModernWeb/BaselinePolicy/baselinePolicy.md`, when installed |
 | Scope trade-offs and stakeholder work | `UIUX/PrinciplesAndIdioms/principlesAndIdioms.md`, `UIUX/SoftSkills/softSkills.md` |
 
 ## Workflow
@@ -175,6 +176,7 @@ This is the part `dev` acts on. Decide and record:
 - **Mode.** Recommend TDD mode (via `tdd`) or direct mode, with the reason. Recommend TDD mode for behavior with rules, states, validation, formatting, permissions, or critical flows; direct mode only for low-risk presentational changes.
 - **Slice order.** Build the P1 flow end to end first as a thin walking skeleton, then add states, then lower-priority stories. Each slice should be demonstrable.
 - **Test levels.** Map each acceptance check to the lowest level that proves it: unit for formatting and validation logic, component tests for states and interactions, end-to-end for critical flows, automated accessibility checks for every new screen, and a manual keyboard and screen reader pass for P1 flows.
+- **Native platform features.** When `ModernWeb/README.md` is installed, name the native element or API for each interaction the record specifies (`<dialog>` for a modal, `popover` for a menu, `<details>` for a disclosure, `:user-invalid` for validation timing), the browser support policy it is held to, and which behaviors are critical and need a fallback versus enhancements older browsers may skip.
 - **Constraints.** Components to reuse, tokens to use instead of literal values, conventions for test selectors (prefer accessible roles and labels), and things `dev` must not do (new component libraries, inline styles, hard-coded strings in a localized app).
 
 ### 8. Write the record and gate the handoff

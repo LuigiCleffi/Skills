@@ -77,6 +77,7 @@ The repository always overrides the knowledge base. Collect, in this order of pr
 | Feature files, step definitions, acceptance-test glue | The skills `BDD/README.md` routes to for writing and automating scenarios |
 | Domain layer, aggregates, repositories, context boundaries | The building-block and strategic-design skills `DDD/README.md` routes to |
 | JavaScript or TypeScript | The "Red flags" of the language skills `JavaScript/README.md` routes to |
+| HTML, CSS, browser JavaScript, front-end dependencies | The "MANDATORY" rules and "Red flags" of the capability skills `ModernWeb/README.md` routes to, the rows of `ModernWeb/LegacyPatterns/legacyPatterns.md` (cite the row ID, after its "Keep when" check), and the support policy in `ModernWeb/BaselinePolicy/baselinePolicy.md` |
 | Prompts, retrieval, agents, fine-tuning, model data or deployment | The "Red flags" of the skills `LLM/README.md` routes to |
 | SQL, migrations, schema | The folder `DBA/README.md` routes to for the project's engine only |
 | Storage, replication, partitioning, transactions, pipelines | The chapter skills `DataSystems/README.md` routes to |

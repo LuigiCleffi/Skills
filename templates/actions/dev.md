@@ -140,6 +140,8 @@ Write code, tests, and every example in the project's language, listed under *Pr
 
 When the project is JavaScript or TypeScript and `JavaScript/README.md` is installed, read the language skills it routes to for the code you are about to write (functions, data structures, objects and classes, errors, modules, async, DOM and events, HTTP, Node.js) and follow their idioms and red flags.
 
+When the change touches HTML, CSS, or browser JavaScript and `ModernWeb/README.md` is installed, name each capability the change needs as its platform primitive ("modal confirmation dialog", "tooltip anchored to a button", "auto-growing textarea"), read the skill it routes to, and use the native feature before writing JavaScript or adding a library. Read `ModernWeb/BaselinePolicy/baselinePolicy.md` the first time: follow the project's browser support policy (or propose one for the user to confirm), give critical behavior a fallback where the feature is not Widely available, and do not use Origin Trial or volatile features without the user's consent. Check the change against the skill's "MANDATORY" rules and "Red flags", and list in your summary every feature that is not Widely available and how older browsers behave.
+
 When the change uses a large language model or another ML model and `LLM/README.md` is installed, read the skills it routes to for the component you are building (prompts, retrieval, agents and tools, fine-tuning, embeddings, inference, data pipelines, deployment) and check the change against their red flags.
 
 - Follow approved requirements, established architecture, and the accepted ADRs the gate routed to.

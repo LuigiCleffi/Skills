@@ -41,6 +41,8 @@ Change filters, tabs, sorting, and pagination, then reload. The screen must come
 
 Run an automated scan (axe-core through Playwright, or the browser's tools). `serious` and `critical` violations are **Critical**. Tab from the top to the end of the page: every control is reachable, in a sensible order, with visible focus. Turn on reduced motion (`prefers-reduced-motion: reduce`): nothing travels across the screen, only fades remain.
 
+When the change uses a platform feature that is not Widely available (see `ModernWeb/BaselinePolicy/baselinePolicy.md`, when installed) and the product supports a browser without it, repeat the critical path in that browser (a Playwright Firefox or WebKit project): the task still completes, focus and closing still work. A broken fallback for critical behavior is **Critical**; a missing enhancement is not a finding.
+
 ### 4b. Honest controls and composition
 
 - Click every control the change adds: each one leads to a real screen or a dialog in context. A disabled button for a feature that does not exist yet, a greyed-out item the user has no permission for, or a save that does not save is **Critical**.
