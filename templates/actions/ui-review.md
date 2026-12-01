@@ -51,6 +51,10 @@ When the change uses a platform feature that is not Widely available (see `Moder
 - Every component comes from the design system or the app's shared components; a second look for a job an existing component already does, or a shared component restyled for one screen, is an **Improvement** (**Critical** when it breaks another screen).
 - Interface text is label and value, short, on the reader's clock ("2 days late"), and never explains itself. Long explanatory lines in cells, tooltips, or empty states are an **Improvement**.
 
+### 4c. Match the visual target
+
+When `UIUXDecisions.md` records a visual target, capture each screen at the target's viewport and compare them side by side: layout, spacing, type sizes and weights, colors, missing parts. A visible mismatch is an **Improvement**; a missing block or control is **Critical**. Placeholder content from the target (lorem ipsum, invented names, quotes, or logos) left in the build is **Critical**. The render, compare, correct pass in `UIUX/VisualDesign/visualDesign.md` is an input here, not a substitute for this review.
+
 ### 5. Hard-coded values
 
 In the added lines of the diff, look for colors, font sizes, spacing, and radii written as literals where the project has tokens or a theme (`#3366ff`, `14px`, `margin: 12px`). Each is an **Improvement**: it drifts from the design system and breaks the dark theme.
@@ -79,4 +83,4 @@ Add to the QA report (or `docs/qa/reports/<report>/ui.md`):
 
 ## Completion criteria
 
-`ui-review` is complete when every screen the diff reaches was seen in each state, at each width and height, in each theme, after a reload, with an accessibility scan, a keyboard pass, reduced motion, every new control clicked, and the added lines checked, and every finding is in the report with its severity and evidence.
+`ui-review` is complete when every screen the diff reaches was seen in each state, at each width and height, in each theme, after a reload, with an accessibility scan, a keyboard pass, reduced motion, every new control clicked, the recorded visual target matched, and the added lines checked, and every finding is in the report with its severity and evidence.

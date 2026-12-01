@@ -44,6 +44,12 @@ implements it, and how `tdd` verifies it.
 | 11 | `./Internationalization/internationalization.md` | Multiple languages, locales, currencies or time zones: strings, plurals, Intl formatting, right-to-left text, pseudo-localization. |
 | 12 | `./ArtificialIntelligence/artificialIntelligence.md` | Adding AI features (chatbot, recommendations, autofill, generated content, translation): trust, confirmation, states, consent, evals. |
 
+### Make it look right
+
+| # | Skill | Use when |
+|---|---|---|
+| 16 | `./VisualDesign/visualDesign.md` | Setting a visual direction and target before code, polishing a generic-looking screen, designing mobile app screens, or polishing, simplifying, or auditing a screen. Routes to `designFirst.md` (local HTML mockup, then build), `mobileApps.md` (phone screens, navigation, native build), and `craftModes.md`. |
+
 ### Verify it
 
 | # | Skill | Use when |
@@ -57,7 +63,9 @@ implements it, and how `tdd` verifies it.
 | 14 | `./PrinciplesAndIdioms/principlesAndIdioms.md` | Justifying or reviewing a UI choice with a named principle (Norman, Fitts, Tesler, Pareto, Chesterton) or scoping "good enough". |
 | 15 | `./SoftSkills/softSkills.md` | Interviewing users, running demos, critiques or decision meetings, aligning stakeholders, or sending open questions to product. |
 
-The guide's front matter and conclusion are not skills.
+The guide's front matter and conclusion are not skills. Skill 16 is not
+from the guide: it is this kit's own visual design workflow, free and
+local, with no account, API key, or paid service.
 
 # Context for AI: Making UI/UX Decisions
 

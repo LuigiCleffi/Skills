@@ -62,6 +62,7 @@ When `UIUX/README.md` is installed, it routes to one skill per section of the *U
 | AI-assisted features | `UIUX/ArtificialIntelligence/artificialIntelligence.md` |
 | Acceptance, end-to-end, accessibility, and localization tests | `UIUX/Testing/testing.md` |
 | Native components and browser support for the chosen interactions (dialog, popover, drawer, menu, tooltip, form controls, transitions) | The capability skills `ModernWeb/README.md` routes to, and `ModernWeb/BaselinePolicy/baselinePolicy.md`, when installed |
+| Visual direction, a visual target before code, mobile app screens, polish, simplifying, and visual audits | `UIUX/VisualDesign/visualDesign.md` |
 | Scope trade-offs and stakeholder work | `UIUX/PrinciplesAndIdioms/principlesAndIdioms.md`, `UIUX/SoftSkills/softSkills.md` |
 
 ## Workflow
@@ -154,6 +155,7 @@ State time on the reader's clock ("2 days late", "due today"), not the database'
 
 - **Accessibility target.** Use the level the product or spec set. If none is set, propose WCAG 2.2 AA and confirm it with the user; do not settle it silently. Record per-component requirements: keyboard operation, visible focus, accessible names, roles and ARIA only where native HTML is not enough, contrast, text resizing, reduced motion, and screen reader announcements for dynamic changes.
 - **Devices and layout.** Use the target devices and platforms from the product plan to choose mobile-first or desktop-first, breakpoints, touch target sizes, and whether progressive enhancement is required (core task works without JavaScript or on poor networks).
+- **Visual direction and target.** For a new screen or an approved redesign, recommend a visual direction and ask the user; then settle the visual target (a supplied design, an existing screen doing the same job, or a local HTML mockup) and record where it is, its viewport, its source, and which parts are placeholders. Follow `UIUX/VisualDesign/visualDesign.md` and the playbook it routes to (`designFirst.md` for web, `mobileApps.md` for phones). No paid design service, API key, or account is used.
 - **Visual.** Color has a function: state colors only for state, the accent only for the primary action and links, everything from tokens. Check contrast in every state of a control (hover, focus, selected, disabled), in every theme the product ships. A customer's or tenant's brand enters through one set of tokens, never per screen.
 - **Motion.** Movement only when it explains something: where a surface came from, that work is happening, what changed. Two durations are enough (a short one, about 150 to 200 ms, for feedback; a longer one, about 250 to 350 ms, for surfaces entering), one easing for entering and one for leaving, and exits faster than entrances. Nothing moves that the user did not cause, except a live indicator. With reduced motion requested, nothing travels: keep only fades.
 - **Internationalization.** Use the locales from the plan. Decide formatting of dates, numbers, and currency, text expansion allowance, pluralization, and right-to-left support.
@@ -212,6 +214,7 @@ Labels, messages, empty and error text, or the translation keys that hold them.
 Target level and per-component requirements.
 
 ## 7. Layout, Devices, and Progressive Enhancement
+Visual direction and who approved it; the visual target (location, viewport, source, placeholders) and the mockup files, or "none".
 
 ## 8. Internationalization
 Locales, formatting, text expansion, right-to-left.
