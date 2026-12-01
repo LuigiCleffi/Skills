@@ -195,6 +195,12 @@
       "require": [
         "Open Questions: None."
       ],
+      "forbid": [
+        "**Status:** Draft",
+        "**Status: Draft**",
+        "**Status:** Blocked on Clarification",
+        "**Status: Blocked on Clarification**"
+      ],
       "maxWords": 2500
     },
     "tasks": {
