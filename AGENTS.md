@@ -52,7 +52,7 @@ For a feature, follow the stages in this order: `ProductDefinition/plan.md`, the
 
 `templates/UIUX/README.md`
 
-Read when making UI/UX decisions for an approved specification: users and tasks, flows, screens and states, design system reuse, accessibility, copy, responsive layout, internationalization, AI-assisted features, and UI testing. It routes to one skill per section of the *UI/UX Design Guide*, consulted by `actions/uiux.md`.
+Read when making UI/UX decisions for an approved specification: users and tasks, flows, screens and states, design system reuse, accessibility, copy, responsive layout, internationalization, AI-assisted features, UI testing, and visual design. It routes to one skill per section of the *UI/UX Design Guide*, consulted by `actions/uiux.md`, plus a visual design skill: a visual direction, a free local mockup before code, mobile app design and build, and craft modes for polish, simplifying, and audits.
 
 ### Databases (DBA): Oracle and PostgreSQL
 
