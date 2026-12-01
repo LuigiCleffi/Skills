@@ -35,7 +35,7 @@ A sprint needs **more than one** item. When the request is a fix or a small feat
    - When `actions/harness.md` is installed, open one harness run for the item and record each design step below as its stage, so the gate script lets its tasks change code only once the item is designed.
    - A new product, or a structure, technology, or convention the ADRs do not settle yet: `actions/architecture.md`, when installed. It suggests the architectures and technologies; the user, as the engineer, decides each one.
    - New or changed domain concepts or rules: `actions/ddd.md`.
-   - A user-facing surface: `actions/uiux.md`.
+   - A user-facing surface: `actions/uiux.md`. It ends either done or as a draft with open questions; a draft's questions go into the sprint plan approval below, not to the user one by one.
    - A new architectural decision: propose it with `actions/adr.md` and ask the user for **architecture approval**. Tasks that depend on it stay To Do until it is approved.
 4. **[Tech Lead] Break items into tasks.** Each task has one owner role (see the assignment table in `scrum/roles/tech-lead.md`), one clear output that names it, and its item's title. Order them so the work others depend on comes first: usually DBA and DevOps tasks, then Dev.
 5. **[Dev, DBA, DevOps] Check the tasks.** Each owner confirms its tasks are clear and small enough to finish in one session, or asks the Tech Lead to split or clarify them.
@@ -43,7 +43,7 @@ A sprint needs **more than one** item. When the request is a fix or a small feat
 
 ### Approval
 
-7. **[PO] Ask the user for the sprint plan approval.** Show the Sprint Goal, the selected items in order with their acceptance criteria, a one-line summary of the tasks, and the [epic](../README.md#a-sprint-is-an-epic) the approval will create: the epic issue, one issue per item, the epic branch `epic/<epic-name>`, and one item branch per item, each with the name it will have. Ask one question: approve, or what to change.
+7. **[PO] Ask the user for the sprint plan approval.** Show the Sprint Goal, the selected items in order with their acceptance criteria, a one-line summary of the tasks, and the [epic](../README.md#a-sprint-is-an-epic) the approval will create: the epic issue, one issue per item, the epic branch `epic/<epic-name>`, and one item branch per item, each with the name it will have. List any open UI/UX questions from step 3 with their recommendations, so one answer settles them too. Ask one question: approve, or what to change. Record the answers in each `UIUXDecisions.md` and finish those `uiux` runs before their items' tasks start.
 8. **[PM] Record and start.** Record the user's answer in the Approvals table. If approved, create the epic issue, the item issues linked to it, and the epic branch from the main branch, and record their links in the sprint file; then set the sprint to Active, the selected items to In Sprint, and run the first [Daily Scrum](daily.md). If changes were requested, return to the step they affect.
 
 ## Exit
