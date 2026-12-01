@@ -17,6 +17,10 @@ type Stage = {
   // Runs only when it applies to the change; the next-step hint then also
   // names the stage after it.
   optional?: string;
+  // What the stage leaves when a run ends with questions for the user. A
+  // stage with a draft ends in one of two named states, and only the second
+  // one moves the user on to the next stage.
+  draft?: string;
   argumentHint: string;
 };
 
@@ -96,7 +100,8 @@ const stages: Stage[] = [
     group: "uiux",
     summary: "Decide the screens, states, accessibility, and copy",
     follow: "`actions/uiux.md`",
-    record: "UIUXDecisions.md",
+    record: "UIUXDecisions.md with Status: Ready for Implementation and Open Questions: None",
+    draft: "UIUXDecisions.md with Status: Draft and its open questions numbered in section 12",
     optional: "when the change has a user-facing surface",
     argumentHint: "[the feature]",
   },
@@ -198,6 +203,24 @@ function nextSteps(installed: Stage[], position: number): string {
   return lines.join("\n");
 }
 
+function ending(installed: Stage[], position: number): string {
+  const stage = installed[position];
+  const next = `${nextSteps(installed, position)}\n- ${nextHelp}`;
+  if (!stage.draft) {
+    return `This stage is done when it leaves ${stage.record}. Then end by telling the user, in plain words, what this stage produced and what to type next:\n\n${next}`;
+  }
+  const indented = next
+    .split("\n")
+    .map((line) => `  ${line}`)
+    .join("\n");
+  return `A run of this stage ends in one of two states. The first line of your last message names which one, in plain words.
+
+- **Draft, with open questions:** it leaves ${stage.draft}. Ask every open question together in one numbered block, each with your recommendation and its trade-off, and tell the user to answer them and then type \`/${stage.command}\` again to finish. The stage is not done: the record existing is not enough, a harness run keeps it pending, and the user is not sent to the next stage yet.
+- **Done:** it leaves ${stage.record}. Tell the user what this stage produced and what to type next:
+
+${indented}`;
+}
+
 function stageCommand(installed: Stage[], position: number): Command {
   const stage = installed[position];
   return {
@@ -208,10 +231,7 @@ function stageCommand(installed: Stage[], position: number): Command {
 
 Read \`AGENTS.md\` first. If a harness run is open (\`docs/harness/active.json\`), record this stage in it.
 
-This stage is done when it leaves ${stage.record}. Then end by telling the user, in plain words, what this stage produced and what to type next:
-
-${nextSteps(installed, position)}
-- ${nextHelp}
+${ending(installed, position)}
 `,
   };
 }

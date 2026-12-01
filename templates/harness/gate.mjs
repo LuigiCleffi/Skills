@@ -50,7 +50,7 @@ const gateDirectory = path.dirname(gateFile);
 export const projectDirectory = path.resolve(gateDirectory, "..");
 
 // Template placeholders that mean a record was never filled in.
-const placeholders = ["[FEATURE NAME]"];
+const placeholders = ["[FEATURE NAME]", "[NOT STARTED]"];
 
 // The order stages run in; a run lists its stages in this order.
 const stageOrder = [

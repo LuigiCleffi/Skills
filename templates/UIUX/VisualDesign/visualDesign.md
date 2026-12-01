@@ -23,7 +23,7 @@ A small fix or a change that reuses an existing pattern with new content needs n
 
 The order is: the user's request and the project's own conventions, then the approved specification and `UIUXDecisions.md`, then `docs/design/RULES.md` when it exists, then this skill. Inside that order:
 
-- **The user approves a new direction.** For a new screen or a redesign, recommend one visual direction with its trade-off, ask the user, and record the answer in `UIUXDecisions.md` with its source. Polish inside an established visual system needs no confirmation.
+- **The user approves a new direction.** For a new screen or a redesign, recommend one visual direction with its trade-off, ask the user, and record the answer in `UIUXDecisions.md` with its source. Inside a `uiux` run, do not stop for it: record the direction as *proposed*, make the target on it, and put the approval among the open questions the run asks together at the end. Polish inside an established visual system needs no confirmation.
 - **A mockup is a picture of intent.** The build is still assembled from the component inventory (`../../actions/uiux.md`, step 2). A part of the mockup no component covers becomes a candidate component for design review, not a one-off. Never a screenshot used as a background.
 - **Mockup content is placeholder.** Names, numbers, avatars, quotes, and logos in a mockup are stand-ins; the build uses real data, the product's copy, and the domain glossary's terms. Tell the user which placeholders remain.
 - **The mockup draws no new product.** A control or state the specification does not have is a product question, not a design choice. Honest-controls rules apply to the mockup as much as to the code: no disabled button for an unbuilt feature, no fake save.

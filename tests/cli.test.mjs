@@ -124,6 +124,20 @@ describe("pipeline slash commands", () => {
     assert.match(read(project, ".opencode/commands/kit-next.md"), /node harness\/gate\.mjs status/);
   });
 
+  it("ends /kit-uiux as a draft with open questions or as done, and only done moves on", () => {
+    const project = makeProject();
+    assert.equal(kit(project, "install", "--groups", "uiux,dev", "--commands", "claude", "--yes").code, 0);
+    const uiux = read(project, ".claude/commands/kit-uiux.md");
+    assert.match(uiux, /\*\*Draft, with open questions:\*\* it leaves UIUXDecisions\.md with Status: Draft/);
+    assert.match(uiux, /one numbered block/);
+    assert.match(uiux, /type `\/kit-uiux` again to finish/);
+    assert.match(uiux, /\*\*Done:\*\* it leaves UIUXDecisions\.md with Status: Ready for Implementation and Open Questions: None/);
+    assert.match(uiux, /^ {2}- Next: `\/kit-build`/m);
+    assert.doesNotMatch(uiux, /This stage is done when it leaves UIUXDecisions\.md\. /);
+    assert.match(read(project, ".claude/commands/kit-next.md"), /\| `\/kit-uiux` \|.*\| UIUXDecisions\.md with Status: Ready for Implementation/);
+    assert.match(read(project, ".claude/commands/kit-build.md"), /This stage is done when it leaves code and tests/);
+  });
+
   it("adds none when told, when no tool is found, or when no stage is installed", () => {
     const withClaude = makeProject();
     mkdirSync(path.join(withClaude, ".claude"));

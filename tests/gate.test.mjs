@@ -104,6 +104,21 @@ describe("record checks", () => {
     assert.match(gate.recordProblems(config, "plan", "plan.md").join(), /1603 words, over the budget of 1500/);
   });
 
+  it("refuses a UI/UX record that is still a draft or has a section never filled in", async () => {
+    const project = makeProject(["harness"]);
+    const gate = await importFrom(project, "harness/gate.mjs");
+    const config = gate.loadConfig();
+    const sections = "## 3. Screens and Components\nInventory.\n\n## 6. Accessibility\nWCAG 2.2 AA.\n\n## 11. UI Acceptance Checks for TDD\nUX-01.\n";
+    write(project, "UIUXDecisions.md", `# UI/UX Decisions: Themes\n\n**Status:** Draft\n\n${sections}\n## 12. Decisions Log and Open Questions\n1. Approve the visual direction?\n`);
+    assert.ok(gate.recordProblems(config, "uiux", "UIUXDecisions.md").some((p) => p.includes("Open Questions: None.")));
+
+    write(project, "UIUXDecisions.md", `# UI/UX Decisions: Themes\n\n${sections}\n## 8. Internationalization\n[NOT STARTED]\n\nOpen Questions: None.\n`);
+    assert.ok(gate.recordProblems(config, "uiux", "UIUXDecisions.md").some((p) => p.includes("[NOT STARTED]")));
+
+    write(project, "UIUXDecisions.md", `# UI/UX Decisions: Themes\n\n${sections}\n## 8. Internationalization\nNot applicable.\n\nOpen Questions: None.\n`);
+    assert.deepEqual(gate.recordProblems(config, "uiux", "UIUXDecisions.md"), []);
+  });
+
   it("refuses done without a record when the stage has checks, and reads a folder record", async () => {
     const project = makeProject(["harness"]);
     const gate = await importFrom(project, "harness/gate.mjs");
