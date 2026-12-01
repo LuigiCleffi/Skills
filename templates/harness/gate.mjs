@@ -18,7 +18,8 @@
 //           `check` prints the problems and exits 0.
 //   "block" the hook refuses the edit; `check` exits 1.
 //   "off"   nothing runs except `status` and `validate`.
-// HARNESS_GATE=off|warn|block overrides it for one shell.
+// HARNESS_GATE=off|warn|block overrides it for one shell. A command that cannot
+// run (a broken config) exits 2; the hook reports it and exits 1, which never blocks.
 //
 // A hook that blocks needs irreversible damage on the other side; skipping a
 // stage is recoverable, so the default is to warn. A gate that blocks a
@@ -59,6 +60,7 @@ const stageOrder = [
   "spec-checklist",
   "reproduce",
   "strategy",
+  "architecture",
   "ddd",
   "bdd",
   "uiux",
@@ -824,6 +826,7 @@ const stageWorkflows = {
   "spec-checklist": "ProductDefinition/specs/spec-checklist.md",
   reproduce: "actions/tdd.md",
   strategy: "actions/strategy.md",
+  architecture: "actions/architecture.md",
   ddd: "actions/ddd.md",
   bdd: "actions/bdd.md",
   uiux: "actions/uiux.md",
@@ -847,6 +850,7 @@ export function briefOf(config) {
   const lines = [`Harness run ${state.run ?? "(no run record)"}: mode ${state.mode}${declared.length ? `, triggers ${declared.join(", ")}` : ""}.`];
   if (next) {
     lines.push(`Next stage: ${next}, following ${stageWorkflows[next] ?? `actions/${next}.md`}. Skipping it loses what that stage checks; record it done or "skipped: <reason>".`);
+    lines.push(...contextHints(config, next));
   } else {
     lines.push("Every stage is settled; close the run with its result (actions/finish.md after the merge).");
   }
@@ -856,6 +860,28 @@ export function briefOf(config) {
     lines.push(`Tasks: ${board.done}/${board.total} done${board.frontier.length ? `; can start: ${board.frontier.map((task) => task.id).join(", ")}` : ""}.`);
   }
   return lines.join("\n");
+}
+
+const defaultContext = {
+  deep: ["plan", "research", "spec", "strategy", "architecture", "ddd", "uiux", "adr-gate", "tasks", "review", "code-review"],
+  routine: ["spec-checklist", "reproduce", "bdd", "knowledge-gate", "dev", "qa"],
+  freshBefore: ["dev", "code-review"],
+};
+
+// How much reasoning a stage needs, and whether it should start from the
+// records instead of the conversation: tokens go to the stages that decide.
+export function contextHints(config, stage) {
+  const context = { ...defaultContext, ...config.context };
+  const hints = [];
+  if (context.deep.includes(stage)) {
+    hints.push("Effort: deep. This stage decides; use the strongest model and high effort.");
+  } else if (context.routine.includes(stage)) {
+    hints.push("Effort: routine. The records already decide; a faster model and normal effort are enough.");
+  }
+  if (context.freshBefore.includes(stage)) {
+    hints.push("Context: start this stage from a fresh or compacted session; the run's records are the handoff, not this conversation.");
+  }
+  return hints;
 }
 
 function postCodeStages(config, mode) {
@@ -970,6 +996,9 @@ function runValidate(config, [stage, record]) {
   return 1;
 }
 
+// Commands a person or CI runs; anything else is a Claude Code hook.
+const COMMANDS = new Set(["status", "validate", "escapes", "scope", "coverage", "board", "check"]);
+
 function main() {
   const [command, ...args] = process.argv.slice(2);
   const config = loadConfig();
@@ -1002,7 +1031,9 @@ if (isEntryPoint()) {
     process.exitCode = main();
   } catch (error) {
     // A broken gate must not silently allow or block everything: report it.
-    console.error(`Harness gate failed: ${error.message}`);
-    process.exitCode = 1;
+    // As a hook, exit 1 shows the reason without blocking (2 would block);
+    // from the command line, exit 2, since 1 means the check found problems.
+    console.error(`gate: ${error.message}`);
+    process.exitCode = COMMANDS.has(process.argv[2]) ? 2 : 1;
   }
 }

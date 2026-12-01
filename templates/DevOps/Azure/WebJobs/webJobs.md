@@ -33,7 +33,7 @@ A busy job competes with web requests for the same plan; if response times rise 
 
 Supported file types include `.cmd`, `.bat`, `.exe`, `.ps1`, `.sh`, `.py`, `.php`, `.js` and `.jar`. The platform runs `run.*` (or the first supported file) in the job folder.
 
-```
+```text
 site/wwwroot/App_Data/jobs/
 ├── continuous/order-events/run.sh
 └── triggered/nightly-purge/

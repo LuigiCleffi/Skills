@@ -30,7 +30,7 @@ Hold test code to the same standard as production code: good names, small functi
 
 **Domain-specific testing language.** Build up helper functions and fixtures that let tests read in domain terms:
 
-```
+```python
 def test_get_page_hierarchy_as_xml():
     make_pages("PageOne", "PageOne.ChildOne", "PageTwo")
     submit_request("root", type="pages")

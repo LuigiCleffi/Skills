@@ -36,7 +36,7 @@ define mysql_app::database (
 
 ## Module layout
 
-```
+```text
 modules/tomcat/
   manifests/init.pp      # class tomcat (entry point / namespace)
   manifests/server.pp    # class tomcat::server -> file name matches class name

@@ -11,7 +11,7 @@ Fix the SQL first, then indexes, then statistics, and only then planner settings
 
 The extension ships with most distributions but must be preloaded.
 
-```
+```text
 # postgresql.conf (restart required)
 shared_preload_libraries = 'pg_stat_statements'
 pg_stat_statements.max = 10000

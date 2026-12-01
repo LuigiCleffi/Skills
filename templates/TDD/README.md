@@ -1,5 +1,7 @@
 ## AI Skills
 
+> **Examples and the project's language.** The examples in these skills use the language of the book they come from. Before using one, translate it into the project's language and idioms, listed under *Project Languages* in `AGENTS.md`. Never copy an example in another language into the project.
+
 Before writing tests first, choosing the next test, making a failing test pass,
 or refactoring under green, find the skills that apply to the step you are on
 in the tables below and read them.

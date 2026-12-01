@@ -13,7 +13,7 @@ A broad library type, such as a generic map, a raw HTTP response, an ORM session
 
 Wrap it in a small class or module that exposes only what your application needs, in your domain's terms:
 
-```
+```python
 class Sensors:
     def __init__(self):
         self._by_id: dict[str, Sensor] = {}

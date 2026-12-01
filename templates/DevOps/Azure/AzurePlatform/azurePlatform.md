@@ -9,7 +9,7 @@ Azure is a catalog of managed services on one control plane, Azure Resource Mana
 
 ## Resource hierarchy and control plane
 
-```
+```text
 Microsoft Entra tenant
 └─ Management groups (policy and RBAC inheritance)
    └─ Subscriptions (billing and quota boundary)

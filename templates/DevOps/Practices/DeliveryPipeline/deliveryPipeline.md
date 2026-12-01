@@ -44,7 +44,7 @@ Current note: for most new services the artifact is a container image pushed to 
 - Generate the signing key in a protected way (dedicated key, passphrase or hardware/KMS-backed, stored in the secrets manager), not interactively on the CI box with an empty passphrase as the book does for brevity. Give it an expiry and a rotation plan.
 - Publish only the public key; pin it on clients per repository:
 
-```
+```text
 # /etc/apt/sources.list.d/shop.list
 deb [signed-by=/etc/apt/keyrings/shop.gpg] https://packages.internal.example/ stable main
 ```

@@ -29,6 +29,7 @@ Consult the relevant files when planning features, defining requirements, changi
 - `actions/code-review.md` — standards and spec review of a committed diff against a named fixed point, using the repository's standards and the installed knowledge base.
 - `actions/tdd.md` — test-driven development workflow.
 - `actions/strategy.md` — strategy review of a checked spec against the marketing knowledge base, before the domain model.
+- `actions/architecture.md` — after a technology-agnostic plan and spec: suggests code and infrastructure architectures, then technologies, then settles the engineering conventions with the engineer, who decides each choice; each decision becomes an ADR.
 - `actions/ddd.md` — domain model and ubiquitous language from specs, before scenarios, screens, and code.
 - `actions/bdd.md` — examples and executable scenarios from specs, the outer loop for dev and tdd.
 - `actions/uiux.md` — UI/UX decisions and design handoff from specs to dev and tdd.
@@ -41,7 +42,7 @@ Follow the applicable workflow for the task. Consult multiple workflows when nec
 
 ### Workflow Order
 
-For a feature, follow the stages in this order: `ProductDefinition/plan.md`, then `actions/research.md` when the domain is unfamiliar, regulated, or rule-heavy, then `spec-definition.md`, then `spec-checklist.md`, then `actions/strategy.md` when the change is customer-facing or the product is a marketing tool, then `actions/ddd.md` when the change touches domain concepts or rules, then `actions/bdd.md` when the change has business behavior to illustrate, then `actions/uiux.md` when the change has a user-facing surface, then `actions/dev.md` (scenarios as the outer loop, `actions/tdd.md` as the inner loop), then `actions/review.md`, then `actions/code-review.md` from a fresh session on the committed diff. Apply the other instruction sources where the task needs them.
+For a feature, follow the stages in this order: `ProductDefinition/plan.md`, then `actions/research.md` when the domain is unfamiliar, regulated, or rule-heavy, then `spec-definition.md`, then `spec-checklist.md`, then `actions/strategy.md` when the change is customer-facing or the product is a marketing tool, then `actions/architecture.md` for a new product or when the change needs a structure, technology, or convention the ADRs do not settle, then `actions/ddd.md` when the change touches domain concepts or rules, then `actions/bdd.md` when the change has business behavior to illustrate, then `actions/uiux.md` when the change has a user-facing surface, then `actions/dev.md` (scenarios as the outer loop, `actions/tdd.md` as the inner loop), then `actions/review.md`, then `actions/code-review.md` from a fresh session on the committed diff. Apply the other instruction sources where the task needs them.
 
 ### Architecture Decisions
 
@@ -120,7 +121,18 @@ Read when building, adapting, evaluating, or reviewing features that use large l
 3. **Keep changes focused.** Implement the requested outcome without unrelated refactoring, unnecessary abstractions, or scope expansion.
 4. **Preserve quality.** Prioritize correctness, security, clarity, simplicity, and maintainability. Do not sacrifice them merely to deliver faster.
 5. **Verify changes.** Run appropriate tests and checks when possible. Never claim verification that was not performed.
-6. **Report clearly.** Summarize what changed, relevant verification results, and any unresolved issues or limitations.
+6. **Report clearly.** Summarize what changed, relevant verification results, and any unresolved issues or limitations. Write in plain, declarative sentences: never use an internal code, ID, or abbreviation on its own ("waiting on G4"); say what you are waiting for, from whom, and why ("waiting for you to approve the commit").
+
+## Project Rules
+
+Each rule this repository enforces lives once, as a row below. Docs explain a rule by linking to its ID; they never restate it. Add a row when a review catches the same mistake twice.
+
+| ID | Rule | Applies to | Enforced by | Checkable | Why |
+|---|---|---|---|---|---|
+| ROOT-01 | An installed script runs only when it is the entry point, decided by `realpathSync(process.argv[1]) === realpathSync(<the script's file>)`, so it runs the same through a symlinked path. | `templates/**/*.mjs` | test | yes | Node resolves symlinks in `import.meta.url`, not in `process.argv[1]`; unresolved, the check skips `main` and exits 0. `tests/entry-points.test.mjs` runs every script through a symlink. |
+| ROOT-02 | An installed script that cannot finish (a crash, a broken config, outside git) says why on stderr and exits 2, never 1, which means the check found problems. A hook that 2 would block reports and lets the action through instead. | `templates/**/*.mjs` | test | yes | CI reads exit 1 as a failing check, so a crash that exits 1 looks like a real finding and nobody fixes the check. `tests/exit-codes.test.mjs` breaks every script and checks its code. |
+| ROOT-03 | A message to the user names things in plain words. An ID or internal code may follow its plain name in parentheses, never stand alone, and the Scrum approvals are called by name (sprint plan approval, architecture approval, item acceptance, commit approval, merge approval), not by code. | `templates/scrum/**/*.md`, every message to the user | test, review | partly | Users saw "waiting for G4" and could not tell what was being asked of them. `tests/plain-language.test.mjs` fails if a gate code comes back into the Scrum templates; the rest is caught in review. |
+| ROOT-04 | Every fenced code block in a template or published skill names its language after the opening fence (`text` for trees and plain output). Library examples keep their book's language; agents translate them into the project's language, which the installer detects and lists under *Project Languages* in the generated `AGENTS.md`. | `templates/**/*.md`, `skills/**/*.md` | test | yes | An unlabeled Python example read as pseudocode was copied into a TypeScript project. `tests/code-languages.test.mjs` fails on an unlabeled block; `tests/languages.test.mjs` covers the detection. |
 
 ## Instruction Priority
 

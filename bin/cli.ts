@@ -18,7 +18,9 @@ import {
   detectAgentTools,
   generateAgentFiles,
 } from "./agents.js";
+import { commandTools, detectCommandTools, generateCommandFiles } from "./commands.js";
 import { classify, hashContent, hashFile, readLock, verifyProject, writeLock } from "./lock.js";
+import { detectLanguages, languagesSection, type DetectedLanguage } from "./languages.js";
 import { detectMcpClients, mcpClients, registerMcpServer } from "./mcpConfig.js";
 
 type Skill = {
@@ -50,11 +52,13 @@ type InstallOptions = {
   groups?: string[];
   playwright?: boolean;
   agents?: string[];
+  commands?: string[];
   harness?: "warn" | "block" | "none";
   guards?: boolean;
   checks?: boolean;
   worktreeHook?: boolean;
   harnessHelpers?: boolean;
+  updateNotice?: boolean;
   mcp?: string[];
   overwrite: boolean;
 };
@@ -80,12 +84,16 @@ Install options (each one answers its question; the rest are asked):
                            no MCP server, never overwrite edited files)
   --playwright / --no-playwright
   --agents claude,opencode,codex   Scrum role agents for these tools ("none" for none)
+  --commands claude,opencode       The /kit-* pipeline slash commands for these tools
+                                   ("none" for none; default: the tools found)
   --harness warn|block|none        The harness gate hook in Claude Code
   --guards / --no-guards           The guards hook in Claude Code
   --harness-helpers / --no-harness-helpers
                                    Brief the agent on the run at each prompt, and check
                                    the format of issues it saves through a tracker's MCP
   --checks / --no-checks           The hook that refuses a pull request from an unchecked commit
+  --update-notice / --no-update-notice
+                                   Say at session start when a newer kit is out
   --worktree-hook / --no-worktree-hook
                                    Assign the worktree slot when a Claude Code session starts
   --mcp claude,opencode,codex      Register the MCP server with these clients ("none" for none)
@@ -123,6 +131,7 @@ function parseInstallOptions(args: string[]): InstallOptions {
       playwright: { type: "boolean" },
       "no-playwright": { type: "boolean" },
       agents: { type: "string" },
+      commands: { type: "string" },
       harness: { type: "string" },
       guards: { type: "boolean" },
       "no-guards": { type: "boolean" },
@@ -130,6 +139,8 @@ function parseInstallOptions(args: string[]): InstallOptions {
       "no-checks": { type: "boolean" },
       "worktree-hook": { type: "boolean" },
       "harness-helpers": { type: "boolean" },
+      "update-notice": { type: "boolean" },
+      "no-update-notice": { type: "boolean" },
       "no-harness-helpers": { type: "boolean" },
       "no-worktree-hook": { type: "boolean" },
       mcp: { type: "string" },
@@ -144,6 +155,8 @@ function parseInstallOptions(args: string[]): InstallOptions {
 
   const agents = list(values.agents);
   checkValues("agent tool", agents, agentTools.map((tool) => tool.value));
+  const commands = list(values.commands);
+  checkValues("command tool", commands, commandTools.map((tool) => tool.value));
   const mcp = list(values.mcp);
   checkValues("MCP client", mcp, mcpClients.map((client) => client.value));
 
@@ -159,11 +172,13 @@ function parseInstallOptions(args: string[]): InstallOptions {
     groups,
     playwright: flag(values.playwright, values["no-playwright"]),
     agents,
+    commands,
     harness: harness as InstallOptions["harness"],
     guards: flag(values.guards, values["no-guards"]),
     checks: flag(values.checks, values["no-checks"]),
     worktreeHook: flag(values["worktree-hook"], values["no-worktree-hook"]),
     harnessHelpers: flag(values["harness-helpers"], values["no-harness-helpers"]),
+    updateNotice: flag(values["update-notice"], values["no-update-notice"]),
     mcp,
     overwrite: values.overwrite ?? false,
   };
@@ -205,7 +220,7 @@ const skills: Skill[] = [
     value: "review",
     name: "Code review",
     description: "Review standards and quality checks",
-    files: ["actions/review.md", "tools/review-context.mjs"],
+    files: ["actions/review.md", "tools/review-context.mjs", "tools/rules-check.mjs", "tools/rules-check.json"],
   },
   {
     value: "code-review",
@@ -218,6 +233,13 @@ const skills: Skill[] = [
     name: "Architecture decision records",
     description: "One ADR per architectural decision, plus the gate that routes each task to the ADRs that govern it",
     files: ["actions/adr.md"],
+  },
+  {
+    value: "architecture",
+    name: "Architecture with the engineer",
+    description: "After a technology-agnostic plan and spec: suggests code and infrastructure architectures, then technologies, then walks the engineer through layout, communication, API style, components, debug mode, and conventions; the engineer decides, and each decision becomes an ADR",
+    files: ["actions/architecture.md"],
+    requires: ["adr"],
   },
   {
     value: "knowledge",
@@ -237,7 +259,7 @@ const skills: Skill[] = [
     name: "Spec-driven harness",
     description: "Runs every stage in order with a run record in docs/harness/, and a gate that warns (or, if you choose, blocks) when code is edited before the pre-code stages are settled",
     files: ["actions/harness.md", "harness/gate.mjs", "harness/config.json"],
-    requires: ["product", "research", "knowledge", "adr", "dev", "tdd", "review", "qa"],
+    requires: ["product", "research", "knowledge", "adr", "architecture", "dev", "tdd", "review", "qa", "context-audit"],
   },
   {
     value: "qa",
@@ -252,16 +274,34 @@ const skills: Skill[] = [
     files: ["tools/worktree-slot.mjs", "tools/worktree.json"],
   },
   {
+    value: "help",
+    name: "Help for anyone working here",
+    description: "start-here (a first session: the doctor, five plain lines, the first request), diagnose (probe, known causes, fix, a plain explanation), undo (one recoverable step back, shown), and tools/doctor.mjs, a read-only check of the machine",
+    files: ["actions/start-here.md", "actions/diagnose.md", "actions/undo.md", "tools/doctor.mjs", "tools/doctor.json"],
+  },
+  {
+    value: "kit-updates",
+    name: "Kit update notice",
+    description: "At the start of a Claude Code session, says when a newer skills-code-kit is out than the one installed, with the command that updates the same groups; never downloads anything",
+    files: ["tools/kit-update.mjs"],
+  },
+  {
     value: "cycle-metrics",
     name: "Cycle metrics",
     description: "tools/cycle-metrics.mjs: the numbers of a sprint or any window from git and GitHub (merged pull requests, time to merge and to a first look, reviewless merges, size, CI failures, reverts, releases, escaped defects), each next to the previous window, with fixed definitions",
     files: ["tools/cycle-metrics.mjs"],
   },
   {
+    value: "context-audit",
+    name: "Context audit",
+    description: "tools/context-audit.mjs: what Claude Code, Codex, and OpenCode each load from the project before the first prompt (instruction files and imports, skill and agent descriptions, MCP servers and hooks named), largest first, against a token budget CI can enforce",
+    files: ["tools/context-audit.mjs", "tools/context-audit.json"],
+  },
+  {
     value: "design-rules",
     name: "Interface rules with IDs",
     description: "docs/design/RULES.md: the product's interface rules with stable IDs (laws, components, tokens, motion, data, writing, permissions, accessibility, verification) and the defects that must not come back, routed by what is being built",
-    files: ["actions/design-rules.md", "docs/design/RULES.md"],
+    files: ["actions/design-rules.md", "docs/design/RULES.md", "tools/palette-check.mjs", "tools/palette.json"],
   },
   {
     value: "writing-style",
@@ -282,6 +322,12 @@ const skills: Skill[] = [
     files: ["actions/pr-review.md"],
   },
   {
+    value: "rebase",
+    name: "Rebase a pull request",
+    description: "From a pull request link on GitHub, GitLab, Azure DevOps, Bitbucket, or Gitea, brings its branch up to date with the target, resolves each conflict keeping both sides' intent, runs the checks, and pushes with a lease only on your OK",
+    files: ["actions/rebase.md", "tools/pr-link.mjs"],
+  },
+  {
     value: "explore",
     name: "Explore an idea",
     description: "Think an idea through before any plan: the real problem, an honest objection, two or three options with their cost, and a decision to go ahead, wait, or drop it",
@@ -297,7 +343,7 @@ const skills: Skill[] = [
     value: "checks",
     name: "Checks before a pull request",
     description: "Runs the checks a commit's diff reaches and stamps the commit; a Claude Code hook refuses to open a pull request from a commit with no stamp",
-    files: ["checks/checks.mjs", "checks/config.json", "tools/mermaid-check.mjs"],
+    files: ["checks/checks.mjs", "checks/config.json", "tools/mermaid-check.mjs", "tools/rulers.mjs", "tools/rulers.json"],
   },
   {
     value: "guards",
@@ -407,6 +453,7 @@ const skills: Skill[] = [
     requires: [
       "product",
       "adr",
+      "architecture",
       "ddd",
       "bdd",
       "uiux",
@@ -440,6 +487,10 @@ const workflowStages: { skill: string; step: string }[] = [
   {
     skill: "marketing",
     step: "`actions/strategy.md` — strategy review against the marketing knowledge base, when the change is customer-facing or the product is a marketing tool",
+  },
+  {
+    skill: "architecture",
+    step: "`actions/architecture.md` — once the plan and spec are settled: suggest code and infrastructure architectures, then technologies, then settle the engineering conventions with the engineer, who decides each choice",
   },
   {
     skill: "ddd",
@@ -596,6 +647,7 @@ ${screenshots}
 function generateAgentsMd(
   selectedSkills: Skill[],
   usesPlaywright: boolean,
+  languages: DetectedLanguage[],
 ): string {
   const sections = selectedSkills.map((skill) => {
     const links = skill.files
@@ -692,10 +744,27 @@ drifts. Add a row when a review catches the same mistake twice.
 
 - **ID:** a prefix for the folder's level (\`ROOT\`, \`API\`, \`WEB\`) and two digits.
 - **Applies to:** globs relative to this file's folder; empty means the whole folder.
-- **Enforced by:** \`lint\`, \`test\`, \`hook\`, or \`review\`. A machine-enforced rule is not reviewed by hand.
+- **Enforced by:** \`lint\`, \`test\`, \`hook\`, \`check\`, \`ci\`, or \`review\`. A machine-enforced rule is not reviewed by hand.
 - **Checkable:** yes, partial, or no. A "yes" enforced by review is a candidate for a lint rule or test.
 - **Why:** one line, or a link to the doc that explains it.
-${reviewInstalled ? "\nReviews run \`node tools/review-context.mjs\` to get the rules a diff reaches and cite them by ID.\n" : ""}
+${reviewInstalled ? "\nReviews run \`node tools/review-context.mjs\` to get the rules a diff reaches and cite them by ID, and \`node tools/rules-check.mjs\` keeps these tables consistent.\n" : ""}
+### Where a rule goes
+
+| What you learned | Where it goes |
+|---|---|
+| Something an agent finds in the code in under a minute | Nowhere: do not write it down |
+| Something a machine can check | A lint rule, test, or check; then delete the prose |
+| A procedure with steps | A workflow (\`actions/\`), not a rule |
+| An invariant someone could break by accident | One row above, phrased as what never or always happens |
+
+A rule enters when a review explains the same thing twice. It is narrowed or removed after two false alarms. It becomes a check as soon as one is possible.
+
+## Exceptions
+
+Where a rule above knowingly does not apply. Each entry names the rule ID, the place, and why.
+
+- **Allowed here:** (none yet)
+- **Legacy tolerated:** (none yet; this list only shrinks)
 `;
 
   return `# AGENTS.md
@@ -712,7 +781,7 @@ Use them to guide implementation, code reviews, testing, and planning.
 
 ${sections.join("\n\n")}
 
-${workflowSection}${harnessSection}${knowledgeSection}${adrSection}${pullRequestSection}${worktreeSection}${rulesSection}## Working Rules
+${languagesSection(languages)}${workflowSection}${harnessSection}${knowledgeSection}${adrSection}${pullRequestSection}${worktreeSection}${rulesSection}## Working Rules
 
 1. Understand the existing codebase and architecture before making changes.
 2. Read the relevant instruction files before starting a task.
@@ -945,13 +1014,17 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
   // AGENTS.md is always generated to provide an entry point to the
   // instruction files selected by the developer.
   const generatedFiles = new Map([
-    ["AGENTS.md", generateAgentsMd(listedSkills, usesPlaywright)],
+    ["AGENTS.md", generateAgentsMd(listedSkills, usesPlaywright, await detectLanguages(projectDirectory))],
   ]);
 
   if (selectedSkills.some((skill) => skill.value === "scrum")) {
     for (const file of await generateScrumAgentFiles()) {
       generatedFiles.set(file.path, file.content);
     }
+  }
+
+  for (const file of await generateKitCommands(listedSkills)) {
+    generatedFiles.set(file.path, file.content);
   }
 
   const skillFiles = await Promise.all(selectedSkills.map(listSkillFiles));
@@ -987,6 +1060,14 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
 
   if (selectedSkills.some((skill) => skill.value === "writing-style")) {
     await useOutputStyle("Plain answers");
+  }
+
+  if (selectedSkills.some((skill) => skill.value === "kit-updates")) {
+    const enable = await answer("--update-notice or --no-update-notice", options.updateNotice, () => true, () => confirm({
+      message: "Say at the start of each Claude Code session when a newer skills-code-kit is out? Adds a SessionStart hook; it never installs anything.",
+      default: true,
+    }));
+    if (enable) await addHook("SessionStart", updateHookCommand, undefined, "kit update notice");
   }
 
   if (selectedSkills.some((skill) => skill.value === "checks")) {
@@ -1044,6 +1125,7 @@ const harnessHookCommand = 'node "$CLAUDE_PROJECT_DIR"/harness/gate.mjs';
 const guardsHookCommand = 'node "$CLAUDE_PROJECT_DIR"/guards/guard.mjs';
 const briefHookCommand = 'node "$CLAUDE_PROJECT_DIR"/harness/gate.mjs brief';
 const issueHookCommand = 'node "$CLAUDE_PROJECT_DIR"/harness/gate.mjs issue';
+const updateHookCommand = 'node "$CLAUDE_PROJECT_DIR"/tools/kit-update.mjs';
 const checksHookCommand = 'node "$CLAUDE_PROJECT_DIR"/checks/checks.mjs hook';
 // A session must start even outside git or before the config exists.
 const worktreeHookCommand = 'node "$CLAUDE_PROJECT_DIR"/tools/worktree-slot.mjs --hook';
@@ -1277,6 +1359,25 @@ async function chooseAgentTools(): Promise<AgentTool[]> {
   }));
 
   return agentTools.filter((tool) => selectedValues.includes(tool.value));
+}
+
+// The /kit-* commands follow every installed group, so a rerun with more
+// groups links the new stages in. They go to the tools named on the command
+// line, or else to the tools found in the project; no question is asked.
+async function generateKitCommands(listedSkills: Skill[]): Promise<{ path: string; content: string }[]> {
+  const tools = options.commands
+    ? commandTools.filter((tool) => options.commands!.includes(tool.value))
+    : await detectCommandTools(projectDirectory);
+  const groups = listedSkills.map((skill) => skill.value);
+  const files = generateCommandFiles(tools, groups);
+
+  if (tools.length === 0 && options.commands === undefined && generateCommandFiles(commandTools, groups).length > 0) {
+    console.log(
+      "\nNo Claude Code or OpenCode configuration found, so the /kit-* commands were not added. Pass --commands claude (or opencode) to add them.",
+    );
+  }
+
+  return files;
 }
 
 // Claude Code reads CLAUDE.md, not AGENTS.md, so it gets a CLAUDE.md that

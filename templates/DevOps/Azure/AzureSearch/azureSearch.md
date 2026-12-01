@@ -67,7 +67,7 @@ curl -sS -X POST \
 
 ## Querying
 
-```
+```text
 GET /indexes/products-v1/docs?api-version=2024-07-01
     &search=notebook ssd&searchFields=name,description&searchMode=all
     &$select=id,name,price&$filter=brand eq 'Acme' and price le 4000

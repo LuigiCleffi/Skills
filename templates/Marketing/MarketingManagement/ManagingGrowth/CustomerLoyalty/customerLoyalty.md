@@ -146,7 +146,7 @@ Not every complaint is valid; some customers are opportunistic. When accusations
 
 A simple form:
 
-```
+```text
 CLV = sum over years t = 1..T of (margin_t x retention^(t-1)) / (1 + d)^t  -  acquisition cost
 ```
 

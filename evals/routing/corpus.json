@@ -54,6 +54,10 @@
       "expected": "actions/strategy.md"
     },
     {
+      "prompt": "The plan is done; help me choose the architecture and stack: monolith or microservices, React or Angular, Spring Boot or NestJS",
+      "expected": "actions/architecture.md"
+    },
+    {
       "prompt": "Model the aggregates and invariants for enrollment before we write code",
       "expected": "actions/ddd.md"
     },
@@ -162,8 +166,28 @@
       "expected": "actions/pr-review.md"
     },
     {
+      "prompt": "https://github.com/acme/shop/pull/88 is out of date with main, rebase it and fix the conflicts",
+      "expected": "actions/rebase.md"
+    },
+    {
+      "prompt": "Resolve the merge conflicts on this GitLab merge request: https://gitlab.com/acme/api/-/merge_requests/14",
+      "expected": "actions/rebase.md"
+    },
+    {
       "prompt": "Write the manual test steps for QA for the refund feature that was merged",
       "expected": "actions/test-guide.md"
+    },
+    {
+      "prompt": "I just cloned this repo, how do I start?",
+      "expected": "actions/start-here.md"
+    },
+    {
+      "prompt": "The dashboard doesn't load the data anymore, it was fine yesterday",
+      "expected": "actions/diagnose.md"
+    },
+    {
+      "prompt": "I don't like the new header, put it back how it was",
+      "expected": "actions/undo.md"
     }
   ]
 }

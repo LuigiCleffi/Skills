@@ -1,6 +1,6 @@
 {
   "name": "skills-code-kit",
-  "version": "1.6.0",
+  "version": "1.12.0",
   "description": "Installs agent instructions, a stage-gated harness, safety guards, and QA workflows into your project, for Claude Code, Codex, OpenCode, and any MCP client.",
   "scripts": {
     "build": "tsc",
@@ -9,7 +9,9 @@
     "release": "bash scripts/publish.sh",
     "check:frontmatter": "node scripts/check-frontmatter.mjs",
     "test": "npm run build && node --test 'tests/*.test.mjs'",
-    "eval:routing": "node scripts/routing-eval.mjs"
+    "eval:routing": "node scripts/routing-eval.mjs",
+    "build:skills": "node scripts/build-skills.mjs",
+    "check:skills": "node scripts/build-skills.mjs --check"
   },
   "repository": {
     "type": "git",
@@ -43,7 +45,7 @@
   "bugs": {
     "url": "https://github.com/LuigiCleffi/Skills/issues"
   },
-  "homepage": "https://github.com/LuigiCleffi/Skills#readme",
+  "homepage": "https://luigicleffi.github.io/Skills/",
   "dependencies": {
     "@inquirer/prompts": "^8.7.4",
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -51,6 +53,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
+    "js-tiktoken": "^1.0.21",
     "typescript": "^7.0.2",
     "yaml": "^2.9.1"
   },

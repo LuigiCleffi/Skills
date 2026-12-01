@@ -31,7 +31,7 @@ When the task comes from a sprint board (`scrum/README.md`), Backlog Refinement 
 - Skip step 1. Read the task's item, acceptance criteria, and the records and ADRs linked from it instead. If they are missing or contradict the code, move the task to Blocked with the reason; the Tech Lead routes it.
 - Run steps 2 to 6 for this task only. The Tech Lead's review in the Daily Scrum is the final review of the task.
 - Replace the final report with the task note on the board: what changed, which checks ran and their results, what remains. Then move the task to Review.
-- Never commit, push, or merge; the Tech Lead asks the user first (G4).
+- Never commit, push, or merge; the Tech Lead asks the user first (commit approval).
 
 ## Workflow
 
@@ -135,6 +135,8 @@ When `TDD/README.md` is installed, use `TDD/Patterns/GreenBarPatterns/greenBarPa
 If `tdd` is unavailable, explain the limitation and ask whether to proceed directly rather than silently claiming it was used.
 
 ### 4. Implement the smallest correct change
+
+Write code, tests, and every example in the project's language, listed under *Project Languages* in `AGENTS.md`. Library skills show examples in their book's language (Python, Java, and others); translate the idea into the project's language and idioms, and never copy an example in another language.
 
 When the project is JavaScript or TypeScript and `JavaScript/README.md` is installed, read the language skills it routes to for the code you are about to write (functions, data structures, objects and classes, errors, modules, async, DOM and events, HTTP, Node.js) and follow their idioms and red flags.
 

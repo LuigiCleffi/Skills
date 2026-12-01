@@ -13,12 +13,12 @@ A well-placed comment can be very helpful. A sloppy or stale one can do real har
 
 **Explain yourself in code.** Often a well-named function or variable replaces the comment entirely:
 
-```
+```text
 # Check whether employee is eligible for full benefits
 if (employee.flags & HOURLY_FLAG) and employee.age > 65:
 ```
 becomes
-```
+```text
 if employee.is_eligible_for_full_benefits():
 ```
 

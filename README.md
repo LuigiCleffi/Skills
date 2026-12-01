@@ -4,6 +4,8 @@ Reusable instructions for AI coding agents to help developers build software tha
 
 **Skills Code Kit** provides focused instruction sets for Clean Code, development workflows, code reviews, test-driven development (TDD), behavior-driven development (BDD), domain-driven design (DDD), JavaScript, the modern web platform, LLMs and machine learning systems, databases, data-intensive system design, DevOps and cloud infrastructure, marketing, product definition, and UI/UX decisions. Install the instructions you need directly into an existing project without cloning this repository.
 
+**New here? Read the guide: [luigicleffi.github.io/Skills](https://luigicleffi.github.io/Skills/)** — quick start, which groups to pick, how a feature flows from plan to pull request, what to type, and how to get the most out of the kit.
+
 ## Why Skills Code Kit?
 
 AI coding tools can generate code quickly, but speed alone does not guarantee quality.
@@ -37,11 +39,27 @@ npx skills-code-kit install --groups dev,review,tdd,harness --yes
 ```
 
 - `--all` or `--groups a,b` picks the groups (`npx skills-code-kit list` shows them and what each requires).
-- `--harness warn|block|none`, `--harness-helpers` / `--no-harness-helpers`, `--guards` / `--no-guards`, `--checks` / `--no-checks`, `--worktree-hook` / `--no-worktree-hook`, `--playwright` / `--no-playwright`, `--agents claude,codex,opencode`, and `--mcp claude,codex,opencode` answer the other questions (`none` for an empty list).
-- Under `--yes` the defaults are: the harness hook warns, the harness helpers, guards, checks, and worktree hooks are on, Playwright only if it is configured, Scrum agents for the AI tools found in the project, no MCP server.
+- `--harness warn|block|none`, `--harness-helpers` / `--no-harness-helpers`, `--update-notice` / `--no-update-notice`, `--guards` / `--no-guards`, `--checks` / `--no-checks`, `--worktree-hook` / `--no-worktree-hook`, `--playwright` / `--no-playwright`, `--agents claude,codex,opencode`, `--commands claude,opencode`, and `--mcp claude,codex,opencode` answer the other questions (`none` for an empty list).
+- Under `--yes` the defaults are: the harness hook warns, the harness helpers, guards, checks, worktree, and update notice hooks are on, Playwright only if it is configured, Scrum agents for the AI tools found in the project, no MCP server.
 - Files you edited since the last install are kept unless you add `--overwrite`.
 
 Without a terminal and without `--yes`, the installer stops with exit code 2 instead of waiting for an answer. `npx skills-code-kit --help` lists every command and option.
+
+### Single skills with `npx skills`
+
+[![skills.sh](https://skills.sh/b/LuigiCleffi/Skills)](https://skills.sh/LuigiCleffi/Skills)
+
+The `skills/` folder publishes some skills on their own, for the [skills.sh](https://skills.sh) directory and any agent that the `skills` command supports:
+
+```bash
+npx skills add LuigiCleffi/Skills --list
+npx skills add LuigiCleffi/Skills --skill tdd-green-bar-patterns
+```
+
+- `skills-code-kit` tells the agent how to install the whole kit with `npx skills-code-kit`.
+- The 8 TDD pattern chapters (`tdd-*`) and 16 Clean Code chapters (`clean-code-*`) work without the kit.
+
+`npx skills add` only copies skill folders. The workflows, the harness gate, the hooks, and the guards come only with `npx skills-code-kit`. The chapter skills are generated from `templates/` by `npm run build:skills`, and a test fails when `skills/` is out of date.
 
 ## Available instruction groups
 
@@ -92,13 +110,17 @@ The review workflow focuses on:
 - Missing or inadequate tests.
 - Maintainability and consistency with the existing architecture.
 
+`tools/rules-check.mjs` keeps the "Project Rules" tables honest: unique IDs, retired IDs never reused, one-line rules, known "Enforced by" values, a "Why" on every row, no pointers to a context file by line number, cited paths that exist (paths workflows create later are listed in `tools/rules-check.json`), line budgets per `AGENTS.md`, and a `CLAUDE.md` that imports `AGENTS.md`. The generated `AGENTS.md` also says where a rule goes (nowhere, a check, a workflow, or a row), when a rule enters and leaves, and has an Exceptions section whose legacy list only shrinks.
+
 **Installed files:**
 
-`actions/review.md`, `tools/review-context.mjs`
+`actions/review.md`, `tools/review-context.mjs`, `tools/rules-check.mjs`, `tools/rules-check.json`
 
 Both reviews start from the project rules the diff reaches. Rules live once, as rows of the "Project Rules" table in an `AGENTS.md` (`| ID | Rule | Applies to | Enforced by | Checkable | Why |`), and a rule in `api/AGENTS.md` applies only under `api/`. `node tools/review-context.mjs <fixed-point>` (or `--worktree`) lists the rules the changed files fall under, separating the ones a linter, test, or hook already enforces, so the reviewer reads those rules instead of every convention file and cites them by ID.
 
 `actions/code-review.md` is a separate, standalone review of the committed diff between `HEAD` and a fixed point you name (a commit, branch, tag, `main`, `HEAD~5`). It runs two axes in separate sub-agents. Standards checks the code against the repository's own documented conventions first, then against the installed knowledge base: the Clean Code heuristic catalog as the smell baseline, plus the JavaScript, ModernWeb, LLM, TDD, BDD, DDD, DBA, DataSystems, DevOps, and UI/UX skills that match what the diff touches. Spec checks it against the originating issue or `SpecifyRequirements.md` and its companion records (`DomainModel.md`, feature files, `UIUXDecisions.md`, `StrategyBrief.md`). Every finding cites a rule, a heuristic code, or a spec line. The report keeps the two axes apart and never gives one blended verdict. Run it from a fresh session, not the one that wrote the code.
+
+It reads the review comments already on the pull request and their replies, so a finding the author refuted is not raised again. A diff over about 15 files or 800 lines is split by unit and risk, and the report says what was reviewed in depth, lightly, or not at all. Only findings that change the merge decision stay (cost later, a pattern others will copy, data or security risk, a concrete failure, code that need not exist, text that lies), merged by fix and capped at about five per axis; each says which layer its fix belongs to, a guardrail that let it through first.
 
 **Installed files:**
 
@@ -191,6 +213,8 @@ This group includes planning and specification documents to help define:
 - The relationship between product expectations and implementation work.
 
 The specification step splits before it writes: a request that names an area, has several operations or roles, or needs "and" in its title is cut into vertical slices, and only the first is specified. It asks in rounds of up to four questions, each with a recommended answer, and turns what nobody can answer into an open question with an owner.
+
+The plan stays technology-agnostic: it captures the architecture drivers in product terms (load, latency, availability, data, integrations, compliance, team, budget) and records a technology only as a constraint the user mandates, with its reason. Architectures and technologies are suggested afterwards, by `actions/architecture.md`.
 
 **Installed files:**
 
@@ -400,7 +424,7 @@ Selecting this group also installs the business knowledge base.
 
 **Purpose:** Run every change through the workflow in order, as deep as its risk calls for, and keep the evidence, so an agent does not skip from the request straight to the code.
 
-`actions/harness.md` classifies the request as a feature, fix, or chore, opens a run in `docs/harness/`, and runs the stages the run needs: plan, research, spec, checklist, strategy, DDD, BDD, UI/UX, the knowledge and ADR gates, then dev with TDD, review, and code review. Each stage is recorded as done with the record it produced, or skipped with a reason. The run record keeps the evidence and the user's approvals.
+`actions/harness.md` classifies the request as a feature, fix, or chore, opens a run in `docs/harness/`, and runs the stages the run needs: plan, research, spec, checklist, strategy, architecture, DDD, BDD, UI/UX, the knowledge and ADR gates, then dev with TDD, review, and code review. Each stage is recorded as done with the record it produced, or skipped with a reason. The run record keeps the evidence and the user's approvals.
 
 **Depth follows risk.** The run also declares the triggers the change hits: `schema`, `permission`, `public-contract`, `concurrency`, `new-entity`, `cross-module`. With none, the run stays light; with one, the mode's deeper stages join it (the domain model for a feature; the spec and the domain model for a fix whose cause is in the design). Triggers with paths are also detected: editing a migration in a run that did not declare `schema` is reported.
 
@@ -417,7 +441,9 @@ Why warn by default: a hook that blocks needs irreversible damage on the other s
 
 **Escaped defects teach the battery.** A fix run opened for a defect that reached a user or QA records what shipped it, and closes only once `docs/qa/edge-cases.md` has the case that would have caught it. `node harness/gate.mjs escapes` counts them per month.
 
-**Brief.** The installer offers two hooks that only inform (`--harness-helpers`, on by default). At each prompt, `node harness/gate.mjs brief` tells the agent, once per session and state, the active run, the next stage and its workflow, and how far the tasks are, so it does not answer a request from memory while a stage is pending. When an issue is saved through any issue tracker's MCP (`save_issue`, `create_issue`, `update_issue`), `node harness/gate.mjs issue` checks its body against `records.issue` (by default a Problem and an Acceptance criteria section, under 600 words) and warns.
+**Agents, models, and effort.** `actions/harness.md` sets how to spend: a factual check for docs and records, an adversarial fresh-context review for code, migrations, and ambiguous requirements; one reviewer by default and a second only for a distinct risk axis; never a reviewer on a weaker model than the author; and a miss diagnosed as "did not know" (give context or a stronger model) or "did not try" (raise the effort or add a check) before anything changes.
+
+**Brief.** The installer offers two hooks that only inform (`--harness-helpers`, on by default). At each prompt, `node harness/gate.mjs brief` tells the agent, once per session and state, the active run, the next stage and its workflow, and how far the tasks are, so it does not answer a request from memory while a stage is pending. It also names the stage's effort tier from `context` in `harness/config.json` (`deep` stages decide and need the strongest model; `routine` stages carry out the records and a faster model is enough), and before `dev` and `code-review` it says to start from a fresh or compacted session, since the records are the handoff. The *Context budget* section of `actions/harness.md` covers the rest: read through the gates, keep command output short (except when debugging from logs), brief sub-agents tightly, add agents for risk rather than size, and audit what loads before the first prompt (`node tools/context-audit.mjs`). When an issue is saved through any issue tracker's MCP (`save_issue`, `create_issue`, `update_issue`), `node harness/gate.mjs issue` checks its body against `records.issue` (by default a Problem and an Acceptance criteria section, under 600 words) and warns.
 
 **Territory.** Before a file is edited, the harness hook reminds the agent, once per session, of the knowledge gate, ADR gate, and interface rules rows whose `Paths` match it: "read BR-0003 before writing here", "read L, K, V, DONT".
 
@@ -440,6 +466,8 @@ Selecting this group also installs product definition, domain research, the know
 - **Destructive commands:** `rm -rf` on the root, home, or working folder, `git reset --hard`, `git clean -f`, a force push to main or master, piping a download into a shell, `chmod 777`, and `--no-verify` when the project has git hooks.
 - **Protected branches:** on the branches you list in `"protectedBranches"` (empty by default), edits to files and the git commands that change the branch (commit, push, merge, rebase, cherry-pick, revert, pull). Reading and creating a new branch are fine.
 - **Worktree isolation:** with `"worktreeIsolation": true`, a session may not write into another worktree of the same repository, which is another session's branch. Off by default.
+- **One area per session:** in a repository of several apps or packages, `"sessionScope": { "units": ["apps/*", "packages/*"] }` keeps a session in the first unit it writes in, so "fix the button in app A" never rewrites app B; the root and everything outside the units stay writable. Folders listed in `"templates"`, which every future unit starts from, are refused unless the user asked (`GUARDS_ALLOW_TEMPLATES=1`). Off by default.
+- **Queries against production:** `psql`, `mysql`, `mariadb`, `mongosh`, or `bq` against a target named by a production marker may run only one read-only statement given on the command line (`SELECT`, `WITH`, `EXPLAIN`, `SHOW`); a write, several statements, a script file, or an interactive session goes to the user.
 - **Production cloud:** a `gcloud`, `aws`, `az`, `kubectl`, `helm`, or `terraform` command that changes something, when its arguments or environment name production by one of your `"production.markers"` (`--project=acme-prod`, `--profile prod`, `-var-file=production.tfvars`). Reading production (list, describe, get, logs, plan) passes, and a verb the guard does not know counts as a change. Set `"requireNonProduction": true` with `"nonProductionMarkers"` (`staging`, `dev`) to go further: a change passes only when the command proves its target is not production, because a command that names no target goes wherever the CLI's current project or context points. Empty by default.
 
 It parses the command text, so it catches accidents, not an adversary. It follows `cd` and `pushd` inside a command, and forgets a `cd` made inside parentheses, so `cd db/migrations && echo x > m.sql` is checked where it runs. A heredoc body is treated as data, and a payload it cannot read is let through.
@@ -468,6 +496,8 @@ Before the battery it answers three questions about the change (the worst value 
 
 In `tools/worktree.json`, `"include"` names a file in the main checkout (`.worktreeinclude`) listing the untracked files a new worktree needs, such as `.env.local` (one per line, `*` within a folder); they are copied when missing and never overwritten. `"linkDependencies"` lists folders such as `node_modules` to link from the main checkout instead of installing again (off by default: a dependency change on the branch then needs its own install). A slot's port never lands on a port browsers refuse or on 5000 and 7000, which macOS gives to AirPlay.
 
+A worktree removed by hand frees its slot, but its database and other resources stay behind; the script remembers them, warns when a new worktree gets that slot, and `--orphans` lists them with the cleanup command from `"cleanup"` (`"dropdb --if-exists {DATABASE_NAME}"`), which `--orphans --yes` runs.
+
 The installer offers a Claude Code `SessionStart` hook that runs it when a session starts (`--hook` mode), so each worktree has its slot before anything is launched and the agent is told its ports and database in one line (default on; `--no-worktree-hook` to skip). The hook never stops a session: outside git, or on any error, it says nothing.
 
 **Installed files:** `tools/worktree-slot.mjs`, `tools/worktree.json`.
@@ -480,7 +510,11 @@ The installer offers a Claude Code `SessionStart` hook that runs it when a sessi
 
 As a Claude Code `PreToolUse` hook, `node checks/checks.mjs hook` refuses `gh pr create`, a `gh api` call that creates a pull request, and any MCP `create_pull_request` from a commit with no stamp. It is the one block outside the guards: an opened pull request notifies reviewers and runs CI, and the way past it is one command with a reason. It does not replace CI, which proves the change on a clean machine; a pull request opened in the browser never passes through it. Add `node checks/checks.mjs pre-push` to a git `pre-push` hook (`.git/hooks/pre-push` or `.husky/pre-push`) to check every push as well: it reads the commits git is about to push, checks each one landing on a branch (not HEAD, so `git push origin HEAD:refs/heads/x` counts; tags and deletes do not), does nothing for a commit already stamped against the same base, and runs the checks without git's hook variables, so a check that runs `git init` in a temporary folder cannot rewrite the repository. When a check reads files another check's paths do not cover (a test that reads a config file), list those files in its `when`.
 
-A check with `when` runs whenever a changed file matches it, even a file `ignore` lists; a check without `when` runs when anything outside `ignore` changed. `tools/mermaid-check.mjs` comes with the group: it parses every `mermaid` block in the Markdown files (all, the ones given, or `--changed`) with the real Mermaid parser and fails with file, line, and message for a broken diagram. It needs the project's own `mermaid` and `jsdom` (`npm install -D mermaid jsdom`) and exits 2 without them; `checks/config.json` has it as an example check on `**/*.md`.
+A check with `when` runs whenever a changed file matches it, even a file `ignore` lists; a check without `when` runs when anything outside `ignore` changed. `tools/mermaid-check.mjs` comes with the group: it parses every `mermaid` block in the Markdown files (all, the ones given, or `--changed`) with the real Mermaid parser and fails with file, line, and message for a broken diagram. It needs the project's own `mermaid` and `jsdom` (`npm install -D mermaid jsdom`) and exits 2 without them; `checks/config.json` has it as an example check on `**/*.md`. Every installed check exits 1 when it finds problems and 2 when it cannot run (a missing or broken config, outside git), with the reason on stderr, so CI tells a broken check from a failing one.
+
+`tools/rulers.mjs` checks conventions on the lines the change added, never the whole repository, so a convention can start today without a cleanup of old code. Rulers in `tools/rulers.json` refuse a pattern per added line or a comment block longer than a limit (starters: long comments, fixed waits in tests, `any` in TypeScript). Untracked files count as all added and renames are not new. A line opts out with the ruler's marker and a reason (`// ruler:allow-any — the SDK types this as any`); a marker without a reason fails. A file in a ruler's `"legacy"` list is tolerated until it complies, and then fails until it leaves the list, so the list only shrinks. A diff too wide to be one change gets no verdict. The checks pass `CHECKS_BASE` to every check, so the rulers measure against the same base.
+
+**Screenshots.** When the diff touches the files in `"screenshots.when"` (components, styles), the pull request hook also needs an image in the body (not inside the template's HTML comments) or `<!-- no-screenshot: <reason> -->`, and refuses a GitHub image linked by branch instead of a commit SHA.
 
 **Installed files:** `checks/checks.mjs`, `checks/config.json`, `tools/mermaid-check.mjs`.
 
@@ -520,9 +554,9 @@ A Claude Code output style, `.claude/output-styles/plain-answers.md`, turned on 
 
 **Purpose:** Write the product's interface rules once, short enough to check and with IDs stable enough to cite, so screens stop re-deciding them and defects stop coming back.
 
-`docs/design/RULES.md` starts with a routing table (what is being built, its paths, which groups to read) and starter rules by group: laws in priority order (never overflow, what needs action first, no bare numbers, color has a function, four states per action, small screens are a redesign, no dead controls, charts that do not lie, contrast by size), components, tokens, motion, data honesty, writing, permissions, accessibility, the verification to run before saying done, and `DONT`, the defects found in this product. `actions/design-rules.md` keeps it: rules written as checkable statements, IDs never renumbered, reasons in `docs/design/BEHAVIOR.md`, laws changed only with the user, and every UI defect a rule did not prevent added as a `DONT` entry. `uiux` follows and cites the rules, `ui-review` runs their verification and scans the defects, and the harness edit hook points to the groups that govern a path.
+`docs/design/RULES.md` starts with a routing table (what is being built, its paths, which groups to read) and starter rules by group: laws in priority order (never overflow, what needs action first, no bare numbers, color has a function, four states per action, small screens are a redesign, no dead controls, charts that do not lie, contrast by size), components, tokens, motion, data honesty, writing, permissions, accessibility, the verification to run before saying done, and `DONT`, the defects found in this product. `tools/palette-check.mjs` checks the chart palette from the project's own CSS custom properties in every theme (`tools/palette.json`): every series at 3:1 or more against every surface, no two series the same, every pair at least 15 apart in OKLab, and no pair that looks the same under simulated protanopia, deuteranopia, or tritanopia. `actions/design-rules.md` keeps the rules: rules written as checkable statements, IDs never renumbered, reasons in `docs/design/BEHAVIOR.md`, laws changed only with the user, and every UI defect a rule did not prevent added as a `DONT` entry. `uiux` follows and cites the rules, `ui-review` runs their verification and scans the defects, and the harness edit hook points to the groups that govern a path.
 
-**Installed files:** `actions/design-rules.md`, `docs/design/RULES.md`.
+**Installed files:** `actions/design-rules.md`, `docs/design/RULES.md`, `tools/palette-check.mjs`, `tools/palette.json`.
 
 ### 30. Cycle Metrics
 
@@ -532,7 +566,26 @@ A Claude Code output style, `.claude/output-styles/plain-answers.md`, turned on 
 
 **Installed files:** `tools/cycle-metrics.mjs`.
 
-### 31. Finish After the Merge
+### 31. Help for Anyone Working Here
+
+**Purpose:** Get a newcomer, or someone who is not a developer, from "I just cloned this" to working, through failures, and back from a change they do not like.
+
+- `tools/doctor.mjs` checks the machine from `tools/doctor.json` (a runtime version, dependencies installed, a settings file, a sign-in, access) and prints the fix command or the ready-to-send request for each problem. It only reads.
+- `actions/start-here.md`: a first session runs the doctor, fixes what one command can, shows the requests that depend on someone else, explains the project in five plain lines, and ends by asking what they want to do.
+- `actions/diagnose.md`: probe the real state before theorizing, match the symptom against `docs/diagnose.md` (the project's symptom, cause, and fix table, which grows with each new cause), fix what is code or one command, and say in one or two sentences what it was and what was done.
+- `actions/undo.md`: one step back at a time, recoverably (unsaved changes set aside with `git stash`, saved ones reversed with `git revert`, never `reset --hard`), confirmed with "no" as the default, and shown; it says plainly whether anything deployed changed.
+
+**Installed files:** `actions/start-here.md`, `actions/diagnose.md`, `actions/undo.md`, `tools/doctor.mjs`, `tools/doctor.json`.
+
+### 32. Kit Update Notice
+
+**Purpose:** Hear about a new version of the kit at the moment it matters: before the first request of a session.
+
+`tools/kit-update.mjs` runs as a Claude Code `SessionStart` hook (`--update-notice`, on by default). When a newer `skills-code-kit` is on npm than the version in `.skills-code-kit/lock.json`, it tells the agent, with the command that updates the same groups (`npx skills-code-kit@<new> install --groups <installed> --yes`). It asks npm at most once every 8 hours, never installs anything, and says nothing when offline. `node tools/kit-update.mjs --check` asks right away.
+
+**Installed files:** `tools/kit-update.mjs`.
+
+### 33. Finish After the Merge
 
 **Purpose:** Close out a merged change without losing work.
 
@@ -540,7 +593,38 @@ A Claude Code output style, `.claude/output-styles/plain-answers.md`, turned on 
 
 **Installed files:** `actions/finish.md`.
 
-### 32. Modern Web Platform
+### 34. Context Audit
+
+**Purpose:** Know what every agent session pays before the first prompt, and hold it to a budget.
+
+`node tools/context-audit.mjs [--json] [--budget <tokens>]` reports, for each agent tool the project uses (Claude Code, Codex, OpenCode), the files it loads at session start, largest first: instruction files the way that tool picks them (Claude Code reads CLAUDE.md and its `@imports` up to four hops and `.claude/rules` without `paths`, and AGENTS.md only when no CLAUDE file exists; Codex and OpenCode read AGENTS.md), plus the name and description of every skill and agent. Instruction files in subfolders are listed apart, since they load only when the agent works there. MCP servers and hooks that add context are named, never started or run. Counts use `js-tiktoken`'s `o200k_base` when the project has it installed (approximate for Claude), else characters ÷ 4, labeled. It exits 1 when a tool is over the budget in `tools/context-audit.json` (10,000 tokens by default) or when Codex would drop instruction text past `project_doc_max_bytes` (32 KiB), so CI can run it. The harness group installs it.
+
+**Installed files:** `tools/context-audit.mjs`, `tools/context-audit.json`.
+
+### 35. Architecture With the Engineer
+
+**Purpose:** Turn a technology-agnostic plan into an architecture the engineer chooses, step by step, so no agent picks a stack or a structure on its own.
+
+The plan and the spec name no technology; a stack the user mandates is recorded there as a constraint with its reason. Once both are settled, `actions/architecture.md` runs in four steps, always in this order:
+
+1. **Drivers:** confirms, in product terms, what decides the architecture: users and load, latency, availability, data, integrations, clients, compliance, team, budget, and deadline.
+2. **Shapes, still technology-agnostic:** suggests two or three code architectures (modular monolith, services, microservices, serverless; layered, hexagonal, vertical slices; events or request and response; API gateway or BFF) and infrastructure architectures (managed platform, containers, serverless, edge; datastores by kind; topology, delivery, observability), each tied to the drivers.
+3. **Technologies:** only now suggests the stack for each slot: React, Angular, Vue, Svelte, or none on the client; TypeScript; Java with Spring Boot, C# with .NET, Node.js with NestJS, Hono, or Fastify, Go, or Python on the server; datastores, messaging, cloud, infrastructure as code, and CI/CD.
+4. **The engineering conversation:** walks the engineer through repository and folder layout, how modules talk, REST, GraphQL, tRPC, or gRPC, shared contracts, component structure (atomic design, feature-sliced, or another), client state and rendering, TypeScript strictness, debug mode and local development, observability, errors, configuration and secrets, testing layout, code quality, and environments. The engineer can add any topic.
+
+At every step it recommends with alternatives and trade-offs for this product; the engineer decides. Each confirmed decision becomes an ADR through `actions/adr.md`, and the whole is written to `docs/architecture/Architecture.md`, which `ddd`, `uiux`, and `dev` build on. In the harness it is the `architecture` stage of a feature run, after strategy and before the domain model, and is skipped with the ADRs that cover it when a feature decides nothing new.
+
+**Installed file:** `actions/architecture.md` (installs `adr` too; the harness and the Scrum team install it).
+
+### 36. Rebase a Pull Request From Any Code Host
+
+**Purpose:** Bring a pull request that fell behind its target branch up to date and fix its conflicts, wherever the code is hosted.
+
+Paste a pull request link and ask to fix its conflicts or update it with main. `tools/pr-link.mjs` reads the link from GitHub (and GitHub Enterprise), GitLab, Azure DevOps (cloud or on-premises), Bitbucket Cloud or Data Center, and Gitea, Forgejo, or Codeberg. It reports the repository, the number, the matching git remote, and the command that reads the pull request's branches on that host. `actions/rebase.md` then fetches every remote, moves the local target branch forward (a `git pull` that never creates a merge commit), switches to the pull request's branch, keeps a backup branch, and rebases onto the target. It resolves each conflict by reading what both sides meant, regenerates lock files instead of hand-merging them, and asks when the two sides disagree on behavior. It runs the checks, compares the commits before and after with `git range-diff`, and pushes with `--force-with-lease` only after you approve. An agent cannot use `git rebase -i`'s editor, so squashing or reordering is agreed with you first and given to git as a todo file.
+
+**Installed files:** `actions/rebase.md`, `tools/pr-link.mjs`.
+
+### 37. Modern Web Platform
 
 **Purpose:** Steer agents away from the legacy front-end patterns that fill their training data and toward what the browser now does natively, adopted safely.
 
@@ -586,19 +670,24 @@ When the workflow groups are installed together, a feature moves through them in
 2. Domain research: `actions/research.md`, when the domain is unfamiliar, regulated, or rule-heavy.
 3. Specification: `spec-definition.md`, then `spec-checklist.md`.
 4. Strategy review: `actions/strategy.md`, when the change is customer-facing or the product is a marketing tool.
-5. Domain model: `actions/ddd.md`, when the change touches domain concepts or rules.
-6. Examples and scenarios: `actions/bdd.md`, when the change has business behavior to illustrate.
-7. UI/UX decisions: `actions/uiux.md`, when the change has a user-facing surface.
-8. Implementation: `actions/dev.md`, with BDD scenarios as the outer loop and `actions/tdd.md` as the inner loop, or in direct mode, as `uiux` recommends.
-9. Review: `actions/review.md`.
-10. QA: `actions/qa.md`, with `actions/ui-review.md` when screens changed.
-11. Code review: `actions/code-review.md` on the committed diff from a fresh session.
-12. Pull request: `actions/pr.md`, after `checks/checks.mjs` stamps the commit.
-13. After the merge: `actions/finish.md`, and `actions/test-guide.md` when people test by hand.
+5. Architecture: `actions/architecture.md`, for a new product or a feature that needs a structure, technology, or convention the ADRs do not settle; the engineer decides each choice.
+6. Domain model: `actions/ddd.md`, when the change touches domain concepts or rules.
+7. Examples and scenarios: `actions/bdd.md`, when the change has business behavior to illustrate.
+8. UI/UX decisions: `actions/uiux.md`, when the change has a user-facing surface.
+9. Implementation: `actions/dev.md`, with BDD scenarios as the outer loop and `actions/tdd.md` as the inner loop, or in direct mode, as `uiux` recommends.
+10. Review: `actions/review.md`.
+11. QA: `actions/qa.md`, with `actions/ui-review.md` when screens changed.
+12. Code review: `actions/code-review.md` on the committed diff from a fresh session.
+13. Pull request: `actions/pr.md`, after `checks/checks.mjs` stamps the commit.
+14. After the merge: `actions/finish.md`, and `actions/test-guide.md` when people test by hand.
 
 Architecture decision records run alongside every stage: `ddd`, `uiux`, and `dev` pass the ADR gate (`docs/adr/README.md`) before deciding and record each new architectural decision through `actions/adr.md`, and both reviews check the diff against the ADRs the gate routes to.
 
 The business knowledge base runs alongside them the same way: every stage that specifies, models, builds, or reviews behavior passes the knowledge gate (`docs/knowledge/README.md`) and captures each rule it learns through `actions/knowledge.md`.
+
+### Slash commands for each stage
+
+For Claude Code and OpenCode, the installer adds one slash command per installed stage, so you can drive the pipeline yourself without the Scrum team: `/kit-explore`, `/kit-plan`, `/kit-research`, `/kit-spec`, `/kit-strategy`, `/kit-architecture`, `/kit-domain`, `/kit-scenarios`, `/kit-uiux`, `/kit-build`, `/kit-review`, `/kit-qa`, `/kit-code-review`, `/kit-pr`, and `/kit-finish`. Each one runs its stage and ends by naming the next installed stage, and the one after it when the next is optional. `/kit-next` says where the work stands and what to type next, and with the harness, `/kit-run` runs the whole pipeline. They go to the tools found in the project (`.claude/` or `CLAUDE.md`, `.opencode/` or `opencode.json`); `--commands claude,opencode` names the tools, and `--commands none` leaves them out.
 
 With the harness installed, `actions/harness.md` runs these stages for you, records each one in `docs/harness/`, and `harness/gate.mjs` flags code edits (or blocks them, if you chose that) until the stages before implementation are settled.
 
@@ -619,6 +708,8 @@ The installer copies instruction templates into your project and generates an `A
 No repository clone is required.
 
 ## The role of `AGENTS.md`
+
+**Project languages.** The installer detects the project's languages from its build files (`tsconfig.json` or a `typescript` dependency, `package.json`, `pom.xml`, `build.gradle`, `*.csproj`, `go.mod`, `pyproject.toml`, `Gemfile`, `Cargo.toml`, and others), at the root and in each module of a monorepo (`apps/*`, `packages/*`, `services/*`, `client`, `server`). It lists them under **Project Languages** in `AGENTS.md`. Agents write every code example, test, and code block in a record in those languages. The libraries keep each book's examples in the book's language (Python, Java, and others), and every code block names its language, so agents translate an example instead of copying it. When nothing is detected, agents ask the engineer which language to use, and the architecture stage records the choice.
 
 `AGENTS.md` provides the AI agent with an entry point to the installed instructions.
 
@@ -710,6 +801,7 @@ The repository separates its working instruction documents from the templates di
 |---|---|
 | `bin/cli.ts` | TypeScript source code for the installer. |
 | `bin/agents.ts` | Detects the project's AI tool and generates the Scrum role agents in its native format. |
+| `bin/commands.ts` | Generates the `/kit-*` slash commands for the installed stages, each naming the next one. |
 | `bin/mcp.ts` | The optional MCP server (`skills-code-kit mcp`): gate, rule, and harness tools, workflow prompts, and gate resources. |
 | `bin/gates.ts`, `bin/rules.ts`, `bin/harnessRuns.ts`, `bin/markdown.ts` | What the MCP tools do: consult the gates, capture rules, and run the harness, over the Markdown records. |
 | `bin/mcpConfig.ts` | Registers the MCP server in each AI tool's configuration. |
@@ -734,10 +826,11 @@ The repository separates its working instruction documents from the templates di
 | `templates/tools/` | `review-context.mjs`, which lists the project rules a diff reaches (installed with the review groups), and `worktree-slot.mjs` with its `worktree.json` (the worktrees group). |
 | `templates/docs/qa/` | The edge-case battery, installed with TDD, BDD, and QA. |
 | `tests/` | `node --test` suites for the installed scripts and the compiled installer modules. |
+| `site/` | The usage guide published to GitHub Pages by `.github/workflows/pages.yml`; `tests/site.test.mjs` keeps its group list and version in step with the CLI. |
 | `evals/routing/` | The routing eval's corpus and baseline, run by `scripts/routing-eval.mjs`. |
 | `CleanCode_Uncle_Bob/` | Working copy of the core Clean Code standards. |
 | `ProductDefinition/` | Planning and specification documents. |
-| `actions/` | Development, review, code review, TDD, BDD, DDD, strategy, UI/UX, ADR, knowledge base, research, and harness workflows. |
+| `actions/` | Development, review, code review, TDD, BDD, DDD, strategy, architecture, UI/UX, ADR, knowledge base, research, and harness workflows. |
 | `AGENTS.md` | Repository-level entry point for AI coding instructions. |
 
 Keep the distributed templates synchronized with their corresponding working copies whenever you update an instruction.
@@ -774,11 +867,10 @@ Use a patch version for fixes, a minor version for backward-compatible features,
 
 ### Publishing from CI
 
-`.github/workflows/ci.yml` runs the frontmatter check and the tests on every pull request. `.github/workflows/release.yml` publishes when a `v*` tag is pushed, with npm provenance, so a release can be traced to the commit that built it. Set up npm trusted publishing for this repository on npmjs.com (or add an `NPM_TOKEN` secret), then release with:
+`.github/workflows/ci.yml` runs the frontmatter check and the tests on every pull request. `.github/workflows/release.yml` publishes automatically: on every push to `main` whose `package.json` version is not on npm yet, it runs the checks, publishes with npm provenance (so a release can be traced to the commit that built it), tags the commit `v<version>`, and creates a GitHub release. A merge that does not change the version publishes nothing. It publishes through npm trusted publishing (set up on npmjs.com for this repository and `release.yml`, no environment), with no token. Release by bumping the version in the pull request and merging it:
 
 ```bash
 npm version minor --no-git-tag-version
-git commit -am "1.2.0" && git tag v1.2.0 && git push origin main v1.2.0
 ```
 
 ## Guiding principle
