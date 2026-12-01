@@ -55,7 +55,7 @@ If the change adds or alters domain concepts, rules, or boundaries and `ddd` is 
 
 If the change has business behavior worth illustrating and `bdd` is available, invoke it after `ddd` (or after `spec-checklist` when DDD does not apply), or use the existing feature files for the scope. Treat its confirmed scenarios as acceptance criteria, and do not implement behavior whose scenarios are held back by open questions. When BDD does not apply, note "BDD: not applicable" and continue.
 
-If the change adds or alters a user-facing surface and `uiux` is available, invoke it after `bdd` (or after `spec-checklist` when BDD does not apply) and before implementation, or use an existing `UIUXDecisions.md` for the scope.
+If the change adds or alters a user-facing surface and `uiux` is available, invoke it after `bdd` (or after `spec-checklist` when BDD does not apply) and before implementation, or use an existing `UIUXDecisions.md` for the scope. Build from it only when it says **Ready for Implementation**; a draft with open questions means the `uiux` run is not finished, so ask the user its questions and finish it first.
 
 - Treat its recorded decisions as requirements for the UI: components, states, interaction rules, copy, accessibility, layout, and internationalization.
 - Do not implement UI behavior whose decisions are still open in the record.
