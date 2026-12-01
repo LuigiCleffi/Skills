@@ -9,7 +9,7 @@ Read this when designing new mobile app screens, or building phone screens from 
 - **Native patterns first.** Tabs for peer destinations (five at most), a stack for drill-down, a sheet for a bounded task, a full-screen modal for a focused flow that must be finished or abandoned. Use the platform's controls (switches, pickers, segmented controls, swipe actions) where they fit; keep the product's character in type, color, imagery, and composition, not in reinvented controls.
 - **Thumb reach.** The primary action sits where a thumb reaches (bottom half, or the navigation bar's trailing slot); destructive actions are not next to it.
 - **Two shots per screen.** Take a **viewport shot** at 390 × 844 to show the user, and a full-height **review shot** to judge the screen: content below the fold is invisible in the first. Before saying something is missing, check the review shot and the mockup's HTML.
-- **Show and approve.** Show the viewport shots of every new or changed screen, one line each, plus one overview of all screens together. Record the approved versions as the visual target.
+- **Show and approve.** Show the viewport shots of every new or changed screen, one line each, plus one overview of all screens together. Record the approved versions as the visual target. Inside a `uiux` run, the shots and the approval go in the run's final message with the other open questions.
 
 ## 2. Derive the navigation before any screen
 

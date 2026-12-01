@@ -4,7 +4,7 @@ Read this when the user wants to see a web screen before code, or when a new pag
 
 ## 1. Write the brief
 
-Read before you ask. Gather the product, its audience, and the job of each screen from the specification, `UIUXDecisions.md`, the README, the routes, and the existing copy; and the current look from the tokens (CSS custom properties, the Tailwind or theme config), the fonts, the logo, and two or three existing screens. Ask at most one question, and only if the answer changes the design (usually which screens, or phone versus desktop first).
+Read before you ask. Gather the product, its audience, and the job of each screen from the specification, `UIUXDecisions.md`, the README, the routes, and the existing copy; and the current look from the tokens (CSS custom properties, the Tailwind or theme config), the fonts, the logo, and two or three existing screens. Ask at most one question, and only if the answer changes the design (usually which screens, or phone versus desktop first). Inside a `uiux` run, do not stop for it: take the likelier answer as the working assumption and add the question to the record's open questions.
 
 The brief is a few plain sentences, written into `UIUXDecisions.md`:
 
@@ -32,7 +32,7 @@ Build each screen in one pass, then refine it with small edits. Do not start ove
 - Open the mockup in the browser pane, or give the user the file path to open, and take a screenshot at the brief's viewport (the **viewport shot**, what the user sees on load) plus a full-page shot (the **review shot**, to judge everything below the fold).
 - Describe each screen in one line and name the choices that need the user's decision (density, emphasis, what comes first).
 - Before calling the mockup done, check it like a build: contrast of every text and control pair, clipped or overlapping text, touch targets, and how it reflows at a phone width.
-- Change it on the user's comments, and record the approved version (file and commit) in `UIUXDecisions.md` as the visual target.
+- Change it on the user's comments, and record the approved version (file and commit) in `UIUXDecisions.md` as the visual target. Inside a `uiux` run, the paths and shots go in the run's final message with the open questions, and the user's comments come back in the next run.
 
 Show the screens before writing production code. If the user already asked for the build, say you are moving on to it after showing them; otherwise ask which screens to build when that is unclear.
 

@@ -23,6 +23,21 @@ Run `uiux` when the scoped work adds or changes anything a person sees or operat
 
 Skip it when the change has no user-facing surface (an internal job, a refactor with identical output, a backend contract with no UI change). In that case `dev` records "UI/UX: not applicable" and proceeds.
 
+## One run, one record
+
+A run of `uiux` ends in one sitting, in one of two states, and says which:
+
+- **Draft, with open questions.** Every decision the run could make is in the record; each decision that needs the user carries a recommended answer marked *proposed*, and all the questions are asked together at the end.
+- **Done.** Nothing is left for the user: the record says **Ready for Implementation** and **Open Questions: None.**
+
+To get there:
+
+1. **Create the record first.** Before reading the reference library or deciding anything, write `UIUXDecisions.md` with the headings from *Output format*, **Status: Draft**, the sources it is built from, and `[NOT STARTED]` under each section (the harness gate refuses a record that still has one). Location: where the user asks; otherwise next to `SpecifyRequirements.md`; otherwise next to the plan or spec file the request names; otherwise `docs/design/<feature>/UIUXDecisions.md`.
+2. **Fill it section by section.** At the end of each workflow step, save that step's sections to the file before starting the next step. Never hold the whole record in memory to write at the end: if the run stops, the file shows what was decided and where it stopped. Keep each write to the sections the step owns.
+3. **Do not stop to ask.** When a design decision needs the user (the accessibility target, a visual direction, a trade-off with no project convention), record your recommendation marked *proposed*, add the question to section 12, and carry on with the recommendation as the working assumption. Later steps build on it, so one answer changes as little as possible.
+4. **Ask once, at the end.** The run's last message lists every open question in one numbered block: the question, the recommendation, and the trade-off, with the record's path. A question the user does not answer stays open; silence is not consent.
+5. **Resume, do not restart.** When `UIUXDecisions.md` already exists as a draft, read it first, record the user's answers in the decisions log with their date and words, update only the sections an answer changes, and ask only what is still open.
+
 ## Skill boundaries
 
 - `plan`, `spec-definition`, `spec-checklist`: decide **what** the product must do and **why**. `uiux` treats their decisions as fixed.
@@ -35,8 +50,8 @@ Do not copy another skill's full workflow into this skill. Invoke it and use its
 
 ## Inputs and source of truth
 
-- The approved specification (`SpecifyRequirements.md`) and its requirement and user-story IDs.
-- The `spec-checklist` result. Only items marked **Ready** may be designed; items marked **Needs clarification** that affect the UI block the affected decisions.
+- The approved specification (`SpecifyRequirements.md`) and its requirement and user-story IDs. When the project has no `SpecifyRequirements.md`, use the plan and specification the request passes in: text in the request, the files it names (a plan, a spec, a sprint board item, an issue), and the IDs they use. Name that source on the record's **Specification:** line. Without any of them, the run records the missing specification as its one open question and stops at the draft.
+- The `spec-checklist` result. Only items marked **Ready** may be designed; items marked **Needs clarification** that affect the UI block the affected decisions. Without a checklist, treat the acceptance criteria in the passed plan or spec as the scope, and say so on the record's **Specification:** line.
 - The product plan, for goals, target users, platforms, and success criteria.
 - The `ddd` glossary, when it exists. Use its terms in labels and copy wherever the domain term is meaningful to users, so the interface, the scenarios, and the code name things the same way.
 - The `bdd` feature files and scenario IDs, when they exist. They already state the business rules and expected outcomes; reference them instead of restating them, and add only UI-specific decisions and checks.
@@ -48,7 +63,9 @@ Never fill a product gap with a design decision. If a choice would change scope,
 
 ## Reference library
 
-When `UIUX/README.md` is installed, it routes to one skill per section of the *UI/UX Design Guide*. Read only the skills that match the step you are on:
+When `UIUX/README.md` is installed, it routes to one skill per section of the *UI/UX Design Guide*. Read only the skills that match the step you are on.
+
+**Reading limit.** A run reads at most **four** reference files from the table below (`UIUX/` and `ModernWeb/` together), plus, when the change needs a visual target, `UIUX/VisualDesign/visualDesign.md` and the one playbook it routes to. That is about 80 KB at most; the whole library, with `ModernWeb/`, is about 300 KB and is never read in one run. Pick the files from what this change needs, not by step: a screen built from existing components with known states may need none. Do not read `UIUX/README.md`; this table replaces it. Read a long file's headings first and only the sections that answer the question. List the files read on the record's **References read:** line. When a question needs a fifth file, record it as an open question instead of reading further.
 
 | Step | Skills |
 |---|---|
@@ -69,7 +86,7 @@ When `UIUX/README.md` is installed, it routes to one skill per section of the *U
 
 ### 1. Confirm readiness and scope
 
-List the requirement and user-story IDs with a user-facing effect. Confirm the checklist marks them **Ready**. If a UI-affecting item is blocked, stop for that item and report the question; independent, ready items may proceed.
+List the requirement and user-story IDs with a user-facing effect. Confirm the checklist marks them **Ready** (or, without a checklist, that the passed plan or spec gives them acceptance criteria). If a UI-affecting item is blocked, leave its decisions out, add its question to section 12, and continue with the independent, ready items. Save section 1 and the **Specification:** line.
 
 ### 2. Inspect the existing interface
 
@@ -95,7 +112,7 @@ Rules for the inventory:
 - Only content changes from screen to screen: text, data, how many rows. Never restyle a shared component for one case with local classes or inline styles; a new variant is added to the component only when it serves every screen.
 - A candidate component is built where it belongs (the module that needs it, or the design system), judged in a local copy of the real screen next to its neighbors, and proposed in a pull request with before and after images for design review. Until it is approved, the official screen uses the closest approved component, or waits. Never approve a candidate yourself.
 
-Then write a short **screen block** before the code: route, who uses it and when, the blocks in order with their exact titles, and the one primary action.
+Then write a short **screen block** before the code: route, who uses it and when, the blocks in order with their exact titles, and the one primary action. Save the inventory and screen blocks to section 3.
 
 ### 3. Map users, tasks, and flows
 
@@ -109,6 +126,8 @@ flowchart LR
   F -- yes --> G[Confirmation]
   F -- no --> H[Payment error, retry] --> E
 ```
+
+Save the flows to section 2.
 
 ### 4. Decide screens, components, and states
 
@@ -151,11 +170,13 @@ Ties: if it needs scrolling, it is not a modal; a modal is a gesture (seconds), 
 
 State time on the reader's clock ("2 days late", "due today"), not the database's ("Pending", "In progress"). A list of tasks is a list component, never squeezed into an assistant's message.
 
+Save sections 3, 4, and 5 before moving on.
+
 ### 5. Decide cross-cutting qualities
 
-- **Accessibility target.** Use the level the product or spec set. If none is set, propose WCAG 2.2 AA and confirm it with the user; do not settle it silently. Record per-component requirements: keyboard operation, visible focus, accessible names, roles and ARIA only where native HTML is not enough, contrast, text resizing, reduced motion, and screen reader announcements for dynamic changes.
+- **Accessibility target.** Use the level the product or spec set. If none is set, record WCAG 2.2 AA as *proposed*, add the confirmation to the open questions, and design to it meanwhile; do not settle it silently. Record per-component requirements: keyboard operation, visible focus, accessible names, roles and ARIA only where native HTML is not enough, contrast, text resizing, reduced motion, and screen reader announcements for dynamic changes.
 - **Devices and layout.** Use the target devices and platforms from the product plan to choose mobile-first or desktop-first, breakpoints, touch target sizes, and whether progressive enhancement is required (core task works without JavaScript or on poor networks).
-- **Visual direction and target.** For a new screen or an approved redesign, recommend a visual direction and ask the user; then settle the visual target (a supplied design, an existing screen doing the same job, or a local HTML mockup) and record where it is, its viewport, its source, and which parts are placeholders. Follow `UIUX/VisualDesign/visualDesign.md` and the playbook it routes to (`designFirst.md` for web, `mobileApps.md` for phones). No paid design service, API key, or account is used.
+- **Visual direction and target.** For a new screen or an approved redesign, recommend a visual direction, record it as *proposed*, and put its approval in the open questions; then settle the visual target (a supplied design, an existing screen doing the same job, or a local HTML mockup made on the proposed direction) and record where it is, its viewport, its source, and which parts are placeholders. Follow `UIUX/VisualDesign/visualDesign.md` and the playbook it routes to (`designFirst.md` for web, `mobileApps.md` for phones). The mockup is made in this run and shown in the final message, so the user approves the direction and the mockup in one answer. No paid design service, API key, or account is used.
 - **Visual.** Color has a function: state colors only for state, the accent only for the primary action and links, everything from tokens. Check contrast in every state of a control (hover, focus, selected, disabled), in every theme the product ships. A customer's or tenant's brand enters through one set of tokens, never per screen.
 - **Motion.** Movement only when it explains something: where a surface came from, that work is happening, what changed. Two durations are enough (a short one, about 150 to 200 ms, for feedback; a longer one, about 250 to 350 ms, for surfaces entering), one easing for entering and one for leaving, and exits faster than entrances. Nothing moves that the user did not cause, except a live indicator. With reduced motion requested, nothing travels: keep only fades.
 - **Internationalization.** Use the locales from the plan. Decide formatting of dates, numbers, and currency, text expansion allowance, pluralization, and right-to-left support.
@@ -164,12 +185,16 @@ State time on the reader's clock ("2 days late", "due today"), not the database'
 
 Never choose a dark pattern (hidden costs, forced continuity, confirm-shaming, disguised ads, pre-checked consent, obstruction to cancel), even when it would improve a metric.
 
-### 6. Resolve open questions
+Save sections 6, 7, and 8 before moving on.
 
-- Product-level question: return it to `spec-definition` or the product plan. Do not decide it here.
-- Design-level question: ask the user one focused question at a time, with a recommendation and the trade-off.
-- Record every answer as a decision. Do not interpret silence as consent.
-- A front-end architecture decision that outlives this feature (adopting a component library or design system, a state-management approach, a rendering or routing strategy) goes to `adr` in record mode; link the ADR from the decisions log.
+### 6. Collect open questions
+
+Questions are collected during the run and asked once, at the end (see *One run, one record*). For each one, add a numbered entry to section 12:
+
+- Product-level question: it belongs to `spec-definition` or the product plan. Record it as a question to send back there; do not decide it here, and leave the decisions it blocks out of the record.
+- Design-level question: the question, your recommendation, the trade-off, and the UX IDs that use the recommendation as a working assumption.
+- A front-end architecture decision that outlives this feature (adopting a component library or design system, a state-management approach, a rendering or routing strategy) goes to `adr` in record mode; link the ADR from the decisions log. A decision that `adr` needs the user to accept is an open question too.
+- Record every answer as a decision, with its source. Do not interpret silence as consent.
 
 ### 7. Choose the implementation approach for dev
 
@@ -181,9 +206,14 @@ This is the part `dev` acts on. Decide and record:
 - **Native platform features.** When `ModernWeb/README.md` is installed, name the native element or API for each interaction the record specifies (`<dialog>` for a modal, `popover` for a menu, `<details>` for a disclosure, `:user-invalid` for validation timing), the browser support policy it is held to, and which behaviors are critical and need a fallback versus enhancements older browsers may skip.
 - **Constraints.** Components to reuse, tokens to use instead of literal values, conventions for test selectors (prefer accessible roles and labels), and things `dev` must not do (new component libraries, inline styles, hard-coded strings in a localized app).
 
-### 8. Write the record and gate the handoff
+Save sections 9, 10, and 11.
 
-Write `UIUXDecisions.md` next to `SpecifyRequirements.md` (or where the user asks) using the format below, then apply the gate.
+### 8. Close the run
+
+The record already holds every section. Finish it and say plainly how the run ended:
+
+- **Open questions remain.** Leave **Status: Draft** (or **Blocked on Clarification** when a product question blocks a P1 flow) and keep section 12's numbered list. End with one message: "UI/UX is a draft with N open questions", the record's path, the mockup's path when there is one, and every question in one numbered block with its recommendation and trade-off. The stage is not done; the user answers, then runs `uiux` again to finish.
+- **No open questions.** Set **Status: Ready for Implementation**, write **Open Questions: None.** in section 12, run `node harness/gate.mjs validate uiux <record>` when the harness is installed, and give the handoff below. Say "UI/UX is done".
 
 ## Output format
 
@@ -191,7 +221,8 @@ Write `UIUXDecisions.md` next to `SpecifyRequirements.md` (or where the user ask
 # UI/UX Decisions: [FEATURE NAME]
 
 **Status:** Draft | Ready for Implementation | Blocked on Clarification
-**Specification:** [path] — requirements covered: FR-01, FR-02, US-1, ...
+**Specification:** [path, or "plan and spec passed in the request: <what>"] — requirements covered: FR-01, FR-02, US-1, ...
+**References read:** [the reference files this run read, at most four plus the visual design files]
 
 ## 1. Scope and Surfaces
 Screens, components, and channels in scope; explicitly out of scope.
@@ -229,8 +260,12 @@ Mode and reason, slice order, constraints, must-not-do.
 | ID | Given / When / Then | Requirement / UX ID | Test level |
 
 ## 12. Decisions Log and Open Questions
-Decisions with their source (spec, user, existing convention).
-**Open Questions: None.** (required for Ready for Implementation)
+Decisions with their source (spec, user with date and words, existing convention).
+
+Open questions, numbered, while the record is a draft:
+1. [question] — Recommendation: [answer, marked proposed where used]. Trade-off: [...]. Used by: UX-NN.
+
+**Open Questions: None.** (only when the list above is empty; required for Ready for Implementation)
 ```
 
 Omit sections that do not apply, and say "not applicable" rather than leaving them empty. Give every decision a stable `UX-NN` ID and trace it to a requirement ID.
@@ -278,4 +313,6 @@ Use a compact handoff. Point to the record instead of copying it:
 
 ## Completion criteria
 
-The UI/UX work is complete when every in-scope requirement with a user-facing effect has recorded decisions, every specified failure has a visible state, the accessibility target is agreed, the implementation approach and slice order are set, every acceptance check is traceable and testable, the record says **Open Questions: None.**, and `dev` has a concise handoff.
+A run is finished when the record holds every section and its last message says which of the two states it ended in. A draft with open questions is a finished run but not a finished stage: the record existing is not enough.
+
+The UI/UX stage is done when every in-scope requirement with a user-facing effect has recorded decisions, every specified failure has a visible state, the accessibility target is agreed, the implementation approach and slice order are set, every acceptance check is traceable and testable, the record says **Ready for Implementation** and **Open Questions: None.**, and `dev` has a concise handoff.
