@@ -112,7 +112,13 @@ describe("record checks", () => {
     write(project, "UIUXDecisions.md", `# UI/UX Decisions: Themes\n\n**Status:** Draft\n\n${sections}\n## 12. Decisions Log and Open Questions\n1. Approve the visual direction?\n`);
     assert.ok(gate.recordProblems(config, "uiux", "UIUXDecisions.md").some((p) => p.includes("Open Questions: None.")));
 
-    write(project, "UIUXDecisions.md", `# UI/UX Decisions: Themes\n\n${sections}\n## 8. Internationalization\n[NOT STARTED]\n\nOpen Questions: None.\n`);
+    write(project, "UIUXDecisions.md", `# UI/UX Decisions: Themes\n\n**Status:** Draft\n\n${sections}\n## 12. Decisions Log and Open Questions\n1. Approve the visual direction?\n\n**Open Questions: None.**\n`);
+    assert.ok(gate.recordProblems(config, "uiux", "UIUXDecisions.md").some((p) => p.includes("**Status:** Draft")));
+
+    write(project, "UIUXDecisions.md", `# UI/UX Decisions: Themes\n\n**Status: Blocked on Clarification**\n\n${sections}\nOpen Questions: None.\n`);
+    assert.ok(gate.recordProblems(config, "uiux", "UIUXDecisions.md").some((p) => p.includes("Blocked on Clarification")));
+
+    write(project, "UIUXDecisions.md", `# UI/UX Decisions: Themes\n\n**Status:** Ready for Implementation\n\n${sections}\n## 8. Internationalization\n[NOT STARTED]\n\nOpen Questions: None.\n`);
     assert.ok(gate.recordProblems(config, "uiux", "UIUXDecisions.md").some((p) => p.includes("[NOT STARTED]")));
 
     write(project, "UIUXDecisions.md", `# UI/UX Decisions: Themes\n\n${sections}\n## 8. Internationalization\nNot applicable.\n\nOpen Questions: None.\n`);
