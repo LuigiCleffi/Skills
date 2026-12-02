@@ -409,6 +409,18 @@ Before finalizing the document, conduct a specification review.
 
 Resolve defects in the specification before declaring it ready. If critical questions remain unanswered, do not falsely label the document complete.
 
+### Changing a specification after it is ready
+
+Once a specification has been **Ready for Implementation**, the people building from it rely on it. A requirement that changes later, in the middle of the work or of an epic, changes in place, but never silently:
+
+1. **Confirm the change with the user.** A change to behavior, scope, a business rule, or a success criterion is a product decision, never one made while building.
+2. **Edit the affected sections** so the document always states the current agreement. Do not leave the old and new text side by side in the body.
+3. **Keep identifiers stable.** A changed requirement keeps its ID. A removed requirement stays in its section as `~~FR-007~~ Removed on [DATE], see Change History` so its ID is never reused and old references still resolve.
+4. **Add one row to the Change History** (section 11): the date, what changed from what to what, why, who decided, and the requirement IDs, scenarios, records, and tasks it affects. Never edit or delete an earlier row; a change that reverses an earlier one gets its own row.
+5. **Send the change downstream.** Return the status to **Draft** until `spec-checklist` has checked the changed requirements again, and name in the row every record built from the old text (`DomainModel.md`, feature files, `UIUXDecisions.md`, tasks, code already written) so its owner updates it.
+
+A specification that has never been **Ready for Implementation** needs no history rows: it is still being agreed. Once it has been ready, every later change gets a row, including changes made while it is back in **Draft**.
+
 ---
 
 ## Output Format
@@ -528,6 +540,14 @@ Identify any material requirements that do not yet have adequate verification co
 
 Do not invent test results. This section defines how compliance should be verified, not whether the implementation has already passed.
 
+## 11. Change History
+
+Changes made after the specification was first **Ready for Implementation**, oldest first. Add a row for each change and never rewrite an earlier one. Leave the table empty, with only its header, until the first change.
+
+| Date | Change | Why | Decided by | Affects |
+|---|---|---|---|---|
+| [DATE] | [What changed, from what to what, for example "FR-004: refunds allowed within 30 days instead of 14"] | [The reason: new information, a constraint found while building, a stakeholder decision] | [Person or role] | [Requirement IDs, scenarios, records, and tasks to update] |
+
 ---
 
 ## Completion Rules
@@ -558,7 +578,7 @@ When this skill is invoked:
 3. Ask focused clarification questions when necessary.
 4. Define the expected behavior and verification strategy.
 5. Generate and validate the specification.
-6. Save the resulting `SpecifyRequirements.md` in the location requested by the user or appropriate to the current project context.
+6. Save the resulting `SpecifyRequirements.md` in the location requested by the user or appropriate to the current project context. When updating a specification that has already been ready, follow [Changing a specification after it is ready](#changing-a-specification-after-it-is-ready) instead of rewriting it.
 7. Summarize the specification and identify any remaining decisions.
 8. Name the next stage: `spec-checklist`, then `ddd` when the feature adds or changes domain concepts or rules, then `bdd` when the feature has business behavior to illustrate with examples, then `uiux` when it has a user-facing surface, then `dev`.
 

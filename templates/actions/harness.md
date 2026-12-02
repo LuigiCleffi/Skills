@@ -174,7 +174,7 @@ Two stages run as gates rather than producing documents: `knowledge-gate` (consu
 
 When every pre-code stage is settled, run `node harness/gate.mjs status`; it must report the run as ready. Then set `dev` to `pending` work and follow `actions/dev.md`, using the recorded spec, model, scenarios, decisions, and rules as its inputs instead of rerunning their stages. `dev` uses BDD scenarios as the outer loop and `tdd` as the inner loop.
 
-If building shows a pre-code record is wrong (a missing rule, a model that does not fit, an infeasible UI decision), set that stage back to `pending`, go back to it with the user, and continue only when it is settled again. If it shows a trigger nobody declared (the change needs a migration after all), declare it. Either way the gate script reports code edits again until the run is ready, which is intended.
+If building shows a pre-code record is wrong (a missing rule, a model that does not fit, an infeasible UI decision), set that stage back to `pending`, go back to it with the user, and continue only when it is settled again. When the record is the specification, change it as its [Change History](../ProductDefinition/specs/spec-definition.md#changing-a-specification-after-it-is-ready) rules say, so the old agreement and the reason it changed stay in the document. If it shows a trigger nobody declared (the change needs a migration after all), declare it. Either way the gate script reports code edits again until the run is ready, which is intended.
 
 ### 4. Review and close
 
