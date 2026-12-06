@@ -71,6 +71,20 @@ describe("the Detected Project block", () => {
   });
 });
 
+describe("a block the kit cannot vouch for", () => {
+  it("is kept, with a message that says the kit could not tell", () => {
+    const project = nextProject();
+    install(project);
+    rmSync(path.join(project, ".skills-code-kit/profile.json"));
+    put(project, "package.json", { dependencies: { next: "15", react: "19" } });
+    const rerun = install(project);
+    assert.match(rerun.out, /could not tell whether the Detected Project block in AGENTS\.md was edited \(\.skills-code-kit\/profile\.json is missing\), so it was kept/);
+    assert.doesNotMatch(read(project, "AGENTS.md"), /React/);
+    install(project, "--overwrite");
+    assert.match(read(project, "AGENTS.md"), /React/);
+  });
+});
+
 describe("suggested checks", () => {
   const checksOf = (project) => JSON.parse(read(project, "checks/config.json")).checks.map((check) => check.command);
 
@@ -87,6 +101,13 @@ describe("suggested checks", () => {
     assert.deepEqual(checksOf(project), ["npm test", "npm run lint"]);
     put(project, "package.json", { scripts: { test: "x", lint: "y", typecheck: "z" } });
     install(project, "--suggest-checks");
+    assert.deepEqual(checksOf(project), ["npm test", "npm run lint"]);
+  });
+
+  it("keeps the accepted commands when the kit is run again, because the lock still holds the shipped file", () => {
+    const project = nextProject();
+    install(project, "--suggest-checks");
+    install(project);
     assert.deepEqual(checksOf(project), ["npm test", "npm run lint"]);
   });
 
@@ -150,6 +171,14 @@ describe("doctor", () => {
     assert.equal(result.code, 0, result.out);
     assert.match(result.stdout, /– Hooks the install added: skipped/);
     assert.match(result.stdout, /installed 0\.0\.1, running/);
+  });
+
+  it("passes the hook check when the developer declined every hook", () => {
+    const project = nextProject();
+    kit(project, "install", "--groups", "checks", "--yes", "--agents", "none", "--no-checks", "--no-update-notice", "--no-worktree-hook", "--no-harness-helpers", "--no-guards");
+    const result = kit(project, "doctor");
+    assert.equal(result.code, 0, result.out);
+    assert.match(result.stdout, /✓ Hooks the install added: none were added/);
   });
 
   it("prints one JSON object with --json", () => {

@@ -21,7 +21,7 @@ import {
 import { commandTools, detectCommandTools, generateCommandFiles } from "./commands.js";
 import { classify, hashContent, hashFile, rawHash, readLock, recordHook, verifyProject, writeLock } from "./lock.js";
 import { runKitHealth } from "./doctor.js";
-import { blockToWrite, detectProfile, extractBlock, profileBlock, profileFile, profileJson, readStoredProfile, suggestChecks, type Profile, type SuggestedCheck } from "./profile.js";
+import { blockToWrite, detectProfileSafely, extractBlock, profileBlock, profileFile, profileJson, readStoredProfile, suggestChecks, type Profile, type SuggestedCheck } from "./profile.js";
 import { detectLanguages, languagesSection, type DetectedLanguage } from "./languages.js";
 import { detectMcpClients, mcpClients, registerMcpServer } from "./mcpConfig.js";
 
@@ -917,7 +917,7 @@ async function installFiles(
     (state === "new" ? installed : updated).push(file);
   }
 
-  await writeLock(projectDirectory, { version: await packageVersion(), groups, hooks: lock?.hooks, files: lockedFiles });
+  await writeLock(projectDirectory, { version: await packageVersion(), groups, hooks: lock ? lock.hooks : [], files: lockedFiles });
 
   console.log("\nInstallation finished.");
   printList("Installed files:", installed, "✓");
@@ -1028,13 +1028,19 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
 
   // AGENTS.md is always generated to provide an entry point to the
   // instruction files selected by the developer.
-  const profile = await detectProfileSafely();
+  const detected = await detectProfileSafely(projectDirectory);
+  for (const message of detected.messages) console.log(`\n${message}`);
+  const profile = detected.profile;
   const freshBlock = profile ? profileBlock(profile) : null;
   const chosen = freshBlock
     ? await blockToWrite(projectDirectory, options.overwrite ? null : freshBlock, freshBlock)
     : null;
   if (chosen?.kept) {
-    console.log("\nThe Detected Project block in AGENTS.md was edited, so it was kept. Run with --overwrite to replace it.");
+    console.log(
+      chosen.unverified
+        ? `\nThe kit could not tell whether the Detected Project block in AGENTS.md was edited (${profileFile} is missing), so it was kept. Run with --overwrite to replace it.`
+        : "\nThe Detected Project block in AGENTS.md was edited, so it was kept. Run with --overwrite to replace it.",
+    );
   }
   const generatedFiles = new Map([
     [
@@ -1444,19 +1450,6 @@ async function generateScrumAgentFiles(): Promise<
   return files;
 }
 
-// Detection must never stop an install: on an unexpected error the install
-// goes on without a profile and says so.
-async function detectProfileSafely(): Promise<Profile | null> {
-  try {
-    const profile = await detectProfile(projectDirectory);
-    for (const warning of profile.warnings) console.log(`\n${warning}`);
-    return profile;
-  } catch (error) {
-    console.log(`\nThe project could not be profiled (${error instanceof Error ? error.message : String(error)}), so AGENTS.md has no Detected Project block.`);
-    return null;
-  }
-}
-
 // Records the facts for tools, and the hash of the block the kit generated so
 // the next run can tell the developer's edit from its own output.
 async function writeProfile(profile: Profile, chosen: { block: string; kept: boolean }): Promise<void> {
@@ -1499,6 +1492,8 @@ async function offerSuggestedChecks(profile: Profile): Promise<void> {
     console.log("Left checks/config.json as it was. Add the ones you want under \"checks\".\n");
     return;
   }
+  // The lock keeps the hash of the shipped file on purpose: the file then reads
+  // as changed, and a later install keeps these commands instead of resetting them.
   await writeFile(configPath, `${JSON.stringify({ ...config, checks: suggestions }, null, 2)}\n`, "utf8");
   console.log("Wrote them to checks/config.json.\n");
 }

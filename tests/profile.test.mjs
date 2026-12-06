@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { detectProfile, profileBlock, suggestChecks } from "../dist/profile.js";
+import { detectProfile, detectProfileSafely, profileBlock, suggestChecks } from "../dist/profile.js";
 import { makeProject } from "./helpers.mjs";
 
 function files(entries) {
@@ -192,5 +192,46 @@ describe("suggested check names", () => {
   it("takes each command from the detection table", async () => {
     const project = files({ "build.gradle": "", "pom.xml": "" });
     assert.deepEqual((await suggestChecks(project, await detectProfile(project))).map((check) => check.command), ["mvn test", "./gradlew test"]);
+  });
+});
+
+describe("Python names count only where dependencies are declared", () => {
+  it("ignores a project name, keywords, and classifiers equal to a tool name", async () => {
+    const project = files({ "pyproject.toml": '[project]\nname = "black"\nkeywords = ["flask", "django"]\nclassifiers = ["pytest"]\n' });
+    assert.deepEqual((await detectProfile(project)).facts, []);
+  });
+
+  it("reads multi-line arrays, optional dependencies, dependency groups, and setup.py", async () => {
+    const multi = files({ "pyproject.toml": '[project]\nname = "x"\ndependencies = [\n  "uvicorn[standard]>=1",\n  "fastapi",\n]\nkeywords = ["flask"]\n' });
+    assert.deepEqual(names(await detectProfile(multi)), ["FastAPI:pyproject.toml"]);
+    const optional = files({ "pyproject.toml": '[project.optional-dependencies]\ndev = ["pytest", "ruff"]\n\n[dependency-groups]\ntypes = ["mypy"]\n' });
+    assert.deepEqual(names(await detectProfile(optional)), ["Ruff:pyproject.toml", "mypy:pyproject.toml", "pytest:pyproject.toml"]);
+    const setup = files({ "setup.py": 'setup(name="black", install_requires=["django"], extras_require={"dev": ["pytest"]})' });
+    assert.deepEqual(names(await detectProfile(setup)), ["Django:setup.py", "pytest:setup.py"]);
+  });
+});
+
+describe("a folder name that starts with a dash", () => {
+  it("is skipped, because a command would read it as an option", async () => {
+    const project = files({ "packages/-x/pyproject.toml": 'dependencies = ["pytest"]', "packages/ok/pyproject.toml": 'dependencies = ["pytest"]' });
+    const profile = await detectProfile(project);
+    assert.deepEqual(names(profile), ["pytest:packages/ok/pyproject.toml"]);
+    assert.match(profile.warnings.join("\n"), /packages\/-x/);
+  });
+});
+
+describe("detection that fails unexpectedly", () => {
+  it("returns no profile and says why, so the install can go on", async () => {
+    const result = await detectProfileSafely(makeProject(), async () => {
+      throw new Error("disk went away");
+    });
+    assert.equal(result.profile, null);
+    assert.match(result.messages.join("\n"), /could not be profiled \(disk went away\).*no Detected Project block/);
+  });
+
+  it("passes the warnings of a good detection on as messages", async () => {
+    const result = await detectProfileSafely(makeProject(), async () => ({ facts: [], warnings: ["a warning"] }));
+    assert.deepEqual(result.messages, ["a warning"]);
+    assert.deepEqual(result.profile, { facts: [], warnings: ["a warning"] });
   });
 });

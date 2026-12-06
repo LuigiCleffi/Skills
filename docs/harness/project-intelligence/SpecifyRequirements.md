@@ -98,7 +98,7 @@ Next features, each its own specification:
 - **FR-004:** Detection rules MUST live in one table in one source file.
 - **FR-005:** The installer MUST write a "Detected Project" block into the generated `AGENTS.md`, beside "Project Languages", delimited by markers, listing each fact with its evidence, or saying that nothing was detected. The rest of `AGENTS.md` is refreshed on rerun as today.
 - **FR-006:** The installer MUST write the same facts to `.skills-code-kit/profile.json`, and the file MUST list the same facts as the block.
-- **FR-007:** On rerun, the installer MUST keep a "Detected Project" block whose content differs from what it last generated, MUST say the block was kept, and MUST replace it only with `--overwrite`. An unedited block is refreshed.
+- **FR-007:** On rerun, the installer MUST keep a "Detected Project" block whose content differs from what it last generated, MUST say the block was kept, and MUST replace it only with `--overwrite`. An unedited block is refreshed. When no hash of the last generated block is recorded (`profile.json` is missing), the installer cannot tell an edit from older output: it keeps the block and says it could not tell.
 - **FR-008:** When the checks group is installed, `checks/config.json` lists no commands, and test, lint, or type-check commands are detected, the installer MUST offer them and write them only after the developer confirms; under `--yes` it MUST NOT write them and MUST print them. The commands are: JavaScript and TypeScript, `package.json` scripts named `test`, `lint`, and `typecheck`; Python, `pytest`, `ruff check`, and `mypy`, each when detected; Java, `mvn test` for Maven or `./gradlew test` for Gradle.
 - **FR-009:** The installer MUST NOT offer or change commands in a `checks/config.json` that already lists commands.
 - **FR-010:** The CLI MUST provide `doctor`, whose report is titled "kit health", that checks: the lock exists; each installed file is present; each hook the install recorded is present in `.claude/settings.json`; each installed configuration file parses; the installed kit version against the running one.
@@ -109,7 +109,7 @@ Next features, each its own specification:
 - **FR-015:** The README MUST name the profile, the confirmed checks, and `doctor`.
 - **FR-016:** The installer MUST accept `--suggest-checks` and `--no-suggest-checks` to answer the confirmation of FR-008; under `--yes` without either flag the commands are printed and not written.
 - **FR-017:** The installer MUST record in the lock which hooks it added, and `doctor` MUST check only those. For a lock without that record, `doctor` MUST skip the hook check and say it was skipped.
-- **FR-018:** Detection MUST count a tool only when a manifest declares it (a dependency, a dependency table key, a `[tool.<name>]` section, an artifact id, or a plugin id), never from a name in a comment, description, or longer package name. It MUST skip a folder or file whose name has characters other than letters, digits, `.`, `_`, `-`, `@`, and `+`, with a warning, so no name reaches `AGENTS.md` or a suggested command unsafely.
+- **FR-018:** Detection MUST count a tool only when a manifest declares it (a dependency, a dependency table key, a `[tool.<name>]` section, an artifact id, or a plugin id), never from a name in a comment, description, or longer package name. It MUST skip a folder or file whose name has characters other than letters, digits, `.`, `_`, `-`, `@`, and `+`, with a warning, so no name reaches `AGENTS.md` or a suggested command unsafely. A name that starts with `-` is also unsafe, because a command reads it as an option. For Python, a dependency counts only inside a dependency list, table, or key, not under a project name, keywords, or classifiers.
 
 ## 5. Domain Rules and Invariants
 
@@ -188,3 +188,4 @@ Open Questions: None.
 | Date | Change | Why | Decided by | Affects |
 |---|---|---|---|---|
 | 2026-12-06 | Added FR-018: detection reads declared dependencies only and skips unsafe folder and file names | Review of commit bbc3da7 found prose matched as dependencies and folder names reaching shell commands | the user (approved fixing review findings 1 to 4) | FR-001, FR-002, FR-008; `bin/profile.ts`, `tests/profile.test.mjs`; checklist REQ-01, REQ-08 |
+| 2026-12-06 | FR-018 extended (leading `-`, Python dependency positions); FR-007 covers a missing `profile.json` | Review of commit 144f4f9, findings 4 to 6 | the user (approved fixing review findings 2 to 7) | FR-007, FR-018; `bin/profile.ts`, `bin/cli.ts` |

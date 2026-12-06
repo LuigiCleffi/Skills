@@ -123,7 +123,8 @@ async function namesIn(folder: string): Promise<string[]> {
 
 // A folder or file name that is safe to print in AGENTS.md and to put in a
 // shell command: a repository can hold any name, and these end up in both.
-const safeName = /^[\w.@+-]+$/;
+// A name that starts with "-" would be read as an option.
+const safeName = /^(?!-)[\w.@+-]+$/;
 export const isSafeFolder = (folder: string) => folder.split("/").every((part) => safeName.test(part));
 
 function globMatches(pattern: string, name: string): boolean {
@@ -158,23 +159,55 @@ function withoutHashComments(text: string): string {
     .join("\n");
 }
 
+const dependencyKeys = "dependencies|requires|install_requires|tests_require|setup_requires|extras_require|dev-dependencies";
+
+// The text from an opening bracket to its closing one; brackets inside quotes
+// ("uvicorn[standard]") do not count.
+function balancedSpan(text: string, start: number): string {
+  let depth = 0;
+  let quote = "";
+  for (let index = start; index < text.length; index += 1) {
+    const char = text[index];
+    if (quote) quote = char === quote ? "" : quote;
+    else if (char === '"' || char === "'") quote = char;
+    else if (char === "[" || char === "{") depth += 1;
+    else if ((char === "]" || char === "}") && (depth -= 1) === 0) return text.slice(start, index + 1);
+  }
+  return text.slice(start);
+}
+
+// The lines of tables whose header names dependencies, and the bracketed values
+// of dependency keys (`dependencies = [...]`, `install_requires=[...]`).
+function dependencyText(body: string): { sections: string[]; arrays: string } {
+  const sections: string[] = [];
+  let inSection = false;
+  for (const line of body.split("\n")) {
+    if (/^\s*\[+[^\]"']+\]+\s*$/.test(line)) inSection = /dependenc|packages|requires/i.test(line);
+    else if (inSection) sections.push(line);
+  }
+  const arrays: string[] = [];
+  for (const match of body.matchAll(new RegExp(`(?:^|[^\\w-])(?:${dependencyKeys})["']?\\s*[=:(]\\s*`, "gim"))) {
+    const start = (match.index ?? 0) + match[0].length;
+    if (body[start] === "[" || body[start] === "{") arrays.push(balancedSpan(body, start));
+  }
+  return { sections, arrays: arrays.join("\n") };
+}
+
 // Whether a Python manifest declares the package: a quoted requirement that
-// starts with its name ("pytest>=8", "ruff"), a requirements.txt line, a key in
-// a dependencies table, or a [tool.<name>] section. A name in a description
-// or in a longer package name ("flask-cors") is not a declaration.
+// starts with its name ("pytest>=8", "ruff") inside a dependency list, a
+// requirements.txt line, a key in a dependencies table, or a [tool.<name>]
+// section. A name in a description, a project name, keywords, or a longer
+// package name ("flask-cors") is not a declaration.
 function declaresPython(file: string, text: string, name: string): boolean {
   const body = withoutHashComments(text);
   const escaped = escapeRegex(name);
   const requirement = `${escaped}(\\[[^\\]]*\\])?\\s*([<>=!~;@].*)?`;
   if (file === "requirements.txt") return new RegExp(`^\\s*${requirement}$`, "im").test(body);
-  if (new RegExp(`["']\\s*${requirement}["']`, "i").test(body)) return true;
   if (new RegExp(`^\\s*\\[tool\\.${escaped}[.\\]]`, "im").test(body)) return true;
-  let inDependencies = false;
-  for (const line of body.split("\n")) {
-    if (/^\s*\[/.test(line)) inDependencies = /dependencies|packages/i.test(line);
-    else if (inDependencies && new RegExp(`^\\s*["']?${escaped}["']?\\s*=`, "i").test(line)) return true;
-  }
-  return false;
+  const { sections, arrays } = dependencyText(body);
+  const quoted = new RegExp(`["']\\s*${requirement}["']`, "i");
+  if (quoted.test(arrays) || sections.some((line) => quoted.test(line))) return true;
+  return sections.some((line) => new RegExp(`^\\s*["']?${escaped}["']?\\s*=`, "i").test(line));
 }
 
 // What comes before a quoted Gradle coordinate or plugin id: a dependency
@@ -258,6 +291,21 @@ export async function detectProfile(projectDirectory: string): Promise<Profile> 
   return { facts, warnings };
 }
 
+// Detection must never stop an install: on an unexpected error the install goes
+// on without a profile and says so. `detect` is a parameter so a test can make it fail.
+export async function detectProfileSafely(
+  projectDirectory: string,
+  detect: (projectDirectory: string) => Promise<Profile> = detectProfile,
+): Promise<{ profile: Profile | null; messages: string[] }> {
+  try {
+    const profile = await detect(projectDirectory);
+    return { profile, messages: profile.warnings };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return { profile: null, messages: [`The project could not be profiled (${reason}), so AGENTS.md has no Detected Project block.`] };
+  }
+}
+
 export const profileStart = "<!-- skills-code-kit:profile:start -->";
 export const profileEnd = "<!-- skills-code-kit:profile:end -->";
 
@@ -301,13 +349,13 @@ export async function blockToWrite(
   projectDirectory: string,
   keepAgainst: string | null,
   fresh: string,
-): Promise<{ block: string; kept: boolean }> {
+): Promise<{ block: string; kept: boolean; unverified?: boolean }> {
   const existing = extractBlock((await readText(path.join(projectDirectory, "AGENTS.md"))) ?? "");
   if (keepAgainst === null || existing === null || existing === fresh) return { block: fresh, kept: false };
   const stored = await readStoredProfile(projectDirectory);
-  return stored?.blockSha256 === rawHash(existing)
-    ? { block: fresh, kept: false }
-    : { block: existing, kept: true };
+  if (stored?.blockSha256 === rawHash(existing)) return { block: fresh, kept: false };
+  // Without a recorded hash the kit cannot tell its own older output from an edit.
+  return { block: existing, kept: true, unverified: stored?.blockSha256 === undefined };
 }
 
 // Written after the install: the facts for tools, and the hash of the block the
