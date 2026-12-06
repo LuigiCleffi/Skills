@@ -20,7 +20,10 @@ import {
 } from "./agents.js";
 import { commandTools, detectCommandTools, generateCommandFiles } from "./commands.js";
 import { classify, hashContent, hashFile, lockFile, rawHash, readLock, recordAnswers, recordHook, verifyProject, writeLock } from "./lock.js";
+import { runAudit } from "./audit.js";
 import { compareVersions, runKitHealth } from "./doctor.js";
+import { checksUnconfigured } from "./checksConfig.js";
+import { briefHookCommand, checksHookCommand, guardsHookCommand, harnessHookCommand, issueHookCommand, updateHookCommand, worktreeHookCommand } from "./hooks.js";
 import { blockToWrite, detectProfileSafely, extractBlock, profileBlock, profileFile, profileJson, readStoredProfile, suggestChecks, type Profile, type SuggestedCheck } from "./profile.js";
 import { detectLanguages, languagesSection, type DetectedLanguage } from "./languages.js";
 import { detectMcpClients, mcpClients, registerMcpServer } from "./mcpConfig.js";
@@ -83,6 +86,7 @@ Commands:
   install          Install instruction groups into this project (default)
   list             List the instruction groups and what each requires
   verify           Report installed files changed, deleted, or outdated since install
+  audit            Report the project profile, which gates are on and configured, kit health, and startup context (--json for an agent)
   update           Apply this kit version to the installed groups with the answers recorded at install (--dry-run previews)
   doctor           Report kit health: lock, installed files, hooks, configuration files, version (--json for an agent)
   mcp              Serve the MCP server over stdio
@@ -1229,15 +1233,6 @@ async function offerMcpServer(): Promise<void> {
   console.log("\nRestart your AI tool to load it. Codex reads .codex/config.toml only in trusted projects.\n");
 }
 
-const harnessHookCommand = 'node "$CLAUDE_PROJECT_DIR"/harness/gate.mjs';
-const guardsHookCommand = 'node "$CLAUDE_PROJECT_DIR"/guards/guard.mjs';
-const briefHookCommand = 'node "$CLAUDE_PROJECT_DIR"/harness/gate.mjs brief';
-const issueHookCommand = 'node "$CLAUDE_PROJECT_DIR"/harness/gate.mjs issue';
-const updateHookCommand = 'node "$CLAUDE_PROJECT_DIR"/tools/kit-update.mjs';
-const checksHookCommand = 'node "$CLAUDE_PROJECT_DIR"/checks/checks.mjs hook';
-// A session must start even outside git or before the config exists.
-const worktreeHookCommand = 'node "$CLAUDE_PROJECT_DIR"/tools/worktree-slot.mjs --hook';
-
 type HookEntry = { matcher?: string; hooks?: { type?: string; command?: string }[] };
 type ClaudeSettings = { hooks?: Record<string, HookEntry[]> } & Record<string, unknown>;
 
@@ -1554,14 +1549,6 @@ async function writeProfile(profile: Profile, chosen: { block: string; kept: boo
   await writeFile(path.join(projectDirectory, profileFile), profileJson(profile, generated, stored?.blockSha256), "utf8");
 }
 
-const shippedChecks = [{ name: "tests", command: "npm test" }];
-
-// An empty list or the shipped placeholder means nobody has chosen the checks yet.
-function checksUnconfigured(config: { checks?: { name?: string; command?: string }[] }): boolean {
-  const checks = config.checks ?? [];
-  return checks.length === 0 || (checks.length === 1 && checks[0].name === shippedChecks[0].name && checks[0].command === shippedChecks[0].command);
-}
-
 async function offerSuggestedChecks(profile: Profile): Promise<void> {
   // update repeats recorded answers; suggested checks are an install-time confirmation.
   if (updating && options.suggestChecks === undefined) return;
@@ -1644,6 +1631,17 @@ function applyRecordedAnswers(recorded: Record<string, unknown> | undefined, gro
     if (asked && !spec.optional) unrecorded.push(spec.key);
   }
   return unrecorded;
+}
+
+// `skills-code-kit audit` reports where the project stands. It only reads.
+// An unexpected error exits 2, never 1: 1 means a health check failed.
+async function runAuditCommand(args: string[]): Promise<number> {
+  try {
+    return await runAudit(projectDirectory, await packageVersion(), args.includes("--json"));
+  } catch (error) {
+    console.error(`audit: ${error instanceof Error ? error.message : String(error)}`);
+    return 2;
+  }
 }
 
 // `skills-code-kit update` repeats the install the lock describes with this
@@ -1751,6 +1749,11 @@ async function run(): Promise<void> {
 
   if (command === "doctor") {
     process.exitCode = await runDoctor(args);
+    return;
+  }
+
+  if (command === "audit") {
+    process.exitCode = await runAuditCommand(args);
     return;
   }
 

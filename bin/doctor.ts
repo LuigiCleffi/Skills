@@ -114,6 +114,14 @@ export async function kitHealth(projectDirectory: string, runningVersion: string
   return checks;
 }
 
+// One line per check, and one more under a failed check for its fix.
+export function healthLines(checks: HealthCheck[]): string[] {
+  return checks.flatMap((check) => [
+    `${check.skipped ? "–" : check.ok ? "✓" : "✗"} ${check.name}: ${check.detail}`,
+    ...(check.fix ? [`    fix: ${check.fix}`] : []),
+  ]);
+}
+
 // Prints the report and returns the exit code: 0 healthy, 1 a check failed,
 // 2 when there is no install to check.
 export async function runKitHealth(projectDirectory: string, runningVersion: string, json: boolean): Promise<number> {
@@ -127,10 +135,7 @@ export async function runKitHealth(projectDirectory: string, runningVersion: str
     console.log(JSON.stringify({ kit: runningVersion, checks }, null, 2));
   } else {
     console.log(`Kit health (skills-code-kit ${runningVersion})\n`);
-    for (const check of checks) {
-      console.log(`${check.skipped ? "–" : check.ok ? "✓" : "✗"} ${check.name}: ${check.detail}`);
-      if (check.fix) console.log(`    fix: ${check.fix}`);
-    }
+    for (const line of healthLines(checks)) console.log(line);
   }
   return checks.every((check) => check.ok) ? 0 : 1;
 }

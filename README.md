@@ -779,6 +779,14 @@ npx skills-code-kit@latest update
 
 `update --dry-run` lists the files that would be installed, updated, or kept and writes nothing (hooks and MCP registrations are not previewed). `update` does not add or remove a group (`install --groups` does), does not remove files or hooks, and does not fetch anything: use `@latest` to run the newest kit. It exits 0 when it finishes, and 2 when it cannot run (no install, a lock from a newer kit).
 
+To see where the project stands:
+
+```bash
+npx skills-code-kit audit
+```
+
+The report has four sections. **Project profile** lists what the project is built with, each fact with the file that shows it, what changed since the kit last recorded it (run `update` to refresh), and whether the Detected Project block in `AGENTS.md` still matches what the kit generated. **Gates** shows harness, guards, and checks: whether each is installed and wired into Claude Code, how it is configured (the harness level; the guards' protected paths, protected branches, and production markers; how many commands the checks run), and the file and key to edit for each empty list. An unconfigured gate is information, not a failure. **Kit health** is the `doctor` result. **Startup context** names `node tools/context-audit.mjs` when it is installed; `audit` does not run it. `audit` only reads: it writes nothing, uses no network, and runs no project code. It exits 0 when the report is printed and no health check failed, 1 when one failed, and 2 when there is no install; `--json` prints the same as one object for an agent.
+
 ## Repository structure
 
 The repository separates its working instruction documents from the templates distributed through npm.
