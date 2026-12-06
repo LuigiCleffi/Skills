@@ -177,6 +177,13 @@ function declaresPython(file: string, text: string, name: string): boolean {
   return false;
 }
 
+// What comes before a quoted Gradle coordinate or plugin id: a dependency
+// configuration (implementation, testImplementation, compileOnly, ...), `id`,
+// `classpath`, `platform`, or `apply plugin:`, then "(", a space, or ":". An
+// assignment such as `description = '...'` has "=" there, so it never matches.
+const gradleDeclaration =
+  "(?:^|[\\s{;])(?:id|classpath|platform|plugin|[a-z]\\w*(?:Implementation|Api|Only|Runtime|Processor)|api|implementation)(?:\\s*\\(\\s*|:\\s*|\\s+)";
+
 // Whether a Java build file declares a dependency or plugin whose coordinate
 // holds the part: inside an artifactId, or a quoted Gradle coordinate or plugin id.
 function declaresJava(file: string, text: string, part: string): boolean {
@@ -185,7 +192,8 @@ function declaresJava(file: string, text: string, part: string): boolean {
     return new RegExp(`<artifactId>[^<]*${escaped}[^<]*</artifactId>`, "i").test(text.replace(/<!--[\s\S]*?-->/g, ""));
   }
   const body = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-  return new RegExp(`["'][^"']*${escaped}[^"']*["']|^\\s*${escaped}\\s*$`, "im").test(body);
+  const quoted = `["'][^"']*${escaped}[^"']*["']`;
+  return new RegExp(`${gradleDeclaration}${quoted}|^\\s*${escaped}\\s*$`, "im").test(body);
 }
 
 type Manifest = { packages: Set<string>; python: Map<string, string>; java: Map<string, string> };

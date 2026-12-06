@@ -146,6 +146,25 @@ describe("detection reads dependencies, not prose", () => {
   });
 });
 
+describe("Gradle detection reads declarations, not strings", () => {
+  it("ignores quoted text that is not a dependency or plugin", async () => {
+    const project = files({ "build.gradle": "description = 'we use hibernate'\nrootProject.name = \"junit-demo\"\ngroup = 'checkstyle.example'\n" });
+    assert.deepEqual(names(await detectProfile(project)), ["Gradle:build.gradle"]);
+  });
+
+  it("reads dependency configurations, plugin ids, and the Kotlin call form", async () => {
+    const project = files({
+      "build.gradle.kts": 'plugins { id("checkstyle") }\ndependencies {\n  implementation("org.hibernate:hibernate-core:6")\n  testImplementation("org.junit.jupiter:junit-jupiter:5")\n}\n',
+    });
+    assert.deepEqual(names(await detectProfile(project)), [
+      "Checkstyle:build.gradle.kts",
+      "Gradle:build.gradle.kts",
+      "Hibernate:build.gradle.kts",
+      "JUnit:build.gradle.kts",
+    ]);
+  });
+});
+
 describe("names that are not safe in a command", () => {
   it("skips a folder or file name with shell characters and says so", async () => {
     const project = files({
