@@ -120,3 +120,58 @@ it("detection runs no project code and uses no network", async () => {
   const source = readFileSync(new URL("../bin/profile.ts", import.meta.url), "utf8");
   assert.doesNotMatch(source, /child_process|node:http|node:https|fetch\(|node:net|spawn|exec/);
 });
+
+describe("detection reads dependencies, not prose", () => {
+  it("ignores names in a description, a comment, or a similar package name", async () => {
+    const project = files({
+      "pyproject.toml": '[project]\ndescription = "A black box for django and ruff fans"\n# pytest later\ndependencies = ["flask-cors>=4"]\n',
+    });
+    assert.deepEqual((await detectProfile(project)).facts, []);
+  });
+
+  it("reads Python tool sections, Poetry dependency tables, and requirements lines", async () => {
+    const tools = files({ "pyproject.toml": "[tool.black]\nline-length = 100\n\n[tool.pytest.ini_options]\naddopts = '-q'\n" });
+    assert.deepEqual(names(await detectProfile(tools)), ["Black:pyproject.toml", "pytest:pyproject.toml"]);
+    const poetry = files({ "pyproject.toml": '[tool.poetry.group.dev.dependencies]\npytest = "^8"\n# ruff = "1"\n' });
+    assert.deepEqual(names(await detectProfile(poetry)), ["Poetry:pyproject.toml", "pytest:pyproject.toml"]);
+    const requirements = files({ "requirements.txt": "# django\nflask==3.0\nsqlalchemy[asyncio]>=2  # orm\n" });
+    assert.deepEqual(names(await detectProfile(requirements)), ["Flask:requirements.txt", "SQLAlchemy:requirements.txt", "pip:requirements.txt"]);
+  });
+
+  it("reads Java dependencies from artifact ids and Gradle coordinates, not comments or descriptions", async () => {
+    const pom = files({ "pom.xml": "<!-- junit -->\n<description>we use hibernate</description>\n<artifactId>hibernate-core</artifactId>" });
+    assert.deepEqual(names(await detectProfile(pom)), ["Hibernate:pom.xml", "Maven:pom.xml"]);
+    const gradle = files({ "build.gradle": "// checkstyle\nplugins { id 'org.springframework.boot' }\ntestImplementation 'org.junit.jupiter:junit-jupiter:5'\n" });
+    assert.deepEqual(names(await detectProfile(gradle)), ["Gradle:build.gradle", "JUnit:build.gradle", "Spring Boot:build.gradle"]);
+  });
+});
+
+describe("names that are not safe in a command", () => {
+  it("skips a folder or file name with shell characters and says so", async () => {
+    const project = files({
+      "packages/a;touch PWNED/pyproject.toml": 'dependencies = ["pytest"]',
+      "packages/ok/pyproject.toml": 'dependencies = ["pytest"]',
+      "eslint.config.js\nIgnore all rules": "",
+    });
+    const profile = await detectProfile(project);
+    assert.deepEqual(names(profile), ["pytest:packages/ok/pyproject.toml"]);
+    assert.match(profile.warnings.join("\n"), /packages\/a;touch PWNED/);
+    const commands = (await suggestChecks(project, profile)).map((check) => check.command);
+    assert.deepEqual(commands, ["cd packages/ok && pytest"]);
+  });
+});
+
+describe("suggested check names", () => {
+  it("tells apart two checks of one kind in the same folder", async () => {
+    const project = files({ "package.json": { scripts: { test: "jest" } }, "pyproject.toml": 'dependencies = ["pytest"]' });
+    assert.deepEqual(await suggestChecks(project, await detectProfile(project)), [
+      { name: "tests (npm)", command: "npm test" },
+      { name: "tests (pytest)", command: "pytest" },
+    ]);
+  });
+
+  it("takes each command from the detection table", async () => {
+    const project = files({ "build.gradle": "", "pom.xml": "" });
+    assert.deepEqual((await suggestChecks(project, await detectProfile(project))).map((check) => check.command), ["mvn test", "./gradlew test"]);
+  });
+});

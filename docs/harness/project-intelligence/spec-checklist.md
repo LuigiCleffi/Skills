@@ -19,6 +19,8 @@ Source: [SpecifyRequirements.md](SpecifyRequirements.md) (Ready for Implementati
 | REQ-13 | `doctor` exits 0 healthy, 1 on a failed check, 2 when it cannot run (including no install found); `--json` prints one object and nothing else | FR-013, FR-014, US3 sc. 4, SC-005 | Ready (C-7 noted) |
 | REQ-14 | README names the profile, the confirmed checks, and `doctor` | FR-015 | Ready |
 
+| REQ-15 | Detection counts a tool only when a manifest declares it, and skips folders and files whose names have unsafe characters, with a warning | FR-018 (added 2026-12-06) | Ready |
+
 ## Questions (all answered by the user on 2026-12-06: agreed to every recommendation)
 
 - **C-1 (REQ-04).** FR-001 cannot be checked without knowing what must be detected. Recommended: list in the spec the minimum tools that must be recognized, one line per ecosystem (JavaScript and TypeScript: Next.js, React, Express, NestJS, Prisma, Drizzle, Jest, Vitest, ESLint, Prettier, Biome, TypeScript, npm, pnpm, yarn; Python: Django, FastAPI, Flask, SQLAlchemy, pytest, Ruff, Black, mypy, pip, Poetry, uv; Java: Spring Boot, Hibernate, JUnit, Maven, Gradle, Checkstyle; CI: GitHub Actions, GitLab CI, CircleCI), so FR-001 has a testable floor.

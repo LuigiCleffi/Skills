@@ -707,7 +707,7 @@ The installer copies instruction templates into your project and generates an `A
 
 ### What the installer detects
 
-The installer reads the project's manifest and configuration files (never running project code or using the network) and writes a **Detected Project** block into `AGENTS.md`: the framework, database access layer, test runner, linter, formatter, type checker, package manager, and continuous integration service, each with the file that proved it. It covers JavaScript and TypeScript, Python, and Java projects, and a tool it finds no file for is left out, not guessed. The same facts go to `.skills-code-kit/profile.json`.
+The installer reads the project's manifest and configuration files (never running project code or using the network) and writes a **Detected Project** block into `AGENTS.md`: the framework, database access layer, test runner, linter, formatter, type checker, package manager, and continuous integration service, each with the file that proved it. It covers JavaScript and TypeScript, Python, and Java projects, a tool it finds no file for is left out, not guessed, and a folder or file whose name has characters other than letters, digits, `.`, `_`, `-`, `@`, and `+` is skipped with a warning. The same facts go to `.skills-code-kit/profile.json`.
 
 The block between the `skills-code-kit:profile` markers is yours to correct: a block you edited is kept when the installer runs again, and `--overwrite` replaces it.
 

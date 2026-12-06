@@ -25,21 +25,27 @@ export type Fact = { category: Category; name: string; folder: string; evidence:
 export type Profile = { facts: Fact[]; warnings: string[] };
 export type SuggestedCheck = { name: string; command: string; when?: string[] };
 
+type CheckKind = "tests" | "lint" | "typecheck";
+
 type Rule = {
   category: Category;
   name: string;
   // package.json dependencies, devDependencies, or peerDependencies.
   packages?: string[];
-  // Dependency names in pyproject.toml, requirements.txt, Pipfile, or setup.py.
+  // A package of this name in pyproject.toml, requirements.txt, Pipfile, or
+  // setup.py: a dependency, a dependency table key, or a [tool.<name>] section.
   python?: string[];
-  // Text inside those Python files that is not a dependency name.
-  pythonText?: string[];
-  // Text inside pom.xml, build.gradle, or build.gradle.kts.
+  // Part of an artifact id or coordinate in pom.xml, build.gradle, or
+  // build.gradle.kts, outside comments.
   java?: string[];
   // File names in the module folder; "*" matches within one name, and a name
   // with folders (".github/workflows/*") is looked up from the module folder.
   files?: string[];
+  // The command that proves a change with this tool; `folder` is "." at the root.
+  check?: { kind: CheckKind; command: (folder: string) => string };
 };
+
+const inFolder = (command: string) => (folder: string) => (folder === "." ? command : `cd ${folder} && ${command}`);
 
 const rules: Rule[] = [
   { category: "framework", name: "Next.js", packages: ["next"], files: ["next.config.*"] },
@@ -49,7 +55,7 @@ const rules: Rule[] = [
   { category: "framework", name: "Django", python: ["django"] },
   { category: "framework", name: "FastAPI", python: ["fastapi"] },
   { category: "framework", name: "Flask", python: ["flask"] },
-  { category: "framework", name: "Spring Boot", java: ["spring-boot"] },
+  { category: "framework", name: "Spring Boot", java: ["spring-boot", "springframework.boot"] },
 
   { category: "database access", name: "Prisma", packages: ["prisma", "@prisma/client"], files: ["prisma/schema.prisma"] },
   { category: "database access", name: "Drizzle", packages: ["drizzle-orm", "drizzle-kit"], files: ["drizzle.config.*"] },
@@ -58,28 +64,28 @@ const rules: Rule[] = [
 
   { category: "test runner", name: "Jest", packages: ["jest"], files: ["jest.config.*"] },
   { category: "test runner", name: "Vitest", packages: ["vitest"], files: ["vitest.config.*"] },
-  { category: "test runner", name: "pytest", python: ["pytest"], files: ["pytest.ini"] },
+  { category: "test runner", name: "pytest", python: ["pytest"], files: ["pytest.ini"], check: { kind: "tests", command: inFolder("pytest") } },
   { category: "test runner", name: "JUnit", java: ["junit"] },
 
   { category: "linter", name: "ESLint", packages: ["eslint"], files: ["eslint.config.*", ".eslintrc*"] },
   { category: "linter", name: "Biome", packages: ["@biomejs/biome"], files: ["biome.json", "biome.jsonc"] },
-  { category: "linter", name: "Ruff", python: ["ruff"], files: ["ruff.toml", ".ruff.toml"] },
+  { category: "linter", name: "Ruff", python: ["ruff"], files: ["ruff.toml", ".ruff.toml"], check: { kind: "lint", command: inFolder("ruff check") } },
   { category: "linter", name: "Checkstyle", java: ["checkstyle"], files: ["checkstyle.xml"] },
 
   { category: "formatter", name: "Prettier", packages: ["prettier"], files: [".prettierrc*", "prettier.config.*"] },
   { category: "formatter", name: "Black", python: ["black"] },
 
   { category: "type checker", name: "TypeScript", packages: ["typescript"], files: ["tsconfig.json"] },
-  { category: "type checker", name: "mypy", python: ["mypy"], files: ["mypy.ini"] },
+  { category: "type checker", name: "mypy", python: ["mypy"], files: ["mypy.ini"], check: { kind: "typecheck", command: inFolder("mypy .") } },
 
   { category: "package manager", name: "npm", files: ["package-lock.json"] },
   { category: "package manager", name: "pnpm", files: ["pnpm-lock.yaml"] },
   { category: "package manager", name: "yarn", files: ["yarn.lock"] },
   { category: "package manager", name: "pip", files: ["requirements.txt"] },
-  { category: "package manager", name: "Poetry", pythonText: ["[tool.poetry]"], files: ["poetry.lock"] },
+  { category: "package manager", name: "Poetry", python: ["poetry"], files: ["poetry.lock"] },
   { category: "package manager", name: "uv", files: ["uv.lock"] },
-  { category: "package manager", name: "Maven", files: ["pom.xml"] },
-  { category: "package manager", name: "Gradle", files: ["build.gradle", "build.gradle.kts"] },
+  { category: "package manager", name: "Maven", files: ["pom.xml"], check: { kind: "tests", command: (folder) => (folder === "." ? "mvn test" : `mvn -f ${folder}/pom.xml test`) } },
+  { category: "package manager", name: "Gradle", files: ["build.gradle", "build.gradle.kts"], check: { kind: "tests", command: (folder) => (folder === "." ? "./gradlew test" : `./gradlew -p ${folder} test`) } },
 
   { category: "continuous integration", name: "GitHub Actions", files: [".github/workflows/*"] },
   { category: "continuous integration", name: "GitLab CI", files: [".gitlab-ci.yml"] },
@@ -115,6 +121,11 @@ async function namesIn(folder: string): Promise<string[]> {
   }
 }
 
+// A folder or file name that is safe to print in AGENTS.md and to put in a
+// shell command: a repository can hold any name, and these end up in both.
+const safeName = /^[\w.@+-]+$/;
+export const isSafeFolder = (folder: string) => folder.split("/").every((part) => safeName.test(part));
+
 function globMatches(pattern: string, name: string): boolean {
   const source = pattern.split("*").map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[^/]*");
   return new RegExp(`^${source}$`).test(name);
@@ -124,13 +135,57 @@ function globMatches(pattern: string, name: string): boolean {
 async function findFile(folder: string, pattern: string): Promise<string | null> {
   const directory = path.posix.dirname(pattern);
   const names = await namesIn(directory === "." ? folder : path.join(folder, directory));
-  const match = names.find((name) => globMatches(path.posix.basename(pattern), name));
+  const match = names.find((name) => safeName.test(name) && globMatches(path.posix.basename(pattern), name));
   return match === undefined ? null : path.posix.join(directory, match);
 }
 
-function mentions(text: string, name: string): boolean {
-  const escaped = name.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(^|[^\\w.-])${escaped}($|[^\\w-])`, "i").test(text);
+const escapeRegex = (text: string) => text.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+
+// Comments are not dependencies. A "#" starts a comment unless it is inside quotes.
+function withoutHashComments(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      let quote = "";
+      for (let index = 0; index < line.length; index += 1) {
+        const char = line[index];
+        if (quote) quote = char === quote ? "" : quote;
+        else if (char === '"' || char === "'") quote = char;
+        else if (char === "#") return line.slice(0, index);
+      }
+      return line;
+    })
+    .join("\n");
+}
+
+// Whether a Python manifest declares the package: a quoted requirement that
+// starts with its name ("pytest>=8", "ruff"), a requirements.txt line, a key in
+// a dependencies table, or a [tool.<name>] section. A name in a description
+// or in a longer package name ("flask-cors") is not a declaration.
+function declaresPython(file: string, text: string, name: string): boolean {
+  const body = withoutHashComments(text);
+  const escaped = escapeRegex(name);
+  const requirement = `${escaped}(\\[[^\\]]*\\])?\\s*([<>=!~;@].*)?`;
+  if (file === "requirements.txt") return new RegExp(`^\\s*${requirement}$`, "im").test(body);
+  if (new RegExp(`["']\\s*${requirement}["']`, "i").test(body)) return true;
+  if (new RegExp(`^\\s*\\[tool\\.${escaped}[.\\]]`, "im").test(body)) return true;
+  let inDependencies = false;
+  for (const line of body.split("\n")) {
+    if (/^\s*\[/.test(line)) inDependencies = /dependencies|packages/i.test(line);
+    else if (inDependencies && new RegExp(`^\\s*["']?${escaped}["']?\\s*=`, "i").test(line)) return true;
+  }
+  return false;
+}
+
+// Whether a Java build file declares a dependency or plugin whose coordinate
+// holds the part: inside an artifactId, or a quoted Gradle coordinate or plugin id.
+function declaresJava(file: string, text: string, part: string): boolean {
+  const escaped = escapeRegex(part);
+  if (file === "pom.xml") {
+    return new RegExp(`<artifactId>[^<]*${escaped}[^<]*</artifactId>`, "i").test(text.replace(/<!--[\s\S]*?-->/g, ""));
+  }
+  const body = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  return new RegExp(`["'][^"']*${escaped}[^"']*["']|^\\s*${escaped}\\s*$`, "im").test(body);
 }
 
 type Manifest = { packages: Set<string>; python: Map<string, string>; java: Map<string, string> };
@@ -153,7 +208,7 @@ async function readManifests(folder: string, relative: (file: string) => string,
     for (const file of files.filter((name) => names.includes(name))) {
       const text = await readText(path.join(folder, file));
       if (text === null) warnings.push(`${relative(file)} could not be read, so it contributed no facts.`);
-      else texts.set(file, text.toLowerCase());
+      else texts.set(file, text);
     }
   }
   return manifest;
@@ -163,10 +218,10 @@ async function readManifests(folder: string, relative: (file: string) => string,
 async function evidenceFor(rule: Rule, folder: string, manifest: Manifest): Promise<string | null> {
   if (manifest.packages.size > 0 && rule.packages?.some((name) => manifest.packages.has(name))) return "package.json";
   for (const [file, text] of manifest.python) {
-    if (rule.python?.some((name) => mentions(text, name)) || rule.pythonText?.some((part) => text.includes(part))) return file;
+    if (rule.python?.some((name) => declaresPython(file, text, name))) return file;
   }
   for (const [file, text] of manifest.java) {
-    if (rule.java?.some((part) => text.includes(part))) return file;
+    if (rule.java?.some((part) => declaresJava(file, text, part))) return file;
   }
   for (const pattern of rule.files ?? []) {
     const found = await findFile(folder, pattern);
@@ -180,6 +235,10 @@ export async function detectProfile(projectDirectory: string): Promise<Profile> 
   const warnings: string[] = [];
 
   for (const moduleFolder of await candidateFolders(projectDirectory)) {
+    if (!isSafeFolder(moduleFolder)) {
+      warnings.push(`${moduleFolder} was skipped: its name has characters that are not safe in a command or in AGENTS.md.`);
+      continue;
+    }
     const folder = path.join(projectDirectory, moduleFolder);
     const relative = (file: string) => (moduleFolder === "." ? file : path.posix.join(moduleFolder, file));
     const manifest = await readManifests(folder, relative, warnings);
@@ -261,34 +320,42 @@ async function scriptsOf(folder: string): Promise<Record<string, string>> {
   }
 }
 
+type Suggestion = { kind: CheckKind; tool: string; command: string };
+
 // Test, lint, and type-check commands the project's own files already define,
 // to offer for checks/config.json. Nothing is guessed that no file shows.
 export async function suggestChecks(projectDirectory: string, profile: Profile): Promise<SuggestedCheck[]> {
   const suggestions: SuggestedCheck[] = [];
 
   for (const moduleFolder of await candidateFolders(projectDirectory)) {
+    if (!isSafeFolder(moduleFolder)) continue;
     const root = moduleFolder === ".";
-    const label = (name: string) => (root ? name : `${name} (${moduleFolder})`);
-    const has = (name: string) => profile.facts.some((fact) => fact.folder === moduleFolder && fact.name === name);
-    const add = (name: string, command: string) =>
-      suggestions.push({ name: label(name), command, ...(root ? {} : { when: [`${moduleFolder}/**`] }) });
     const npm = (script: string) => {
       const run = script === "test" ? "test" : `run ${script}`;
       return root ? `npm ${run}` : `npm --prefix ${moduleFolder} ${run}`;
     };
-    const inFolder = (command: string) => (root ? command : `cd ${moduleFolder} && ${command}`);
 
+    const found: Suggestion[] = [];
     const scripts = await scriptsOf(path.join(projectDirectory, moduleFolder));
-    if (typeof scripts.test === "string" && !placeholderTest.test(scripts.test)) add("tests", npm("test"));
-    if (typeof scripts.lint === "string") add("lint", npm("lint"));
-    if (typeof scripts.typecheck === "string") add("typecheck", npm("typecheck"));
+    if (typeof scripts.test === "string" && !placeholderTest.test(scripts.test)) found.push({ kind: "tests", tool: "npm", command: npm("test") });
+    if (typeof scripts.lint === "string") found.push({ kind: "lint", tool: "npm", command: npm("lint") });
+    if (typeof scripts.typecheck === "string") found.push({ kind: "typecheck", tool: "npm", command: npm("typecheck") });
 
-    if (has("pytest")) add("tests", inFolder("pytest"));
-    if (has("Ruff")) add("lint", inFolder("ruff check"));
-    if (has("mypy")) add("typecheck", inFolder("mypy ."));
+    for (const rule of rules) {
+      if (rule.check && profile.facts.some((fact) => fact.folder === moduleFolder && fact.name === rule.name)) {
+        found.push({ kind: rule.check.kind, tool: rule.name, command: rule.check.command(moduleFolder) });
+      }
+    }
 
-    if (has("Maven")) add("tests", root ? "mvn test" : `mvn -f ${moduleFolder}/pom.xml test`);
-    else if (has("Gradle")) add("tests", root ? "./gradlew test" : `./gradlew -p ${moduleFolder} test`);
+    for (const { kind, tool, command } of found) {
+      const sameKind = found.filter((other) => other.kind === kind).length > 1;
+      const qualifiers = [sameKind ? tool : null, root ? null : moduleFolder].filter(Boolean);
+      suggestions.push({
+        name: qualifiers.length > 0 ? `${kind} (${qualifiers.join(", ")})` : kind,
+        command,
+        ...(root ? {} : { when: [`${moduleFolder}/**`] }),
+      });
+    }
   }
   return suggestions;
 }

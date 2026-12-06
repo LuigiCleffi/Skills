@@ -109,6 +109,7 @@ Next features, each its own specification:
 - **FR-015:** The README MUST name the profile, the confirmed checks, and `doctor`.
 - **FR-016:** The installer MUST accept `--suggest-checks` and `--no-suggest-checks` to answer the confirmation of FR-008; under `--yes` without either flag the commands are printed and not written.
 - **FR-017:** The installer MUST record in the lock which hooks it added, and `doctor` MUST check only those. For a lock without that record, `doctor` MUST skip the hook check and say it was skipped.
+- **FR-018:** Detection MUST count a tool only when a manifest declares it (a dependency, a dependency table key, a `[tool.<name>]` section, an artifact id, or a plugin id), never from a name in a comment, description, or longer package name. It MUST skip a folder or file whose name has characters other than letters, digits, `.`, `_`, `-`, `@`, and `+`, with a warning, so no name reaches `AGENTS.md` or a suggested command unsafely.
 
 ## 5. Domain Rules and Invariants
 
@@ -186,3 +187,4 @@ Open Questions: None.
 
 | Date | Change | Why | Decided by | Affects |
 |---|---|---|---|---|
+| 2026-12-06 | Added FR-018: detection reads declared dependencies only and skips unsafe folder and file names | Review of commit bbc3da7 found prose matched as dependencies and folder names reaching shell commands | the user (approved fixing review findings 1 to 4) | FR-001, FR-002, FR-008; `bin/profile.ts`, `tests/profile.test.mjs`; checklist REQ-01, REQ-08 |
