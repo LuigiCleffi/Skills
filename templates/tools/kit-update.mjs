@@ -40,9 +40,9 @@ export function compareVersions(a, b) {
 export function updateMessage(installed, latest, groups = []) {
   if (!installed || !latest || compareVersions(installed, latest) >= 0) return null;
   const command = groups.length
-    ? `npx skills-code-kit@${latest} install --groups ${groups.join(",")} --yes`
+    ? `npx skills-code-kit@${latest} update`
     : `npx skills-code-kit@${latest}`;
-  return `skills-code-kit ${latest} is out; this project has ${installed}. Tell the user once, and update only if they want: ${command} (files edited since the last install are kept; \`npx skills-code-kit verify\` shows them).`;
+  return `skills-code-kit ${latest} is out; this project has ${installed}. Tell the user once, and update only if they want: ${command} (it keeps your install answers and files edited since the last install; \`update --dry-run\` previews it, \`verify\` lists the edited files).`;
 }
 
 function readLock() {

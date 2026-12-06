@@ -33,6 +33,8 @@ Updating the kit means knowing to rerun the installer with the same groups. The 
 - Removing files or hooks. A file or hook the new kit no longer ships is left in place; `uninstall` is a separate feature.
 - `audit`, which has its own specification.
 - Previewing hook changes, MCP registrations, or the profile in `--dry-run` (it previews files).
+- Steps that are not recorded answers: `update` does not set the output style again and does not list suggested checks (`--suggest-checks` still works).
+- Changing the update notice and the `doctor` fixes: they now name `update` instead of `install --groups ... --yes` (review of commit 2b4400b).
 
 ## 3. User Scenarios & Testing
 
@@ -173,3 +175,4 @@ Open Questions: None.
 |---|---|---|---|---|
 | 2026-12-06 | Created, from the `update` capability of the project-intelligence plan | The first slice delivered profile and `doctor` only | the user | all |
 | 2026-12-06 | FR-006, FR-008, FR-009 made exact: which answers are recorded, `commands` only when given, only asked questions named as unrecorded, an existing harness level kept | Checklist questions C-1, C-2, C-3, C-5 | the user (agreed to all recommendations) | FR-006, FR-008, FR-009; ADR-0003 compliance; checklist REQ-07, REQ-08, REQ-14 |
+| 2026-12-06 | Out of scope now says `update` skips the output style and suggested-check listing; the update notice and `doctor` name `update` | Review of commit 2b4400b, findings 1 to 3 | the user (approved fixing review findings 1 to 4) | `bin/cli.ts`, `bin/doctor.ts`, `templates/tools/kit-update.mjs`, README |

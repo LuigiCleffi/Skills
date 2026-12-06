@@ -149,7 +149,7 @@ describe("doctor", () => {
     const result = kit(project, "doctor");
     assert.equal(result.code, 1);
     assert.match(result.stdout, /✗ Hooks the install added: missing from \.claude\/settings\.json/);
-    assert.match(result.stdout, /fix: npx skills-code-kit install --groups .*--yes/);
+    assert.match(result.stdout, /fix: npx skills-code-kit update /);
   });
 
   it("names a deleted installed file and a configuration file that does not parse", () => {

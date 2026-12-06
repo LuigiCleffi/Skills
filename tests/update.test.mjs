@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 import { cleanUp, makeProject, repoDirectory } from "./helpers.mjs";
@@ -142,6 +142,75 @@ describe("update", () => {
     assert.equal(lockOf(project).answers.harness, "block");
     kit(project, "update", "--harness", "warn");
     assert.equal(JSON.parse(read(project, "harness/config.json")).enforce, "warn");
+  });
+});
+
+describe("every recorded answer", () => {
+  const flags = [
+    "--groups", "pull-request,scrum,harness,kit-updates,checks,worktrees,guards", "--yes", "--commands", "none",
+    "--playwright", "--agents", "claude", "--harness", "block", "--no-harness-helpers", "--no-update-notice",
+    "--no-checks", "--no-worktree-hook", "--no-guards", "--mcp", "claude",
+  ];
+  const expected = {
+    agents: ["claude"],
+    checks: false,
+    commands: [],
+    guards: false,
+    harness: "block",
+    harnessHelpers: false,
+    mcp: ["claude"],
+    playwright: true,
+    updateNotice: false,
+    worktreeHook: false,
+  };
+
+  it("is recorded at install and applied again by update", () => {
+    const project = makeProject();
+    const first = kit(project, "install", ...flags);
+    assert.equal(first.code, 0, first.out);
+    assert.deepEqual(lockOf(project).answers, expected);
+    const second = kit(project, "update");
+    assert.equal(second.code, 0, second.out);
+    assert.doesNotMatch(second.out, /No recorded answer/);
+    assert.deepEqual(lockOf(project).answers, expected);
+    const settings = read(project, ".claude/settings.json");
+    assert.match(settings, /harness\/gate\.mjs/);
+    for (const declined of ["guards/guard.mjs", "checks/checks.mjs", "worktree-slot.mjs", "kit-update.mjs"]) {
+      assert.ok(!settings.includes(declined), declined);
+    }
+    assert.ok(existsSync(path.join(project, ".mcp.json")));
+  });
+
+  it("brings back a recorded hook that was deleted from the settings", () => {
+    const project = makeProject();
+    install(project);
+    rmSync(path.join(project, ".claude/settings.json"));
+    assert.equal(kit(project, "doctor").code, 1);
+    assert.equal(kit(project, "update").code, 0);
+    assert.match(read(project, ".claude/settings.json"), /guard\.mjs/);
+    assert.equal(kit(project, "doctor").code, 0);
+  });
+});
+
+describe("update does less than the install where an answer is not recorded", () => {
+  it("does not list suggested checks it will not write", () => {
+    const project = makeProject();
+    write(project, "package.json", JSON.stringify({ scripts: { test: "vitest run", lint: "eslint ." } }));
+    const first = install(project);
+    assert.match(first.out, /Checks found in the project/);
+    const result = kit(project, "update");
+    assert.equal(result.code, 0, result.out);
+    assert.doesNotMatch(result.out, /Checks found in the project/);
+    assert.match(kit(project, "update", "--suggest-checks").out, /Wrote them to checks\/config\.json/);
+  });
+
+  it("does not set the output style again once the developer cleared it", () => {
+    const project = makeProject();
+    kit(project, "install", "--groups", "writing-style", "--yes");
+    assert.match(read(project, ".claude/settings.json"), /Plain answers/);
+    write(project, ".claude/settings.json", "{}\n");
+    assert.equal(kit(project, "update").code, 0);
+    assert.doesNotMatch(read(project, ".claude/settings.json"), /Plain answers/);
   });
 });
 

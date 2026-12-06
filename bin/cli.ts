@@ -1158,7 +1158,8 @@ async function installSkills(selectedSkills: Skill[]): Promise<InstallResult | n
     await offerHarnessHelpers();
   }
 
-  if (selectedSkills.some((skill) => skill.value === "writing-style")) {
+  // The output style is not a recorded answer, so update leaves a cleared one cleared.
+  if (!updating && selectedSkills.some((skill) => skill.value === "writing-style")) {
     await useOutputStyle("Plain answers");
   }
 
@@ -1562,6 +1563,8 @@ function checksUnconfigured(config: { checks?: { name?: string; command?: string
 }
 
 async function offerSuggestedChecks(profile: Profile): Promise<void> {
+  // update repeats recorded answers; suggested checks are an install-time confirmation.
+  if (updating && options.suggestChecks === undefined) return;
   const configPath = path.join(projectDirectory, "checks", "config.json");
   let config: { checks?: SuggestedCheck[] } & Record<string, unknown>;
   try {

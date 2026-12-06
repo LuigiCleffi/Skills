@@ -23,7 +23,7 @@ export function compareVersions(a: string, b: string): number {
 }
 
 function installCommand(lock: Lock): string {
-  return lock.groups?.length ? `npx skills-code-kit install --groups ${[...lock.groups].sort().join(",")} --yes` : "npx skills-code-kit install";
+  return lock.groups?.length ? "npx skills-code-kit update" : "npx skills-code-kit install";
 }
 
 async function missingFiles(projectDirectory: string, lock: Lock): Promise<string[]> {
@@ -67,7 +67,7 @@ function hookCheck(lock: Lock, settings: Settings | "invalid" | null): HealthChe
     name,
     ok: false,
     detail: `missing from ${settingsFile}: ${missing.map((hook) => `${hook.event} ${hook.command}`).join("; ")}`,
-    fix: `${installCommand(lock)} (the hook questions default to yes)`,
+    fix: `${installCommand(lock)} (it adds again the hooks you accepted at install)`,
   };
 }
 

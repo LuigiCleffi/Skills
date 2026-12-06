@@ -581,7 +581,7 @@ A Claude Code output style, `.claude/output-styles/plain-answers.md`, turned on 
 
 **Purpose:** Hear about a new version of the kit at the moment it matters: before the first request of a session.
 
-`tools/kit-update.mjs` runs as a Claude Code `SessionStart` hook (`--update-notice`, on by default). When a newer `skills-code-kit` is on npm than the version in `.skills-code-kit/lock.json`, it tells the agent, with the command that updates the same groups (`npx skills-code-kit@<new> install --groups <installed> --yes`). It asks npm at most once every 8 hours, never installs anything, and says nothing when offline. `node tools/kit-update.mjs --check` asks right away.
+`tools/kit-update.mjs` runs as a Claude Code `SessionStart` hook (`--update-notice`, on by default). When a newer `skills-code-kit` is on npm than the version in `.skills-code-kit/lock.json`, it tells the agent, with the command that updates the same groups (`npx skills-code-kit@<new> update`, which keeps the answers you gave at install). It asks npm at most once every 8 hours, never installs anything, and says nothing when offline. `node tools/kit-update.mjs --check` asks right away.
 
 **Installed files:** `tools/kit-update.mjs`.
 
@@ -775,7 +775,7 @@ To bring the installed groups up to the kit version you ran:
 npx skills-code-kit@latest update
 ```
 
-`update` repeats the install recorded in `.skills-code-kit/lock.json`: the same groups, and the answers you gave (agents, harness level, which hooks you accepted or declined, MCP clients), so it asks nothing and works in CI. Files nobody edited are updated; files you edited are kept and listed, and `--overwrite` replaces them. It refreshes the Detected Project block as the install does, and it keeps a harness level you changed by hand in `harness/config.json`. Add a flag such as `--no-guards` to change one answer; the new answer is recorded. A lock written before answers were recorded still works: `update` uses the defaults for the questions it has no answer for and names them.
+`update` repeats the install recorded in `.skills-code-kit/lock.json`: the same groups, and the answers you gave (agents, harness level, which hooks you accepted or declined, MCP clients), so it asks nothing and works in CI. Files nobody edited are updated; files you edited are kept and listed, and `--overwrite` replaces them. It refreshes the Detected Project block as the install does, and it keeps a harness level you changed by hand in `harness/config.json`. It does not set the output style again and does not list suggested checks; those stay install-time steps. Add a flag such as `--no-guards` to change one answer; the new answer is recorded. A lock written before answers were recorded still works: `update` uses the defaults for the questions it has no answer for and names them.
 
 `update --dry-run` lists the files that would be installed, updated, or kept and writes nothing (hooks and MCP registrations are not previewed). `update` does not add or remove a group (`install --groups` does), does not remove files or hooks, and does not fetch anything: use `@latest` to run the newest kit. It exits 0 when it finishes, and 2 when it cannot run (no install, a lock from a newer kit).
 
