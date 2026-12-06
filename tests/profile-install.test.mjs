@@ -71,6 +71,17 @@ describe("the Detected Project block", () => {
   });
 });
 
+describe("a block that is the only thing that changed", () => {
+  it("is refreshed when nobody edited it", () => {
+    const project = makeProject();
+    put(project, "package.json", { dependencies: { next: "15" } });
+    install(project);
+    put(project, "package.json", { dependencies: { next: "15", express: "5" } });
+    install(project);
+    assert.match(read(project, "AGENTS.md"), /\*\*Express\*\* \(framework\)/);
+  });
+});
+
 describe("a block the kit cannot vouch for", () => {
   it("is kept, with a message that says the kit could not tell", () => {
     const project = nextProject();

@@ -12,7 +12,7 @@ export type HealthCheck = { name: string; ok: boolean; skipped?: boolean; detail
 
 const settingsFile = ".claude/settings.json";
 
-function compareVersions(a: string, b: string): number {
+export function compareVersions(a: string, b: string): number {
   const parse = (version: string) => version.split("-")[0].split(".").map((part) => Number(part) || 0);
   const [left, right] = [parse(a), parse(b)];
   for (let index = 0; index < Math.max(left.length, right.length); index += 1) {

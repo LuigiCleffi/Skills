@@ -14,7 +14,10 @@ export const lockFile = ".skills-code-kit/lock.json";
 // hooks: the Claude Code hooks the installer added, so `doctor` checks only
 // those and not hooks the developer declined.
 export type RecordedHook = { event: string; command: string };
-export type Lock = { version: string; groups?: string[]; hooks?: RecordedHook[]; files: Record<string, string> };
+// answers: what the developer chose at install, keyed by option name, so
+// `update` repeats the install without asking (ADR-0003).
+export type Answers = Record<string, unknown>;
+export type Lock = { version: string; groups?: string[]; hooks?: RecordedHook[]; answers?: Answers; files: Record<string, string> };
 
 // new: not in the project · same: already what would be installed ·
 // untouched: unchanged since the last install, safe to update ·
@@ -51,12 +54,14 @@ export async function readLock(projectDirectory: string): Promise<Lock | null> {
   }
 }
 
+const sortedKeys = (values: Answers): Answers => Object.fromEntries(Object.entries(values).sort(([a], [b]) => a.localeCompare(b)));
+
 export async function writeLock(projectDirectory: string, lock: Lock): Promise<void> {
   const sorted = Object.fromEntries(Object.entries(lock.files).sort(([a], [b]) => a.localeCompare(b)));
   await mkdir(path.join(projectDirectory, path.dirname(lockFile)), { recursive: true });
   await writeFile(
     path.join(projectDirectory, lockFile),
-    `${JSON.stringify({ version: lock.version, groups: lock.groups ? [...lock.groups].sort() : undefined, hooks: lock.hooks, files: sorted }, null, 2)}\n`,
+    `${JSON.stringify({ version: lock.version, groups: lock.groups ? [...lock.groups].sort() : undefined, hooks: lock.hooks, answers: lock.answers ? sortedKeys(lock.answers) : undefined, files: sorted }, null, 2)}\n`,
     "utf8",
   );
 }
@@ -103,4 +108,11 @@ export async function recordHook(projectDirectory: string, hook: RecordedHook): 
   const hooks = lock.hooks ?? [];
   if (hooks.some((known) => known.event === hook.event && known.command === hook.command)) return;
   await writeLock(projectDirectory, { ...lock, hooks: [...hooks, hook] });
+}
+
+// Remembers the answers this run resolved, keeping those it did not ask again.
+export async function recordAnswers(projectDirectory: string, answers: Answers): Promise<void> {
+  const lock = await readLock(projectDirectory);
+  if (!lock) return;
+  await writeLock(projectDirectory, { ...lock, answers: { ...lock.answers, ...answers } });
 }

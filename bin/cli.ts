@@ -19,8 +19,8 @@ import {
   generateAgentFiles,
 } from "./agents.js";
 import { commandTools, detectCommandTools, generateCommandFiles } from "./commands.js";
-import { classify, hashContent, hashFile, rawHash, readLock, recordHook, verifyProject, writeLock } from "./lock.js";
-import { runKitHealth } from "./doctor.js";
+import { classify, hashContent, hashFile, lockFile, rawHash, readLock, recordAnswers, recordHook, verifyProject, writeLock } from "./lock.js";
+import { compareVersions, runKitHealth } from "./doctor.js";
 import { blockToWrite, detectProfileSafely, extractBlock, profileBlock, profileFile, profileJson, readStoredProfile, suggestChecks, type Profile, type SuggestedCheck } from "./profile.js";
 import { detectLanguages, languagesSection, type DetectedLanguage } from "./languages.js";
 import { detectMcpClients, mcpClients, registerMcpServer } from "./mcpConfig.js";
@@ -64,9 +64,18 @@ type InstallOptions = {
   updateNotice?: boolean;
   mcp?: string[];
   overwrite: boolean;
+  dryRun?: boolean;
 };
 
 let options: InstallOptions = { yes: false, overwrite: false };
+
+// `update` repeats an install from the lock: the answers it recorded, never a question.
+let updating = false;
+// What this run resolved for each question, written to the lock at the end (ADR-0003).
+const resolved: Record<string, unknown> = {};
+// The answers that came from the lock rather than from a flag.
+const fromLock = new Set<string>();
+let harnessConfigExisted = false;
 
 const usage = `Usage: npx skills-code-kit [command] [options]
 
@@ -74,6 +83,7 @@ Commands:
   install          Install instruction groups into this project (default)
   list             List the instruction groups and what each requires
   verify           Report installed files changed, deleted, or outdated since install
+  update           Apply this kit version to the installed groups with the answers recorded at install (--dry-run previews)
   doctor           Report kit health: lock, installed files, hooks, configuration files, version (--json for an agent)
   mcp              Serve the MCP server over stdio
   help             Show this help
@@ -104,6 +114,7 @@ Install options (each one answers its question; the rest are asked):
   --worktree-hook / --no-worktree-hook
                                    Assign the worktree slot when a Claude Code session starts
   --mcp claude,opencode,codex      Register the MCP server with these clients ("none" for none)
+  --dry-run                        With update: list what would change and write nothing
   --overwrite              Overwrite files edited since install (default: keep them)
 
   --version, -v            Print the version
@@ -154,6 +165,7 @@ function parseInstallOptions(args: string[]): InstallOptions {
       "no-worktree-hook": { type: "boolean" },
       mcp: { type: "string" },
       overwrite: { type: "boolean" },
+      "dry-run": { type: "boolean" },
     },
   });
 
@@ -191,6 +203,7 @@ function parseInstallOptions(args: string[]): InstallOptions {
     updateNotice: flag(values["update-notice"], values["no-update-notice"]),
     mcp,
     overwrite: values.overwrite ?? false,
+    dryRun: values["dry-run"] ?? false,
   };
 }
 
@@ -842,13 +855,53 @@ function printList(title: string, files: string[], mark: string): void {
   for (const file of files) console.log(`  ${mark} ${file}`);
 }
 
+type FileOutcome = "install" | "update" | "keep" | "current";
+type InstallResult = { installed: string[]; updated: string[]; upToDate: string[]; skipped: string[] };
+
+// What happens to one file. The lock ignores the detected-project block, so a
+// file can be "same" while its block differs: the generated content already
+// holds the block to keep (an edited one) or the fresh one, so a difference
+// there is a block to refresh.
+async function outcomeOf(
+  file: string,
+  state: ReturnType<typeof classify>,
+  content: Buffer,
+  overwriteAll: boolean,
+): Promise<FileOutcome> {
+  const differsInBlock =
+    state === "same" && rawHash(content) !== rawHash(await readFile(path.join(projectDirectory, file)));
+  if (state === "same" && !differsInBlock) return "current";
+  if (state === "modified" && !overwriteAll) return "keep";
+  return state === "new" ? "install" : "update";
+}
+
+// `update --dry-run`: says what would happen to each file, and writes nothing.
+async function previewFiles(
+  filesToInstall: string[],
+  incoming: Map<string, Buffer>,
+  states: Map<string, ReturnType<typeof classify>>,
+): Promise<InstallResult> {
+  const result: InstallResult = { installed: [], updated: [], upToDate: [], skipped: [] };
+  for (const file of filesToInstall) {
+    const outcome = await outcomeOf(file, states.get(file)!, incoming.get(file)!, options.overwrite);
+    result[{ install: "installed", update: "updated", keep: "skipped", current: "upToDate" }[outcome] as keyof InstallResult].push(file);
+  }
+  console.log("\nDry run: nothing was written.");
+  printList("Would install:", result.installed, "✓");
+  printList("Would update:", result.updated, "↻");
+  printList("Would keep (edited since install; --overwrite replaces them):", result.skipped, "-");
+  console.log(`\n${result.upToDate.length} file(s) already up to date.`);
+  console.log("Hooks and MCP registrations are not previewed.\n");
+  return result;
+}
+
 // Installs the files, using the lock to tell an untouched earlier install
 // (updated without asking) from a file someone edited (asked about).
 async function installFiles(
   filesToInstall: string[],
   generatedFiles: Map<string, string>,
   groups: string[],
-): Promise<void> {
+): Promise<InstallResult> {
   const lock = await readLock(projectDirectory);
   const incoming = new Map<string, Buffer>();
   const states = new Map<string, ReturnType<typeof classify>>();
@@ -861,6 +914,8 @@ async function installFiles(
       classify(await hashFile(path.join(projectDirectory, file)), lock?.files[file], hashContent(content)),
     );
   }
+
+  if (options.dryRun) return previewFiles(filesToInstall, incoming, states);
 
   const conflicts = filesToInstall.filter((file) => states.get(file) === "modified");
   let overwriteAll = false;
@@ -893,19 +948,15 @@ async function installFiles(
   const lockedFiles: Record<string, string> = { ...(lock?.files ?? {}) };
 
   for (const file of filesToInstall) {
-    const state = states.get(file);
     const content = incoming.get(file) as Buffer;
+    const outcome = await outcomeOf(file, states.get(file)!, content, overwriteAll);
 
-    // The lock ignores the detected-project block, so only --overwrite
-    // replaces a block that differs from the generated one.
-    const differsInBlock =
-      state === "same" && options.overwrite && rawHash(content) !== rawHash((await readFile(path.join(projectDirectory, file))));
-    if (state === "same" && !differsInBlock) {
+    if (outcome === "current") {
       upToDate.push(file);
       lockedFiles[file] = hashContent(content);
       continue;
     }
-    if (state === "modified" && !overwriteAll) {
+    if (outcome === "keep") {
       skipped.push(file);
       continue;
     }
@@ -914,12 +965,13 @@ async function installFiles(
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, content);
     lockedFiles[file] = hashContent(content);
-    (state === "new" ? installed : updated).push(file);
+    (outcome === "install" ? installed : updated).push(file);
   }
 
-  await writeLock(projectDirectory, { version: await packageVersion(), groups, hooks: lock ? lock.hooks : [], files: lockedFiles });
+  const version = await packageVersion();
+  await writeLock(projectDirectory, { version, groups, hooks: lock ? lock.hooks : [], answers: lock?.answers, files: lockedFiles });
 
-  console.log("\nInstallation finished.");
+  console.log(updating ? "\nUpdate finished." : "\nInstallation finished.");
   printList("Installed files:", installed, "✓");
   printList("Updated (unchanged since the last install, or overwritten as you chose):", updated, "↻");
   if (upToDate.length > 0) console.log(`\n${upToDate.length} file(s) already up to date.`);
@@ -927,17 +979,24 @@ async function installFiles(
   if (skipped.length > 0) {
     printList("Skipped to protect your changes:", skipped, "-");
     console.log(
-      "\nReview these files and merge the instructions manually if needed.",
+      updating
+        ? "\nRun `npx skills-code-kit update --overwrite` to replace them with the kit's versions."
+        : "\nReview these files and merge the instructions manually if needed.",
     );
+  }
+
+  if (updating && installed.length + updated.length + skipped.length === 0) {
+    console.log(lock?.version === version ? "\nEverything is up to date." : "\nNo file needed to change.");
   }
 
   console.log(
     `\nRecorded what was installed in .skills-code-kit/lock.json. Run \`npx skills-code-kit verify\` to see what changed since.`,
   );
   console.log("\nHappy coding!\n");
+  return { installed, updated, upToDate, skipped };
 }
 
-async function main(): Promise<void> {
+async function main(): Promise<InstallResult | null> {
   console.log("\n🧹 Clean Code Installer\n");
 
   console.log(`Target project: ${projectDirectory}\n`);
@@ -1002,10 +1061,10 @@ async function installedGroups(): Promise<string[]> {
     .map((skill) => skill.value);
 }
 
-async function installSkills(selectedSkills: Skill[]): Promise<void> {
+async function installSkills(selectedSkills: Skill[]): Promise<InstallResult | null> {
   if (selectedSkills.length === 0) {
     console.log("\nNo instruction groups selected. Installation cancelled.");
-    return;
+    return null;
   }
 
   // AGENTS.md lists every installed group, not only this run's: a rerun with
@@ -1064,10 +1123,12 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
     ...new Set([...skillFiles.flat(), ...generatedFiles.keys()]),
   ];
 
-  console.log("\nThe following files will be installed:\n");
+  if (!options.dryRun) {
+    console.log("\nThe following files will be installed:\n");
 
-  for (const file of filesToInstall) {
-    console.log(`  - ${file}`);
+    for (const file of filesToInstall) {
+      console.log(`  - ${file}`);
+    }
   }
 
   const proceed = await answer("--yes", options.groups ? true : undefined, () => true, () => confirm({
@@ -1077,10 +1138,12 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
 
   if (!proceed) {
     console.log("\nInstallation cancelled.");
-    return;
+    return null;
   }
 
-  await installFiles(filesToInstall, generatedFiles, listedSkills.map((skill) => skill.value));
+  harnessConfigExisted = await exists(path.join(projectDirectory, "harness", "config.json"));
+  const result = await installFiles(filesToInstall, generatedFiles, listedSkills.map((skill) => skill.value));
+  if (options.dryRun) return result;
 
   if (profile && chosen) {
     await writeProfile(profile, chosen);
@@ -1104,6 +1167,7 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
       message: "Say at the start of each Claude Code session when a newer skills-code-kit is out? Adds a SessionStart hook; it never installs anything.",
       default: true,
     }));
+    resolved.updateNotice = enable;
     if (enable) await addHook("SessionStart", updateHookCommand, undefined, "kit update notice");
   }
 
@@ -1120,6 +1184,8 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
   }
 
   await offerMcpServer();
+  await recordAnswers(projectDirectory, resolved);
+  return result;
 }
 
 async function packageVersion(): Promise<string> {
@@ -1137,7 +1203,10 @@ async function offerMcpServer(): Promise<void> {
     default: false,
   }));
 
-  if (!install) return;
+  if (!install) {
+    resolved.mcp = [];
+    return;
+  }
 
   const detected = await detectMcpClients(projectDirectory);
   const selectedValues = await answer("--mcp", options.mcp, () => detected.map((client) => client.value), () => checkbox({
@@ -1150,6 +1219,7 @@ async function offerMcpServer(): Promise<void> {
     })),
   }));
 
+  resolved.mcp = selectedValues;
   const clients = mcpClients.filter((client) => selectedValues.includes(client.value));
   if (clients.length === 0) return;
 
@@ -1213,6 +1283,15 @@ async function addHook(event: string, command: string, matcher: string | undefin
   console.log(`\n✓ Added the ${name} hook to .claude/settings.json\n`);
 }
 
+async function currentEnforcement(): Promise<"warn" | "block" | null> {
+  try {
+    const config = JSON.parse(await readFile(path.join(projectDirectory, "harness", "config.json"), "utf8")) as { enforce?: unknown };
+    return config.enforce === "warn" || config.enforce === "block" ? config.enforce : null;
+  } catch {
+    return null;
+  }
+}
+
 // Sets "enforce" in the installed harness/config.json, keeping the rest.
 async function setHarnessEnforcement(level: "warn" | "block"): Promise<void> {
   const configPath = path.join(projectDirectory, "harness", "config.json");
@@ -1229,7 +1308,7 @@ async function setHarnessEnforcement(level: "warn" | "block"): Promise<void> {
 // The harness gate warns by default: skipping a stage is recoverable, and a
 // hook that blocks recoverable mistakes gets switched off.
 async function offerHarnessHook(): Promise<void> {
-  const choice = await answer<string>("--harness", options.harness, () => "warn", () => select({
+  let choice = await answer<string>("--harness", options.harness, () => "warn", () => select({
     message: "How should the harness gate act in Claude Code when guarded code changes before the run is ready?",
     choices: [
       {
@@ -1250,6 +1329,12 @@ async function offerHarnessHook(): Promise<void> {
     ],
   }));
 
+  // On update, a level already in harness/config.json is the developer's: it
+  // is kept and recorded; the recorded answer applies to a file written now.
+  if (updating && choice !== "none" && fromLock.has("harness") && harnessConfigExisted) {
+    choice = (await currentEnforcement()) ?? choice;
+  }
+  resolved.harness = choice;
   if (choice === "none") {
     console.log(
       "\nSkipped the hook. Run `node harness/gate.mjs check` from a git pre-commit hook or CI to check the harness instead.\n",
@@ -1293,6 +1378,7 @@ async function offerHarnessHelpers(): Promise<void> {
       "Brief the agent on the harness run at each prompt, and check the format of issues it saves through an issue tracker? Adds a UserPromptSubmit and a PreToolUse hook; neither blocks.",
     default: true,
   }));
+  resolved.harnessHelpers = enable;
   if (!enable) return;
   await addHook("UserPromptSubmit", briefHookCommand, undefined, "harness brief");
   await addPreToolUseHook(issueHookCommand, "mcp__.*__(save_issue|create_issue|update_issue)", "issue format");
@@ -1307,6 +1393,7 @@ async function offerChecksHook(): Promise<void> {
       "Refuse to open a pull request from a commit the checks have not passed? Adds a PreToolUse hook to .claude/settings.json.",
     default: true,
   }));
+  resolved.checks = enable;
 
   if (!enable) {
     console.log("\nSkipped the checks hook. Run `node checks/checks.mjs` from a git pre-push hook instead.\n");
@@ -1323,6 +1410,7 @@ async function offerWorktreeHook(): Promise<void> {
       "Assign the worktree slot (ports and database name) when a Claude Code session starts? Adds a SessionStart hook to .claude/settings.json.",
     default: true,
   }));
+  resolved.worktreeHook = enable;
 
   if (!enable) return;
   await addHook("SessionStart", worktreeHookCommand, undefined, "worktree slot");
@@ -1334,6 +1422,7 @@ async function offerGuardsHook(): Promise<void> {
       "Turn the guards on in Claude Code? Adds a PreToolUse hook to .claude/settings.json that blocks secrets, protected files, destructive commands, and commits to protected branches.",
     default: true,
   }));
+  resolved.guards = enable;
 
   if (!enable) {
     console.log("\nSkipped the guards hook. guards/guard.mjs reads the same hook JSON if you wire it into another tool.\n");
@@ -1360,6 +1449,8 @@ async function choosePlaywright(): Promise<boolean> {
       : "Use Playwright for pull request test steps and screenshots? (it is not configured yet)",
     default: true,
   }));
+
+  resolved.playwright = usesPlaywright;
 
   if (usesPlaywright && !configured) {
     console.log(
@@ -1397,6 +1488,7 @@ async function chooseAgentTools(): Promise<AgentTool[]> {
     })),
   }));
 
+  resolved.agents = selectedValues;
   return agentTools.filter((tool) => selectedValues.includes(tool.value));
 }
 
@@ -1407,6 +1499,7 @@ async function generateKitCommands(listedSkills: Skill[]): Promise<{ path: strin
   const tools = options.commands
     ? commandTools.filter((tool) => options.commands!.includes(tool.value))
     : await detectCommandTools(projectDirectory);
+  if (options.commands !== undefined) resolved.commands = options.commands;
   const groups = listedSkills.map((skill) => skill.value);
   const files = generateCommandFiles(tools, groups);
 
@@ -1509,6 +1602,96 @@ async function runDoctor(args: string[]): Promise<number> {
   }
 }
 
+type AnswerSpec = { key: string; group: string | null; valid: (value: unknown) => boolean; optional?: boolean };
+const isBoolean = (value: unknown) => typeof value === "boolean";
+const namesFrom = (known: string[]) => (value: unknown) =>
+  Array.isArray(value) && value.every((item) => typeof item === "string" && known.includes(item));
+
+// The answers `update` takes from the lock. `group` is the group whose
+// installation makes the installer ask the question; null means always.
+const answerSpecs: AnswerSpec[] = [
+  { key: "playwright", group: "pull-request", valid: isBoolean },
+  { key: "agents", group: "scrum", valid: namesFrom(agentTools.map((tool) => tool.value)) },
+  { key: "harness", group: "harness", valid: (value) => value === "warn" || value === "block" || value === "none" },
+  { key: "harnessHelpers", group: "harness", valid: isBoolean },
+  { key: "updateNotice", group: "kit-updates", valid: isBoolean },
+  { key: "checks", group: "checks", valid: isBoolean },
+  { key: "worktreeHook", group: "worktrees", valid: isBoolean },
+  { key: "guards", group: "guards", valid: isBoolean },
+  { key: "mcp", group: null, valid: namesFrom(mcpClients.map((client) => client.value)) },
+  { key: "commands", group: null, valid: namesFrom(commandTools.map((tool) => tool.value)), optional: true },
+];
+
+// Puts the recorded answers where a flag would be, unless a flag was given.
+// Returns the questions that will take their default, because the lock has no
+// usable answer for them (ADR-0003, FR-009).
+function applyRecordedAnswers(recorded: Record<string, unknown> | undefined, groups: string[]): string[] {
+  const unrecorded: string[] = [];
+  const target = options as unknown as Record<string, unknown>;
+  for (const spec of answerSpecs) {
+    if (target[spec.key] !== undefined) continue;
+    const asked = spec.group === null || groups.includes(spec.group);
+    const value = recorded?.[spec.key];
+    if (value !== undefined && spec.valid(value)) {
+      target[spec.key] = value;
+      fromLock.add(spec.key);
+      continue;
+    }
+    if (value !== undefined) console.log(`\nThe recorded answer for ${spec.key} is not valid, so it was ignored.`);
+    if (asked && !spec.optional) unrecorded.push(spec.key);
+  }
+  return unrecorded;
+}
+
+// `skills-code-kit update` repeats the install the lock describes with this
+// kit's templates: the same groups, the recorded answers, no questions.
+// Exit 0 when it finished, 2 when it could not run.
+async function runUpdate(args: string[]): Promise<number> {
+  options = parseInstallOptions(args);
+  if (options.groups) {
+    throw new UsageError("update repeats the groups already installed. To add or remove a group, run `npx skills-code-kit install --groups a,b`.");
+  }
+
+  try {
+    const lock = await readLock(projectDirectory);
+    if (!lock) {
+      console.error(`update: no install found (${lockFile}). Run \`npx skills-code-kit\` to install the kit.`);
+      return 2;
+    }
+    if (!Array.isArray(lock.groups)) {
+      console.error("update: this install did not record its groups (a kit older than 1.3.1 wrote it). Run `npx skills-code-kit install --groups a,b` with the groups you want.");
+      return 2;
+    }
+    const running = await packageVersion();
+    if (compareVersions(lock.version, running) > 0) {
+      console.error(`update: this project was installed by skills-code-kit ${lock.version}, which is newer than the ${running} that is running. Run \`npx skills-code-kit@latest update\`.`);
+      return 2;
+    }
+
+    const known = lock.groups.filter((value) => skills.some((skill) => skill.value === value));
+    for (const group of lock.groups.filter((value) => !known.includes(value))) {
+      console.log(`The group ${group} is no longer in this kit, so it was skipped.`);
+    }
+    if (known.length === 0) {
+      console.error("update: none of the installed groups is in this kit. Run `npx skills-code-kit install --groups a,b`.");
+      return 2;
+    }
+
+    updating = true;
+    console.log(`\nUpdating skills-code-kit in ${projectDirectory}: installed ${lock.version}, running ${running}.`);
+    const unrecorded = applyRecordedAnswers(lock.answers, known);
+    if (unrecorded.length > 0) {
+      console.log(`\nNo recorded answer for: ${unrecorded.join(", ")}. Used the default for each.`);
+    }
+    options = { ...options, yes: true, groups: known };
+    await installSkills(withRequiredSkills(skills.filter((skill) => known.includes(skill.value))));
+    return 0;
+  } catch (error) {
+    console.error(`update: ${error instanceof Error ? error.message : String(error)}`);
+    return 2;
+  }
+}
+
 // `skills-code-kit verify` reports installed files that were edited, deleted,
 // or have a newer template, using .skills-code-kit/lock.json.
 async function runVerify(): Promise<number> {
@@ -1568,6 +1751,11 @@ async function run(): Promise<void> {
     return;
   }
 
+  if (command === "update") {
+    process.exitCode = await runUpdate(args);
+    return;
+  }
+
   if (command === "mcp") {
     const { startMcpServer } = await import("./mcp.js");
     await startMcpServer(args, await packageVersion());
@@ -1579,6 +1767,7 @@ async function run(): Promise<void> {
   }
 
   options = parseInstallOptions(args);
+  if (options.dryRun) throw new UsageError("--dry-run is an option of update: `npx skills-code-kit update --dry-run`.");
   await main();
 }
 

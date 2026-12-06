@@ -40,6 +40,8 @@ After one command, the project's `AGENTS.md` states what the project is built wi
 - The machine-readable profile lives in `.skills-code-kit/profile.json`, beside the lock (user, 2026-12-06).
 - The installer writes detected test, lint, and type-check commands into `checks/config.json` only after the user confirms (user, 2026-12-06).
 - First release detects the JavaScript and TypeScript, Python, and Java ecosystems (user, 2026-12-06).
+- `update` repeats the install with the answers recorded in the lock ([ADR-0003](../../adr/0003-install-answers-recorded-in-the-lock.md)), offers `--dry-run`, applies the running kit's version without the network, and refreshes the profile (user, 2026-12-06). Specified in [update-command](../update-command/SpecifyRequirements.md).
+- `audit` does not run the installed `tools/context-audit.mjs`; it names the command and summarizes a recorded result only if one exists, so the kit runs no project code (user, 2026-12-06). Its specification follows `update`.
 
 ## Open Questions
 

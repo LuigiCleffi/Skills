@@ -769,6 +769,16 @@ npx skills-code-kit doctor
 
 The **kit health** report checks that the install lock exists, every installed file is present, every Claude Code hook the install added is still in `.claude/settings.json`, every installed JSON file parses, and says whether the kit you installed is older than the one you ran. Each problem comes with the command that fixes it. It only reads, and it never uses the network. It exits 0 when healthy, 1 when a check failed, and 2 when there is no install to check; `--json` prints the same for an agent. (The `tools/doctor.mjs` that some projects install checks the machine, not the kit.)
 
+To bring the installed groups up to the kit version you ran:
+
+```bash
+npx skills-code-kit@latest update
+```
+
+`update` repeats the install recorded in `.skills-code-kit/lock.json`: the same groups, and the answers you gave (agents, harness level, which hooks you accepted or declined, MCP clients), so it asks nothing and works in CI. Files nobody edited are updated; files you edited are kept and listed, and `--overwrite` replaces them. It refreshes the Detected Project block as the install does, and it keeps a harness level you changed by hand in `harness/config.json`. Add a flag such as `--no-guards` to change one answer; the new answer is recorded. A lock written before answers were recorded still works: `update` uses the defaults for the questions it has no answer for and names them.
+
+`update --dry-run` lists the files that would be installed, updated, or kept and writes nothing (hooks and MCP registrations are not previewed). `update` does not add or remove a group (`install --groups` does), does not remove files or hooks, and does not fetch anything: use `@latest` to run the newest kit. It exits 0 when it finishes, and 2 when it cannot run (no install, a lock from a newer kit).
+
 ## Repository structure
 
 The repository separates its working instruction documents from the templates distributed through npm.
