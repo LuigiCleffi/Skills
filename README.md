@@ -839,7 +839,11 @@ The repository separates its working instruction documents from the templates di
 | `bin/mcp.ts` | The optional MCP server (`skills-code-kit mcp`): gate, rule, and harness tools, workflow prompts, and gate resources. |
 | `bin/gates.ts`, `bin/rules.ts`, `bin/harnessRuns.ts`, `bin/markdown.ts` | What the MCP tools do: consult the gates, capture rules, and run the harness, over the Markdown records. |
 | `bin/mcpConfig.ts` | Registers the MCP server in each AI tool's configuration. |
-| `bin/lock.ts` | The install lock (`.skills-code-kit/lock.json`) and `skills-code-kit verify`. |
+| `bin/lock.ts` | The install lock (`.skills-code-kit/lock.json`), its recorded hooks and answers, and `skills-code-kit verify`. |
+| `bin/profile.ts` | Project profile detection from manifest and configuration files, with evidence, and the suggested checks. |
+| `bin/doctor.ts` | `skills-code-kit doctor`: kit health. |
+| `bin/audit.ts` | `skills-code-kit audit`: the profile with drift, the gates and their configuration, kit health, and startup context. |
+| `bin/hooks.ts`, `bin/checksConfig.ts` | The hook commands the installer adds, and what counts as a chosen check, shared by the installer and `audit`. |
 | `dist/cli.js` | Compiled executable invoked by npm. |
 | `templates/` | Instruction files distributed to users. |
 | `templates/DBA/` | Database skills, one folder per engine. `Oracle/` and `PostgreSQL/` each hold one skill per chapter of their book. |

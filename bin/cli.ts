@@ -1546,7 +1546,11 @@ async function writeProfile(profile: Profile, chosen: { block: string; kept: boo
   const onDisk = extractBlock(await readFile(path.join(projectDirectory, "AGENTS.md"), "utf8").catch(() => ""));
   const generated = !chosen.kept && onDisk === chosen.block ? chosen.block : null;
   await mkdir(path.join(projectDirectory, path.dirname(profileFile)), { recursive: true });
-  await writeFile(path.join(projectDirectory, profileFile), profileJson(profile, generated, stored?.blockSha256), "utf8");
+  // The facts stay those of the block the kit wrote: when it left AGENTS.md alone
+  // (an edited block or file), profile.json keeps the facts it had, so the audit
+  // can tell that the project has moved on.
+  const facts = generated === null && Array.isArray(stored?.facts) ? stored.facts : profile.facts;
+  await writeFile(path.join(projectDirectory, profileFile), profileJson({ ...profile, facts }, generated, stored?.blockSha256), "utf8");
 }
 
 async function offerSuggestedChecks(profile: Profile): Promise<void> {

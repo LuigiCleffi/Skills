@@ -6,7 +6,7 @@
 
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
-import { chosenCommands, type CheckEntry } from "./checksConfig.js";
+import { chosenCommands } from "./checksConfig.js";
 import { healthLines, kitHealth, type HealthCheck } from "./doctor.js";
 import { checksHookCommand, guardsHookCommand, harnessHookCommand } from "./hooks.js";
 import { lockFile, readLock, rawHash, type Lock } from "./lock.js";
@@ -26,6 +26,10 @@ export type AuditReport = {
 const settingsFile = ".claude/settings.json";
 const contextTool = "tools/context-audit.mjs";
 const factKey = (fact: Fact) => `${fact.category}|${fact.name}|${fact.folder}`;
+const isFact = (value: unknown): value is Fact => {
+  const fact = value as Partial<Fact> | null;
+  return typeof fact === "object" && fact !== null && [fact.category, fact.name, fact.folder].every((part) => typeof part === "string");
+};
 
 async function readJson(projectDirectory: string, file: string): Promise<Record<string, unknown> | null> {
   try {
@@ -61,7 +65,7 @@ async function blockStatus(projectDirectory: string, recordedHash: string | unde
 async function profileSection(projectDirectory: string): Promise<AuditReport["profile"]> {
   const detected = await detectProfile(projectDirectory);
   const stored = await readStoredProfile(projectDirectory);
-  const recorded = Array.isArray(stored?.facts) ? stored.facts : null;
+  const recorded = Array.isArray(stored?.facts) ? stored.facts.filter(isFact) : null;
   const recordedKeys = new Set((recorded ?? []).map(factKey));
   const detectedKeys = new Set(detected.facts.map(factKey));
   return {
@@ -103,7 +107,7 @@ const gateSpecs: GateSpec[] = [
     hook: harnessHookCommand,
     configFile: "harness/config.json",
     wiredFix: "npx skills-code-kit update --harness warn (or run `node harness/gate.mjs check` from a git hook or CI)",
-    configure: (config) => ({ configuration: { enforce: config.enforce ?? null }, todo: [] }),
+    configure: (config) => ({ configuration: { enforce: typeof config.enforce === "string" ? config.enforce : "not set" }, todo: [] }),
   },
   {
     name: "guards",
@@ -134,8 +138,10 @@ const gateSpecs: GateSpec[] = [
     configFile: "checks/config.json",
     wiredFix: "npx skills-code-kit update --checks",
     configure: (config) => {
-      const commands = chosenCommands(config as { checks?: CheckEntry[] });
-      return { configuration: { commands }, todo: commands === 0 ? ["checks: the commands that prove a change"] : [] };
+      const commands = chosenCommands(config);
+      const misshapen = config.checks !== undefined && !Array.isArray(config.checks);
+      const todo = misshapen ? ["checks must be a list of commands"] : commands === 0 ? ["checks: the commands that prove a change"] : [];
+      return { configuration: { commands }, todo };
     },
   },
 ];
@@ -211,7 +217,7 @@ export function auditText(report: AuditReport): string[] {
   } else if (profile.drift.added.length + profile.drift.removed.length > 0) {
     if (profile.drift.added.length > 0) lines.push(`  new since install: ${profile.drift.added.map((fact) => fact.name).join(", ")}`);
     if (profile.drift.removed.length > 0) lines.push(`  no longer found: ${profile.drift.removed.map((fact) => fact.name).join(", ")}`);
-    lines.push("      fix: npx skills-code-kit update");
+    lines.push("      fix: npx skills-code-kit update (the kit keeps an AGENTS.md you edited: add the lines yourself, or run npx skills-code-kit update --overwrite)");
   }
   lines.push(`  ${blockText[profile.block]}`, "", "Gates");
   for (const gate of report.gates) lines.push(...gateLines(gate));

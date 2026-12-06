@@ -9,9 +9,10 @@ const isPlaceholder = (checks: CheckEntry[]) =>
   checks.length === 1 && checks[0].name === placeholder.name && checks[0].command === placeholder.command;
 
 // The number of commands somebody chose: the placeholder alone counts as none.
-export function chosenCommands(config: { checks?: CheckEntry[] }): number {
-  const checks = config.checks ?? [];
+export function chosenCommands(config: { checks?: unknown }): number {
+  const checks = config.checks;
+  if (!Array.isArray(checks)) return 0;
   return isPlaceholder(checks) ? 0 : checks.length;
 }
 
-export const checksUnconfigured = (config: { checks?: CheckEntry[] }): boolean => chosenCommands(config) === 0;
+export const checksUnconfigured = (config: { checks?: unknown }): boolean => chosenCommands(config) === 0;

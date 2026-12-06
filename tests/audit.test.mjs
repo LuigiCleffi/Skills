@@ -182,6 +182,60 @@ describe("profile drift", () => {
   });
 });
 
+describe("a block the kit did not write", () => {
+  it("is not reported as current when the file was kept and the project changed", () => {
+    const project = installed();
+    write(project, "AGENTS.md", `${read(project, "AGENTS.md")}\nMy own rules.\n`);
+    write(project, "package.json", { dependencies: { next: "15", express: "5" }, devDependencies: { vitest: "2", eslint: "9" } });
+    assert.equal(kit(project, "update").code, 0);
+    const result = kit(project, "audit");
+    assert.match(result.stdout, /new since install: Express/);
+    assert.doesNotMatch(read(project, "AGENTS.md"), /Express/);
+  });
+
+  it("is reported as edited, and the fix says how to replace it, when it was kept", () => {
+    const project = installed();
+    write(project, "AGENTS.md", read(project, "AGENTS.md").replace("**Next.js** (framework)", "**Next.js** (framework, mine)"));
+    write(project, "package.json", { dependencies: { next: "15", express: "5" }, devDependencies: { vitest: "2", eslint: "9" } });
+    kit(project, "update");
+    const result = kit(project, "audit");
+    assert.match(result.stdout, /edited by you/);
+    assert.match(result.stdout, /new since install: Express/);
+    assert.match(result.stdout, /update --overwrite/);
+  });
+});
+
+describe("files with an odd shape", () => {
+  it("ignores a damaged entry in profile.json and still reports", () => {
+    const project = installed();
+    write(project, ".skills-code-kit/profile.json", { facts: [null, 3, { category: "framework", name: "Next.js", folder: ".", evidence: "package.json" }] });
+    const result = kit(project, "audit");
+    assert.equal(result.code, 0, result.out);
+    assert.match(result.stdout, /new since install: .*Vitest/);
+  });
+
+  it("treats a profile.json whose facts are not a list as no record", () => {
+    const project = installed();
+    write(project, ".skills-code-kit/profile.json", { facts: "none" });
+    assert.match(kit(project, "audit").stdout, /no record to compare with/);
+  });
+
+  it("counts zero commands, and says so, when checks is not a list", () => {
+    const project = installed();
+    write(project, "checks/config.json", { checks: "npm test" });
+    const result = kit(project, "audit");
+    assert.match(result.stdout, /commands: 0/);
+    assert.doesNotMatch(result.stdout, /undefined|null/);
+    assert.match(result.stdout, /checks must be a list/);
+  });
+
+  it("says the harness level is not set instead of printing null", () => {
+    const project = installed();
+    write(project, "harness/config.json", {});
+    assert.match(kit(project, "audit").stdout, /enforce: not set/);
+  });
+});
+
 describe("audit and kit health", () => {
   it("shows the failure with its fix and exits 1, with every section printed", () => {
     const project = installed();
@@ -216,6 +270,34 @@ describe("audit --json", () => {
     assert.deepEqual(report.context, { installed: true, command: "node tools/context-audit.mjs" });
     const text = kit(project, "audit").stdout;
     for (const fact of report.profile.facts) assert.ok(text.includes(`${fact.name} (${fact.category}): ${fact.evidence}`), fact.name);
+  });
+
+  it("holds the fix, the file, and what to configure for a gate that is not on", () => {
+    const project = nextProject();
+    install(project, "--no-guards");
+    const report = JSON.parse(kit(project, "audit", "--json").stdout);
+    const guards = report.gates.find((gate) => gate.name === "guards");
+    assert.equal(guards.status, "installed, not wired into Claude Code");
+    assert.equal(guards.file, "guards/config.json");
+    assert.equal(guards.fix, "npx skills-code-kit update --guards");
+    assert.equal(guards.todo.length, 3);
+  });
+
+  it("holds the status and the fix of a group that is not installed", () => {
+    const project = nextProject();
+    kit(project, "install", "--groups", "guards,harness", "--yes", "--agents", "none", "--commands", "none");
+    const checks = JSON.parse(kit(project, "audit", "--json").stdout).gates.find((gate) => gate.name === "checks");
+    assert.deepEqual(checks, { name: "checks", status: "not installed", file: "checks/config.json", configuration: {}, fix: "npx skills-code-kit install --groups checks" });
+  });
+
+  it("holds no drift record, and the unreadable file of a gate", () => {
+    const project = installed();
+    rmSync(path.join(project, ".skills-code-kit/profile.json"));
+    rmSync(path.join(project, "guards/config.json"));
+    const report = JSON.parse(kit(project, "audit", "--json").stdout);
+    assert.deepEqual(report.profile.drift, { added: [], removed: null });
+    assert.equal(report.profile.block, "unknown");
+    assert.match(report.gates.find((gate) => gate.name === "guards").configuration.unreadable, /guards\/config\.json/);
   });
 
   it("still prints the object when a check failed, and exits 1", () => {
