@@ -19,7 +19,9 @@ import {
   generateAgentFiles,
 } from "./agents.js";
 import { commandTools, detectCommandTools, generateCommandFiles } from "./commands.js";
-import { classify, hashContent, hashFile, readLock, verifyProject, writeLock } from "./lock.js";
+import { classify, hashContent, hashFile, rawHash, readLock, recordHook, verifyProject, writeLock } from "./lock.js";
+import { runKitHealth } from "./doctor.js";
+import { blockToWrite, detectProfile, extractBlock, profileBlock, profileFile, profileJson, readStoredProfile, suggestChecks, type Profile, type SuggestedCheck } from "./profile.js";
 import { detectLanguages, languagesSection, type DetectedLanguage } from "./languages.js";
 import { detectMcpClients, mcpClients, registerMcpServer } from "./mcpConfig.js";
 
@@ -56,6 +58,7 @@ type InstallOptions = {
   harness?: "warn" | "block" | "none";
   guards?: boolean;
   checks?: boolean;
+  suggestChecks?: boolean;
   worktreeHook?: boolean;
   harnessHelpers?: boolean;
   updateNotice?: boolean;
@@ -71,6 +74,7 @@ Commands:
   install          Install instruction groups into this project (default)
   list             List the instruction groups and what each requires
   verify           Report installed files changed, deleted, or outdated since install
+  doctor           Report kit health: lock, installed files, hooks, configuration files, version (--json for an agent)
   mcp              Serve the MCP server over stdio
   help             Show this help
 
@@ -92,6 +96,9 @@ Install options (each one answers its question; the rest are asked):
                                    Brief the agent on the run at each prompt, and check
                                    the format of issues it saves through a tracker's MCP
   --checks / --no-checks           The hook that refuses a pull request from an unchecked commit
+  --suggest-checks / --no-suggest-checks
+                                   Write the test, lint, and type-check commands found in the project
+                                   to checks/config.json (under --yes they are printed, not written)
   --update-notice / --no-update-notice
                                    Say at session start when a newer kit is out
   --worktree-hook / --no-worktree-hook
@@ -137,6 +144,8 @@ function parseInstallOptions(args: string[]): InstallOptions {
       "no-guards": { type: "boolean" },
       checks: { type: "boolean" },
       "no-checks": { type: "boolean" },
+      "suggest-checks": { type: "boolean" },
+      "no-suggest-checks": { type: "boolean" },
       "worktree-hook": { type: "boolean" },
       "harness-helpers": { type: "boolean" },
       "update-notice": { type: "boolean" },
@@ -176,6 +185,7 @@ function parseInstallOptions(args: string[]): InstallOptions {
     harness: harness as InstallOptions["harness"],
     guards: flag(values.guards, values["no-guards"]),
     checks: flag(values.checks, values["no-checks"]),
+    suggestChecks: flag(values["suggest-checks"], values["no-suggest-checks"]),
     worktreeHook: flag(values["worktree-hook"], values["no-worktree-hook"]),
     harnessHelpers: flag(values["harness-helpers"], values["no-harness-helpers"]),
     updateNotice: flag(values["update-notice"], values["no-update-notice"]),
@@ -648,6 +658,7 @@ function generateAgentsMd(
   selectedSkills: Skill[],
   usesPlaywright: boolean,
   languages: DetectedLanguage[],
+  profile: string,
 ): string {
   const sections = selectedSkills.map((skill) => {
     const links = skill.files
@@ -781,7 +792,7 @@ Use them to guide implementation, code reviews, testing, and planning.
 
 ${sections.join("\n\n")}
 
-${languagesSection(languages)}${workflowSection}${harnessSection}${knowledgeSection}${adrSection}${pullRequestSection}${worktreeSection}${rulesSection}## Working Rules
+${languagesSection(languages)}${profile}${workflowSection}${harnessSection}${knowledgeSection}${adrSection}${pullRequestSection}${worktreeSection}${rulesSection}## Working Rules
 
 1. Understand the existing codebase and architecture before making changes.
 2. Read the relevant instruction files before starting a task.
@@ -885,7 +896,11 @@ async function installFiles(
     const state = states.get(file);
     const content = incoming.get(file) as Buffer;
 
-    if (state === "same") {
+    // The lock ignores the detected-project block, so only --overwrite
+    // replaces a block that differs from the generated one.
+    const differsInBlock =
+      state === "same" && options.overwrite && rawHash(content) !== rawHash((await readFile(path.join(projectDirectory, file))));
+    if (state === "same" && !differsInBlock) {
       upToDate.push(file);
       lockedFiles[file] = hashContent(content);
       continue;
@@ -902,7 +917,7 @@ async function installFiles(
     (state === "new" ? installed : updated).push(file);
   }
 
-  await writeLock(projectDirectory, { version: await packageVersion(), groups, files: lockedFiles });
+  await writeLock(projectDirectory, { version: await packageVersion(), groups, hooks: lock?.hooks, files: lockedFiles });
 
   console.log("\nInstallation finished.");
   printList("Installed files:", installed, "✓");
@@ -1013,8 +1028,19 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
 
   // AGENTS.md is always generated to provide an entry point to the
   // instruction files selected by the developer.
+  const profile = await detectProfileSafely();
+  const freshBlock = profile ? profileBlock(profile) : null;
+  const chosen = freshBlock
+    ? await blockToWrite(projectDirectory, options.overwrite ? null : freshBlock, freshBlock)
+    : null;
+  if (chosen?.kept) {
+    console.log("\nThe Detected Project block in AGENTS.md was edited, so it was kept. Run with --overwrite to replace it.");
+  }
   const generatedFiles = new Map([
-    ["AGENTS.md", generateAgentsMd(listedSkills, usesPlaywright, await detectLanguages(projectDirectory))],
+    [
+      "AGENTS.md",
+      generateAgentsMd(listedSkills, usesPlaywright, await detectLanguages(projectDirectory), chosen ? `${chosen.block}\n\n` : ""),
+    ],
   ]);
 
   if (selectedSkills.some((skill) => skill.value === "scrum")) {
@@ -1049,6 +1075,11 @@ async function installSkills(selectedSkills: Skill[]): Promise<void> {
   }
 
   await installFiles(filesToInstall, generatedFiles, listedSkills.map((skill) => skill.value));
+
+  if (profile && chosen) {
+    await writeProfile(profile, chosen);
+    if (listedSkills.some((skill) => skill.value === "checks")) await offerSuggestedChecks(profile);
+  }
 
   if (selectedSkills.some((skill) => skill.value === "harness")) {
     await offerHarnessHook();
@@ -1160,6 +1191,7 @@ async function addHook(event: string, command: string, matcher: string | undefin
   );
 
   if (installed) {
+    await recordHook(projectDirectory, { event, command });
     console.log(`\nThe ${name} hook is already in .claude/settings.json.\n`);
     return;
   }
@@ -1171,6 +1203,7 @@ async function addHook(event: string, command: string, matcher: string | undefin
 
   await mkdir(path.dirname(settingsPath), { recursive: true });
   await writeFile(settingsPath, `${JSON.stringify(settings, null, 2)}\n`, "utf8");
+  await recordHook(projectDirectory, { event, command });
   console.log(`\n✓ Added the ${name} hook to .claude/settings.json\n`);
 }
 
@@ -1411,6 +1444,76 @@ async function generateScrumAgentFiles(): Promise<
   return files;
 }
 
+// Detection must never stop an install: on an unexpected error the install
+// goes on without a profile and says so.
+async function detectProfileSafely(): Promise<Profile | null> {
+  try {
+    const profile = await detectProfile(projectDirectory);
+    for (const warning of profile.warnings) console.log(`\n${warning}`);
+    return profile;
+  } catch (error) {
+    console.log(`\nThe project could not be profiled (${error instanceof Error ? error.message : String(error)}), so AGENTS.md has no Detected Project block.`);
+    return null;
+  }
+}
+
+// Records the facts for tools, and the hash of the block the kit generated so
+// the next run can tell the developer's edit from its own output.
+async function writeProfile(profile: Profile, chosen: { block: string; kept: boolean }): Promise<void> {
+  const stored = await readStoredProfile(projectDirectory);
+  const onDisk = extractBlock(await readFile(path.join(projectDirectory, "AGENTS.md"), "utf8").catch(() => ""));
+  const generated = !chosen.kept && onDisk === chosen.block ? chosen.block : null;
+  await mkdir(path.join(projectDirectory, path.dirname(profileFile)), { recursive: true });
+  await writeFile(path.join(projectDirectory, profileFile), profileJson(profile, generated, stored?.blockSha256), "utf8");
+}
+
+const shippedChecks = [{ name: "tests", command: "npm test" }];
+
+// An empty list or the shipped placeholder means nobody has chosen the checks yet.
+function checksUnconfigured(config: { checks?: { name?: string; command?: string }[] }): boolean {
+  const checks = config.checks ?? [];
+  return checks.length === 0 || (checks.length === 1 && checks[0].name === shippedChecks[0].name && checks[0].command === shippedChecks[0].command);
+}
+
+async function offerSuggestedChecks(profile: Profile): Promise<void> {
+  const configPath = path.join(projectDirectory, "checks", "config.json");
+  let config: { checks?: SuggestedCheck[] } & Record<string, unknown>;
+  try {
+    config = JSON.parse(await readFile(configPath, "utf8"));
+  } catch {
+    return;
+  }
+  if (!checksUnconfigured(config)) return;
+
+  const suggestions = await suggestChecks(projectDirectory, profile);
+  if (suggestions.length === 0) return;
+
+  console.log("\nChecks found in the project:");
+  for (const check of suggestions) console.log(`  - ${check.name}: ${check.command}`);
+
+  const write = await answer("--suggest-checks or --no-suggest-checks", options.suggestChecks, () => false, () => confirm({
+    message: "Write these to checks/config.json as the commands that prove a change?",
+    default: true,
+  }));
+  if (!write) {
+    console.log("Left checks/config.json as it was. Add the ones you want under \"checks\".\n");
+    return;
+  }
+  await writeFile(configPath, `${JSON.stringify({ ...config, checks: suggestions }, null, 2)}\n`, "utf8");
+  console.log("Wrote them to checks/config.json.\n");
+}
+
+// `skills-code-kit doctor` reports whether the kit is installed correctly.
+// An unexpected error exits 2, never 1: 1 means the checks found a problem.
+async function runDoctor(args: string[]): Promise<number> {
+  try {
+    return await runKitHealth(projectDirectory, await packageVersion(), args.includes("--json"));
+  } catch (error) {
+    console.error(`doctor: ${error instanceof Error ? error.message : String(error)}`);
+    return 2;
+  }
+}
+
 // `skills-code-kit verify` reports installed files that were edited, deleted,
 // or have a newer template, using .skills-code-kit/lock.json.
 async function runVerify(): Promise<number> {
@@ -1462,6 +1565,11 @@ async function run(): Promise<void> {
 
   if (command === "verify") {
     process.exitCode = await runVerify();
+    return;
+  }
+
+  if (command === "doctor") {
+    process.exitCode = await runDoctor(args);
     return;
   }
 

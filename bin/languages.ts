@@ -71,7 +71,7 @@ async function languagesOf(folder: string): Promise<string[]> {
   return found;
 }
 
-async function candidateFolders(projectDirectory: string): Promise<string[]> {
+export async function candidateFolders(projectDirectory: string): Promise<string[]> {
   const { folders } = await entries(projectDirectory);
   const candidates = ["."];
   for (const name of folders) {

@@ -39,7 +39,7 @@ npx skills-code-kit install --groups dev,review,tdd,harness --yes
 ```
 
 - `--all` or `--groups a,b` picks the groups (`npx skills-code-kit list` shows them and what each requires).
-- `--harness warn|block|none`, `--harness-helpers` / `--no-harness-helpers`, `--update-notice` / `--no-update-notice`, `--guards` / `--no-guards`, `--checks` / `--no-checks`, `--worktree-hook` / `--no-worktree-hook`, `--playwright` / `--no-playwright`, `--agents claude,codex,opencode`, `--commands claude,opencode`, and `--mcp claude,codex,opencode` answer the other questions (`none` for an empty list).
+- `--harness warn|block|none`, `--harness-helpers` / `--no-harness-helpers`, `--update-notice` / `--no-update-notice`, `--guards` / `--no-guards`, `--checks` / `--no-checks`, `--suggest-checks` / `--no-suggest-checks`, `--worktree-hook` / `--no-worktree-hook`, `--playwright` / `--no-playwright`, `--agents claude,codex,opencode`, `--commands claude,opencode`, and `--mcp claude,codex,opencode` answer the other questions (`none` for an empty list).
 - Under `--yes` the defaults are: the harness hook warns, the harness helpers, guards, checks, worktree, and update notice hooks are on, Playwright only if it is configured, Scrum agents for the AI tools found in the project, no MCP server.
 - Files you edited since the last install are kept unless you add `--overwrite`.
 
@@ -705,6 +705,14 @@ With the Scrum team installed, the ceremonies run these stages instead: Backlog 
 
 The installer copies instruction templates into your project and generates an `AGENTS.md` file that acts as an entry point for the selected instructions.
 
+### What the installer detects
+
+The installer reads the project's manifest and configuration files (never running project code or using the network) and writes a **Detected Project** block into `AGENTS.md`: the framework, database access layer, test runner, linter, formatter, type checker, package manager, and continuous integration service, each with the file that proved it. It covers JavaScript and TypeScript, Python, and Java projects, and a tool it finds no file for is left out, not guessed. The same facts go to `.skills-code-kit/profile.json`.
+
+The block between the `skills-code-kit:profile` markers is yours to correct: a block you edited is kept when the installer runs again, and `--overwrite` replaces it.
+
+When the checks group is installed and `checks/config.json` still holds only the shipped placeholder, the installer lists the test, lint, and type-check commands it found (from `package.json` scripts, pytest, Ruff, mypy, Maven, or Gradle) and writes them after you confirm. Under `--yes` it only prints them; `--suggest-checks` writes them.
+
 No repository clone is required.
 
 ## The role of `AGENTS.md`
@@ -752,6 +760,14 @@ npx skills-code-kit verify
 ```
 
 It lists installed files that were edited or deleted (and exits with an error when there are any, for CI), and files whose template is newer in the version you ran.
+
+To check that the kit itself still works:
+
+```bash
+npx skills-code-kit doctor
+```
+
+The **kit health** report checks that the install lock exists, every installed file is present, every Claude Code hook the install added is still in `.claude/settings.json`, every installed JSON file parses, and says whether the kit you installed is older than the one you ran. Each problem comes with the command that fixes it. It only reads, and it never uses the network. It exits 0 when healthy, 1 when a check failed, and 2 when there is no install to check; `--json` prints the same for an agent. (The `tools/doctor.mjs` that some projects install checks the machine, not the kit.)
 
 ## Repository structure
 
