@@ -11,15 +11,30 @@ export const lockFile = ".skills-code-kit/lock.json";
 
 // groups: the instruction groups installed so far, so a rerun with fewer
 // groups keeps the others in AGENTS.md. Locks written before 1.3.1 lack it.
-export type Lock = { version: string; groups?: string[]; files: Record<string, string> };
+// hooks: the Claude Code hooks the installer added, so `doctor` checks only
+// those and not hooks the developer declined.
+export type RecordedHook = { event: string; command: string };
+// answers: what the developer chose at install, keyed by option name, so
+// `update` repeats the install without asking (ADR-0003).
+export type Answers = Record<string, unknown>;
+export type Lock = { version: string; groups?: string[]; hooks?: RecordedHook[]; answers?: Answers; files: Record<string, string> };
 
 // new: not in the project · same: already what would be installed ·
 // untouched: unchanged since the last install, safe to update ·
 // modified: changed by someone, or installed before the lock existed.
 export type FileState = "new" | "same" | "untouched" | "modified";
 
-export function hashContent(content: Buffer | string): string {
+export function rawHash(content: Buffer | string): string {
   return createHash("sha256").update(content).digest("hex");
+}
+
+// The detected-project block in AGENTS.md is the developer's to edit, so the
+// lock ignores what is inside its markers: an edit there is not a conflict.
+const profileBlockPattern = /<!-- skills-code-kit:profile:start -->[\s\S]*?<!-- skills-code-kit:profile:end -->/;
+
+export function hashContent(content: Buffer | string): string {
+  const text = Buffer.isBuffer(content) ? content.toString("utf8") : content;
+  return rawHash(profileBlockPattern.test(text) ? text.replace(profileBlockPattern, "<profile block>") : content);
 }
 
 export async function hashFile(file: string): Promise<string | null> {
@@ -39,12 +54,14 @@ export async function readLock(projectDirectory: string): Promise<Lock | null> {
   }
 }
 
+const sortedKeys = (values: Answers): Answers => Object.fromEntries(Object.entries(values).sort(([a], [b]) => a.localeCompare(b)));
+
 export async function writeLock(projectDirectory: string, lock: Lock): Promise<void> {
   const sorted = Object.fromEntries(Object.entries(lock.files).sort(([a], [b]) => a.localeCompare(b)));
   await mkdir(path.join(projectDirectory, path.dirname(lockFile)), { recursive: true });
   await writeFile(
     path.join(projectDirectory, lockFile),
-    `${JSON.stringify({ version: lock.version, groups: lock.groups ? [...lock.groups].sort() : undefined, files: sorted }, null, 2)}\n`,
+    `${JSON.stringify({ version: lock.version, groups: lock.groups ? [...lock.groups].sort() : undefined, hooks: lock.hooks, answers: lock.answers ? sortedKeys(lock.answers) : undefined, files: sorted }, null, 2)}\n`,
     "utf8",
   );
 }
@@ -82,4 +99,20 @@ export async function verifyProject(
   }
 
   return report;
+}
+
+// Remembers a hook the installer added or found already in place.
+export async function recordHook(projectDirectory: string, hook: RecordedHook): Promise<void> {
+  const lock = await readLock(projectDirectory);
+  if (!lock) return;
+  const hooks = lock.hooks ?? [];
+  if (hooks.some((known) => known.event === hook.event && known.command === hook.command)) return;
+  await writeLock(projectDirectory, { ...lock, hooks: [...hooks, hook] });
+}
+
+// Remembers the answers this run resolved, keeping those it did not ask again.
+export async function recordAnswers(projectDirectory: string, answers: Answers): Promise<void> {
+  const lock = await readLock(projectDirectory);
+  if (!lock) return;
+  await writeLock(projectDirectory, { ...lock, answers: { ...lock.answers, ...answers } });
 }

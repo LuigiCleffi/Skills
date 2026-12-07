@@ -12,7 +12,9 @@ describe("kit update notice", () => {
     assert.equal(update.compareVersions("1.6.0-beta.1", "1.6.0"), -1);
     assert.equal(update.updateMessage("1.5.0", "1.5.0"), null);
     assert.equal(update.updateMessage("1.6.0", "1.5.0"), null);
-    assert.match(update.updateMessage("1.4.0", "1.5.0", ["dev", "qa"]), /skills-code-kit 1\.5\.0 is out; this project has 1\.4\.0\..*npx skills-code-kit@1\.5\.0 install --groups dev,qa --yes/);
+    assert.match(update.updateMessage("1.4.0", "1.5.0", ["dev", "qa"]), /skills-code-kit 1\.5\.0 is out; this project has 1\.4\.0\..*npx skills-code-kit@1\.5\.0 update\b/);
+    assert.doesNotMatch(update.updateMessage("1.4.0", "1.5.0", ["dev", "qa"]), /--yes/);
+    assert.match(update.updateMessage("1.4.0", "1.5.0"), /npx skills-code-kit@1\.5\.0\b(?! update)/);
   });
 
   it("says nothing and lets the session start without a lock", () => {

@@ -39,7 +39,7 @@ npx skills-code-kit install --groups dev,review,tdd,harness --yes
 ```
 
 - `--all` or `--groups a,b` picks the groups (`npx skills-code-kit list` shows them and what each requires).
-- `--harness warn|block|none`, `--harness-helpers` / `--no-harness-helpers`, `--update-notice` / `--no-update-notice`, `--guards` / `--no-guards`, `--checks` / `--no-checks`, `--worktree-hook` / `--no-worktree-hook`, `--playwright` / `--no-playwright`, `--agents claude,codex,opencode`, `--commands claude,opencode`, and `--mcp claude,codex,opencode` answer the other questions (`none` for an empty list).
+- `--harness warn|block|none`, `--harness-helpers` / `--no-harness-helpers`, `--update-notice` / `--no-update-notice`, `--guards` / `--no-guards`, `--checks` / `--no-checks`, `--suggest-checks` / `--no-suggest-checks`, `--worktree-hook` / `--no-worktree-hook`, `--playwright` / `--no-playwright`, `--agents claude,codex,opencode`, `--commands claude,opencode`, and `--mcp claude,codex,opencode` answer the other questions (`none` for an empty list).
 - Under `--yes` the defaults are: the harness hook warns, the harness helpers, guards, checks, worktree, and update notice hooks are on, Playwright only if it is configured, Scrum agents for the AI tools found in the project, no MCP server.
 - Files you edited since the last install are kept unless you add `--overwrite`.
 
@@ -581,7 +581,7 @@ A Claude Code output style, `.claude/output-styles/plain-answers.md`, turned on 
 
 **Purpose:** Hear about a new version of the kit at the moment it matters: before the first request of a session.
 
-`tools/kit-update.mjs` runs as a Claude Code `SessionStart` hook (`--update-notice`, on by default). When a newer `skills-code-kit` is on npm than the version in `.skills-code-kit/lock.json`, it tells the agent, with the command that updates the same groups (`npx skills-code-kit@<new> install --groups <installed> --yes`). It asks npm at most once every 8 hours, never installs anything, and says nothing when offline. `node tools/kit-update.mjs --check` asks right away.
+`tools/kit-update.mjs` runs as a Claude Code `SessionStart` hook (`--update-notice`, on by default). When a newer `skills-code-kit` is on npm than the version in `.skills-code-kit/lock.json`, it tells the agent, with the command that updates the same groups (`npx skills-code-kit@<new> update`, which keeps the answers you gave at install). It asks npm at most once every 8 hours, never installs anything, and says nothing when offline. `node tools/kit-update.mjs --check` asks right away.
 
 **Installed files:** `tools/kit-update.mjs`.
 
@@ -705,6 +705,14 @@ With the Scrum team installed, the ceremonies run these stages instead: Backlog 
 
 The installer copies instruction templates into your project and generates an `AGENTS.md` file that acts as an entry point for the selected instructions.
 
+### What the installer detects
+
+The installer reads the project's manifest and configuration files (never running project code or using the network) and writes a **Detected Project** block into `AGENTS.md`: the framework, database access layer, test runner, linter, formatter, type checker, package manager, and continuous integration service, each with the file that proved it. It covers JavaScript and TypeScript, Python, and Java projects, a tool it finds no file for is left out, not guessed, and a folder or file whose name has characters other than letters, digits, `.`, `_`, `-`, `@`, and `+` is skipped with a warning. The same facts go to `.skills-code-kit/profile.json`.
+
+The block between the `skills-code-kit:profile` markers is yours to correct: a block you edited is kept when the installer runs again, and `--overwrite` replaces it.
+
+When the checks group is installed and `checks/config.json` still holds only the shipped placeholder, the installer lists the test, lint, and type-check commands it found (from `package.json` scripts, pytest, Ruff, mypy, Maven, or Gradle) and writes them after you confirm. Under `--yes` it only prints them; `--suggest-checks` writes them.
+
 No repository clone is required.
 
 ## The role of `AGENTS.md`
@@ -752,6 +760,32 @@ npx skills-code-kit verify
 ```
 
 It lists installed files that were edited or deleted (and exits with an error when there are any, for CI), and files whose template is newer in the version you ran.
+
+To check that the kit itself still works:
+
+```bash
+npx skills-code-kit doctor
+```
+
+The **kit health** report checks that the install lock exists, every installed file is present, every Claude Code hook the install added is still in `.claude/settings.json`, every installed JSON file parses, and says whether the kit you installed is older than the one you ran. Each problem comes with the command that fixes it. It only reads, and it never uses the network. It exits 0 when healthy, 1 when a check failed, and 2 when there is no install to check; `--json` prints the same for an agent. (The `tools/doctor.mjs` that some projects install checks the machine, not the kit.)
+
+To bring the installed groups up to the kit version you ran:
+
+```bash
+npx skills-code-kit@latest update
+```
+
+`update` repeats the install recorded in `.skills-code-kit/lock.json`: the same groups, and the answers you gave (agents, harness level, which hooks you accepted or declined, MCP clients), so it asks nothing and works in CI. Files nobody edited are updated; files you edited are kept and listed, and `--overwrite` replaces them. It refreshes the Detected Project block as the install does, and it keeps a harness level you changed by hand in `harness/config.json`. It does not set the output style again and does not list suggested checks; those stay install-time steps. Add a flag such as `--no-guards` to change one answer; the new answer is recorded. A lock written before answers were recorded still works: `update` uses the defaults for the questions it has no answer for and names them.
+
+`update --dry-run` lists the files that would be installed, updated, or kept and writes nothing (hooks and MCP registrations are not previewed). `update` does not add or remove a group (`install --groups` does), does not remove files or hooks, and does not fetch anything: use `@latest` to run the newest kit. It exits 0 when it finishes, and 2 when it cannot run (no install, a lock from a newer kit).
+
+To see where the project stands:
+
+```bash
+npx skills-code-kit audit
+```
+
+The report has four sections. **Project profile** lists what the project is built with, each fact with the file that shows it, what changed since the kit last recorded it (run `update` to refresh), and whether the Detected Project block in `AGENTS.md` still matches what the kit generated. **Gates** shows harness, guards, and checks: whether each is installed and wired into Claude Code, how it is configured (the harness level; the guards' protected paths, protected branches, and production markers; how many commands the checks run), and the file and key to edit for each empty list. An unconfigured gate is information, not a failure. **Kit health** is the `doctor` result. **Startup context** names `node tools/context-audit.mjs` when it is installed; `audit` does not run it. `audit` only reads: it writes nothing, uses no network, and runs no project code. It exits 0 when the report is printed and no health check failed, 1 when one failed, and 2 when there is no install; `--json` prints the same as one object for an agent.
 
 ## Repository structure
 
@@ -805,7 +839,11 @@ The repository separates its working instruction documents from the templates di
 | `bin/mcp.ts` | The optional MCP server (`skills-code-kit mcp`): gate, rule, and harness tools, workflow prompts, and gate resources. |
 | `bin/gates.ts`, `bin/rules.ts`, `bin/harnessRuns.ts`, `bin/markdown.ts` | What the MCP tools do: consult the gates, capture rules, and run the harness, over the Markdown records. |
 | `bin/mcpConfig.ts` | Registers the MCP server in each AI tool's configuration. |
-| `bin/lock.ts` | The install lock (`.skills-code-kit/lock.json`) and `skills-code-kit verify`. |
+| `bin/lock.ts` | The install lock (`.skills-code-kit/lock.json`), its recorded hooks and answers, and `skills-code-kit verify`. |
+| `bin/profile.ts` | Project profile detection from manifest and configuration files, with evidence, and the suggested checks. |
+| `bin/doctor.ts` | `skills-code-kit doctor`: kit health. |
+| `bin/audit.ts` | `skills-code-kit audit`: the profile with drift, the gates and their configuration, kit health, and startup context. |
+| `bin/hooks.ts`, `bin/checksConfig.ts` | The hook commands the installer adds, and what counts as a chosen check, shared by the installer and `audit`. |
 | `dist/cli.js` | Compiled executable invoked by npm. |
 | `templates/` | Instruction files distributed to users. |
 | `templates/DBA/` | Database skills, one folder per engine. `Oracle/` and `PostgreSQL/` each hold one skill per chapter of their book. |
