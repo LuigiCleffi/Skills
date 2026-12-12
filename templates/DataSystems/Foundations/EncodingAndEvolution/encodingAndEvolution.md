@@ -7,6 +7,33 @@ description: "How to encode data for storage and transport so that old and new c
 
 Assume that old and new versions of code and data run side by side, because rolling deploys, unupdated clients and years-old stored records make that true. Every change to an encoded format must keep backward compatibility (new code reads old data) and forward compatibility (old code reads new data), or it must be shipped as an explicitly versioned break.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Identify every reader and writer of the data**, including stored rows and clients you do not control, and note which deploys first.
+- **Choose text formats for humans and outside organizations, and schema-based binary formats** for volume, latency, or a precise contract; never decode untrusted input with a language-native deserializer.
+- **Evolve schemas only by the format's rules**: new fields get new tags or defaults, removed tags are reserved, and existing tags are never reused or changed.
+- **Run an automated compatibility check in CI** before merging any schema or API change.
+- **Preserve unknown fields** whenever a service rewrites records or republishes messages, and prove it with a round-trip test containing an extra field.
+- **Roll out readers before writers**, and use expand-contract across several releases for renames and type changes instead of rewriting every row at once.
+- **Treat remote calls as unreliable**, with timeouts, backoff retries only on idempotent operations, and a documented versioning scheme for breaking public API changes.
+- **For production migrations and backfills, get approval and run in batches** with progress tracking, keeping the old field written until the change is complete.
+
+### Red flags
+- Java `Serializable`, `pickle` or similar on data from the network or stored long-term.
+- Reusing or changing a Protobuf/Thrift tag; deleting a field without `reserved`.
+- Adding a required field, or an Avro field without a default, to a schema already in use.
+- 64-bit IDs sent as JSON numbers to JavaScript clients.
+- Model classes that drop unknown fields when re-saving a record or forwarding a message.
+- Code that assumes all stored records have the current shape.
+- One-shot full-table rewrite on production with no batching or rollback path.
+- RPC client code with no timeout, no retry policy, or retries on non-idempotent operations.
+- A breaking API change shipped without a new version or a deprecation period.
+- Producers and consumers deployed in lockstep because the message format is not compatible.
+
 ## Why compatibility is not optional
 
 - Server deploys roll node by node; mobile and desktop clients update whenever users let them; a database holds values written by every past version. Old and new readers and writers overlap.
@@ -148,18 +175,6 @@ Current note: Akka disables Java serialization by default since 2.6 and recommen
 5. Verify unknown fields survive read-modify-write in every service that rewrites records or republishes messages; add a test that round-trips a record containing an extra field.
 6. Order the rollout: readers that tolerate the new format first, writers second; for renames and type changes use expand-contract across several releases.
 7. For migrations and backfills on production data, confirm the environment, get approval, run in batches with progress tracking, and keep a revert plan (old field still written, old readers still working) until the change is complete.
-
-## Red flags
-- Java `Serializable`, `pickle` or similar on data from the network or stored long-term.
-- Reusing or changing a Protobuf/Thrift tag; deleting a field without `reserved`.
-- Adding a required field, or an Avro field without a default, to a schema already in use.
-- 64-bit IDs sent as JSON numbers to JavaScript clients.
-- Model classes that drop unknown fields when re-saving a record or forwarding a message.
-- Code that assumes all stored records have the current shape.
-- One-shot full-table rewrite on production with no batching or rollback path.
-- RPC client code with no timeout, no retry policy, or retries on non-idempotent operations.
-- A breaking API change shipped without a new version or a deprecation period.
-- Producers and consumers deployed in lockstep because the message format is not compatible.
 
 ## Related
 - `../ReliableScalableMaintainable/reliableScalableMaintainable.md` — evolvability as a maintainability goal.

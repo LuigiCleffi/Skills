@@ -7,6 +7,34 @@ description: How to choose and operate the core AWS building blocks a DevOps eng
 
 Most AWS workloads are assembled from the same few services: EC2 and EBS for compute, a VPC for the network, Route 53 for names and traffic steering, a managed database, and SNS/SQS to decouple tiers. Choose each by the workload's access pattern and failure model, define it in IaC rather than the console, and confirm the account, region and environment before running any command that creates, changes or deletes something.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Confirm the account, region, profile and environment** with `aws sts get-caller-identity` before any command that creates, changes or deletes a resource.
+- **Use federated, short-lived credentials through named CLI profiles**, never the root user or IAM users with long-lived access keys.
+- **Choose each service from the access pattern, availability target and budget**, write the choice down, and define it in IaC rather than the console.
+- **Match the EC2 purchase option to the load**: Savings Plans or Reserved for steady baselines, On-Demand for spiky work, Spot only for stateless, interruption-tolerant jobs.
+- **Build hardened golden AMIs and launch templates requiring IMDSv2**, keep user data short and idempotent, and fetch secrets at runtime through the instance role.
+- **Spread every tier across at least two AZs**, give each AZ its own NAT gateway, and reach AWS services from private subnets through VPC endpoints.
+- **Treat DNS, security group, database and deletion changes as production changes**: lower TTLs first, review the change, get approval, and keep the previous state to restore.
+- **Make SQS consumers idempotent**, with a dead-letter queue and a visibility timeout longer than processing, and enable RDS backups, encryption and deletion protection at creation.
+
+### Red flags
+
+- `0.0.0.0/0` on SSH, RDP or database ports; bastions with shared keys instead of Session Manager.
+- Private subnets reaching S3 or DynamoDB through NAT instead of endpoints.
+- A single NAT gateway serving all AZs in production.
+- Production data on instance store or burstable T instances.
+- Hard-coded AMI IDs, secrets in user data, IMDSv1 allowed.
+- Spot used for stateful work with no interruption handling.
+- RDS without backups, encryption or deletion protection; expecting a Multi-AZ instance standby to serve reads.
+- SQS consumers that are not idempotent, no DLQ, visibility timeout shorter than processing.
+- DNS cutovers with long TTLs and no rollback record set.
+- Overlapping CIDRs between VPCs and on-premises networks.
+
 ## Access: console and CLI
 
 - Never work as the root user. Use federated access (IAM Identity Center) and short-lived credentials; avoid IAM users with access keys, and never paste keys into chat, code or tickets.
@@ -137,19 +165,6 @@ Checks across cost optimization, performance, security, fault tolerance, service
 5. Apply through the pipeline; keep credentials in Secrets Manager or Parameter Store and roles, never in user data or repos.
 6. Verify: reachability from the intended sources only, health checks green, failover tested, alarms in place.
 7. Clean up test instances, AMIs, snapshots and Elastic IPs.
-
-## Red flags
-
-- `0.0.0.0/0` on SSH, RDP or database ports; bastions with shared keys instead of Session Manager.
-- Private subnets reaching S3 or DynamoDB through NAT instead of endpoints.
-- A single NAT gateway serving all AZs in production.
-- Production data on instance store or burstable T instances.
-- Hard-coded AMI IDs, secrets in user data, IMDSv1 allowed.
-- Spot used for stateful work with no interruption handling.
-- RDS without backups, encryption or deletion protection; expecting a Multi-AZ instance standby to serve reads.
-- SQS consumers that are not idempotent, no DLQ, visibility timeout shorter than processing.
-- DNS cutovers with long TTLs and no rollback record set.
-- Overlapping CIDRs between VPCs and on-premises networks.
 
 ## Related
 

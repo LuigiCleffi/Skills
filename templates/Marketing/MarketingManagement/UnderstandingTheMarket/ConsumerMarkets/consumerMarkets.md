@@ -7,6 +7,35 @@ description: "How individual consumers select, buy, use and dispose of offerings
 
 Before choosing tactics, understand how the target consumer thinks, feels and acts across the whole journey, from noticing a need to using and disposing of the product. Map which cultural, social and personal factors shape the need, what psychological processes filter your messages, and what happens at each of the five buying stages, then design the offering and communication to win at the stage where you are losing. Treat perception as the reality you must manage, and use what you learn about decision shortcuts to help people choose well, never to trick them.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Profile the target beyond demographics**: the cultural, social and personal factors behind the need, the buying roles, and any life-event triggers.
+- **Find the real need behind the stated one**, using interviews or projective techniques where motives are hidden, and separate needs, wants and demand.
+- **Map all five buying stages** with the sources, sets, risks and emotions at each, and find the stage where the brand loses buyers.
+- **Score your brand and rivals attribute by attribute**, then choose to redesign, correct beliefs about yourself, correct beliefs about rivals truthfully, or shift attribute weights.
+- **Fit the offering to existing attitudes rather than fight them**, and cut choice overload with a clear recommendation or fewer, simpler options.
+- **Pick the persuasion route by involvement**: evidence for motivated, able buyers, credible peripheral cues and tight distribution for low-involvement purchases.
+- **Relieve each type of perceived risk and reinforce the choice after purchase**, promising only what you can beat and tracking satisfaction, repurchase and consumption rate.
+- **Frame choices truthfully with defaults that serve the customer**, never using biases to sell something buyers would regret on reflection.
+
+### Red flags
+
+- Personas made of demographics only, with no needs, triggers, sources or buying roles.
+- Messaging that answers the stated need while the real need goes unaddressed.
+- A brand known by many but considered by few, and nobody has checked which stage loses them.
+- Campaigns trying to reverse entrenched attitudes when adapting the product would be cheaper.
+- Comparison pages that overload buyers with options and specs and no clear recommendation.
+- Big-ticket offers with no answer to functional, financial or social risk.
+- Overpromising in ads, followed by complaints and returns (expectation gap).
+- Low-involvement brands spending on rational argument while being out of stock at the shelf.
+- No postpurchase communication, no review or redress channel, no replacement reminders.
+- Framing that misleads: fake reference prices, hidden fees, invented scarcity or popularity, defaults that work against the buyer.
+- Marketing to people at vulnerable life moments in ways that exploit rather than help.
+
 ## The model of consumer behavior
 
 Marketing tactics (the seven Ts) and the market context (economic, technological, legal, political, sociocultural, physical) pass through two filters:
@@ -173,20 +202,6 @@ Add a header block: target consumer, cultural, social and personal factors, buyi
 6. Decide the persuasion route: central (evidence, specifics) for motivated, able buyers; credible peripheral cues for low-involvement buyers.
 7. Design risk relievers and postpurchase reinforcement; set satisfaction, repurchase and consumption-rate metrics.
 8. Review copy and choice architecture for framing; keep it truthful and in the customer's interest.
-
-## Red flags
-
-- Personas made of demographics only, with no needs, triggers, sources or buying roles.
-- Messaging that answers the stated need while the real need goes unaddressed.
-- A brand known by many but considered by few, and nobody has checked which stage loses them.
-- Campaigns trying to reverse entrenched attitudes when adapting the product would be cheaper.
-- Comparison pages that overload buyers with options and specs and no clear recommendation.
-- Big-ticket offers with no answer to functional, financial or social risk.
-- Overpromising in ads, followed by complaints and returns (expectation gap).
-- Low-involvement brands spending on rational argument while being out of stock at the shelf.
-- No postpurchase communication, no review or redress channel, no replacement reminders.
-- Framing that misleads: fake reference prices, hidden fees, invented scarcity or popularity, defaults that work against the buyer.
-- Marketing to people at vulnerable life moments in ways that exploit rather than help.
 
 ## Related
 

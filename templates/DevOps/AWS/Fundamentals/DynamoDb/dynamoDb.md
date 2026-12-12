@@ -9,6 +9,34 @@ Design DynamoDB tables from the access patterns, not from an entity diagram: lis
 
 Table deletion, capacity mode changes, index changes, restores and global table replica changes affect production data and cost: confirm account, region and environment, show the IaC diff or change set, get explicit approval, and know the restore path (PITR or backup) before you start.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Use DynamoDB only for known key-based access patterns**, choosing a relational store or exported analytics for ad hoc queries, joins, and cross-entity integrity.
+- **List every access pattern first, then design keys and indexes** so each one is a key lookup or a query, never a scan on a user request path.
+- **Choose high-cardinality partition keys with even traffic**, use sort keys for ranges and hierarchy, and shard keys for heavy time-series writes.
+- **Plan local secondary indexes at table creation**, project only the attributes each query needs, and keep global indexes provisioned for the table's write rate.
+- **Default to on-demand capacity**, switching to provisioned with auto scaling only for steady load you have measured.
+- **Guard writes with condition expressions or transactions**, retry unprocessed batch items with backoff, and store large blobs in object storage with a pointer.
+- **Grant least-privilege access per table and index**, restricting end users to their own items through federation and leading-key conditions.
+- **Define tables as code with encryption, point-in-time recovery, deletion protection, and throttling alarms**, then load test and rehearse a restore before go-live.
+
+### Red flags
+
+- Partition key on a date, status, boolean or other low-cardinality value.
+- Application paths that use `Scan` with filters for user requests.
+- LSI needs discovered after launch (requires a new table and migration).
+- Provisioned capacity with no auto scaling and no throttling alarms; GSIs provisioned lower than the table's write rate.
+- `put-item` without condition expressions where overwrites would lose data.
+- Batch writes that ignore `UnprocessedItems`.
+- Stream consumers without retry limits or failure destinations; non-idempotent handlers.
+- Global tables with the same item written in several regions and LWW silently dropping updates.
+- Mobile clients with IAM user keys or table-wide access instead of per-user conditions.
+- Production tables without PITR or deletion protection; blobs stored in items near the 400 KB limit.
+
 ## When DynamoDB fits
 
 - Fits: known key-based access patterns at any scale, single-digit millisecond latency, serverless and event-driven apps, session stores, carts, device state, metadata catalogs.
@@ -151,19 +179,6 @@ aws dynamodb update-table --table-name orders --replica-updates '[{"Create":{"Re
 5. Grant least-privilege IAM per table and index; use federation and `LeadingKeys` for end users; keep connection details and any credentials out of code.
 6. Add Streams, global tables or DAX only for a stated need; make consumers idempotent with failure destinations.
 7. Load test, watch throttling and Contributor Insights, and rehearse a PITR restore into a new table before go-live.
-
-## Red flags
-
-- Partition key on a date, status, boolean or other low-cardinality value.
-- Application paths that use `Scan` with filters for user requests.
-- LSI needs discovered after launch (requires a new table and migration).
-- Provisioned capacity with no auto scaling and no throttling alarms; GSIs provisioned lower than the table's write rate.
-- `put-item` without condition expressions where overwrites would lose data.
-- Batch writes that ignore `UnprocessedItems`.
-- Stream consumers without retry limits or failure destinations; non-idempotent handlers.
-- Global tables with the same item written in several regions and LWW silently dropping updates.
-- Mobile clients with IAM user keys or table-wide access instead of per-user conditions.
-- Production tables without PITR or deletion protection; blobs stored in items near the 400 KB limit.
 
 ## Related
 

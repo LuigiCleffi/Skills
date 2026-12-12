@@ -7,6 +7,31 @@ description: "How to provision, secure and use managed Redis on Azure (Azure Cac
 
 Use a managed Redis cache to keep hot, recomputable data in memory near the app, so repeated reads skip the database or expensive computation. The cache is never the source of truth: every entry needs a TTL and a way to rebuild it, the app must keep working (slower) when the cache is unavailable, and access goes over TLS with identity-based authentication rather than keys pasted into config.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Cache only repeated, recomputable reads**, decide the acceptable staleness up front, and never treat the cache as the source of truth.
+- **Place the cache in the app's region and size it by working set plus headroom**, checking the current retirement timeline before choosing a service.
+- **Provision with TLS 1.2, private network access and Entra ID authentication**, keeping any unavoidable key in Key Vault and rotating through the secondary.
+- **Implement cache-aside with a TTL on every entry and versioned keys**, invalidating after the database commit and protecting hot keys from stampedes.
+- **Fall back to the database when Redis fails**, so the app gets slower rather than erroring.
+- **Register one `ConnectionMultiplexer` per process** with `abortConnect=false`, keep values small, and use `SCAN` instead of `KEYS`.
+- **Vary output caching by user for personalized pages** so no user sees another's data.
+- **Choose the eviction policy deliberately and alert on load, memory, evictions and misses**, with approval and a runbook before flushing, rebooting or scaling production.
+
+### Red flags
+- Access keys or connection strings in `web.config`, `appsettings.json`, controller code or chat.
+- Non-TLS port enabled or a public cache with no firewall.
+- New `ConnectionMultiplexer` per request.
+- Cache entries without TTLs; no invalidation on writes.
+- Personalized pages output-cached without varying by user.
+- App fails or throws to users when Redis is unreachable.
+- Treating Redis as the only copy of important data.
+- `KEYS *`, `FLUSHALL` or reboots run on production without approval.
+
 ## Service and tier choice
 
 | Need | Option |
@@ -118,16 +143,6 @@ public sealed class ProductCatalog(IDistributedCache cache, IProductRepository r
 5. Implement cache-aside with TTLs, versioned keys, invalidation after writes and fallback on cache failure.
 6. Load test: measure hit ratio, latency and database load with and without the cache, including a cache outage.
 7. Add alerts and a runbook for reboot, scale, failover and key rotation.
-
-## Red flags
-- Access keys or connection strings in `web.config`, `appsettings.json`, controller code or chat.
-- Non-TLS port enabled or a public cache with no firewall.
-- New `ConnectionMultiplexer` per request.
-- Cache entries without TTLs; no invalidation on writes.
-- Personalized pages output-cached without varying by user.
-- App fails or throws to users when Redis is unreachable.
-- Treating Redis as the only copy of important data.
-- `KEYS *`, `FLUSHALL` or reboots run on production without approval.
 
 ## Related
 - `../AppService/appService.md` — scale-out, session affinity and Key Vault references.

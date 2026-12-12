@@ -7,6 +7,33 @@ description: "Covers the capability / feature / user story / example vocabulary,
 
 A feature is software functionality that gives a stakeholder a capability tied to a business goal; a user story is only a planning slice of it; concrete examples are how the team learns what the feature really has to do. Describe features in business terms, illustrate them with examples gathered in conversation, and do not commit to a solution until the examples have told you enough to choose one.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Tie every feature to a business goal and the stakeholder who wants the outcome**, and re-rank or drop it when that goal no longer holds.
+- **Describe features in business terms only**, adding the three-line narrative when the work is near scheduling, with no screens, buttons or technology.
+- **Decompose by business task and outcome, never by an imagined UI flow**, and tag cross-cutting concerns instead of forcing a single parent.
+- **Treat stories as planning slices and conversation promises**: defer their details to the last responsible moment, demo each one, and archive them once the feature ships.
+- **Illustrate each criterion with concrete examples in conversation**, challenging starter rules with boundaries and counter-examples, and reframe the criteria when the rules turn out to be a solution.
+- **Keep only key examples as scenarios and record open questions explicitly**; as an agent, mark every inferred rule as a question for the user.
+- **Order stories by uncertainty before value**, hunting your ignorance with spikes, prototypes and learning tests.
+- **Keep options open cheaply until you know enough**, note when each expires, then decide and build quickly.
+
+### Red flags
+
+- Stories named after screens, buttons or components.
+- A feature with no traceable business goal, or a goal that no longer holds but the feature stays on the plan.
+- Acceptance criteria treated as complete before any example conversation.
+- Detailed specs written for stories months away.
+- Feature files or documentation organized by story or sprint.
+- Examples invented by developers or an agent alone and presented as agreed requirements.
+- Picking the easiest stories first while the riskiest unknown waits.
+- Hard-wiring a library or vendor while the team still says "we don't know which is best", or deferring a decision past the point where any option can still be delivered.
+- Long debates about whether something is an epic, feature or story.
+
 ## The four levels and what each is for
 
 | Level | Answers | Example (meal-kit subscription) | Lifetime |
@@ -119,18 +146,6 @@ For an agent: you cannot replace the stakeholder in this conversation. Propose c
 6. Challenge every starter rule with boundary and counter-examples; reframe the criteria if the rules turn out to be a solution.
 7. Identify decisions you cannot make yet; buy cheap options and note when each expires; schedule discovery to resolve them.
 8. Hand key examples to formulation, then into the outer loop of `../../../actions/bdd.md` and `../../../actions/dev.md`.
-
-## Red flags
-
-- Stories named after screens, buttons or components.
-- A feature with no traceable business goal, or a goal that no longer holds but the feature stays on the plan.
-- Acceptance criteria treated as complete before any example conversation.
-- Detailed specs written for stories months away.
-- Feature files or documentation organized by story or sprint.
-- Examples invented by developers or an agent alone and presented as agreed requirements.
-- Picking the easiest stories first while the riskiest unknown waits.
-- Hard-wiring a library or vendor while the team still says "we don't know which is best", or deferring a decision past the point where any option can still be delivered.
-- Long debates about whether something is an epic, feature or story.
 
 ## Related
 

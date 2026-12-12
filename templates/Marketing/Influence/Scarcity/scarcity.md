@@ -7,6 +7,34 @@ description: "How the scarcity principle (opportunities seem more valuable as th
 
 People value opportunities more as they become less available, and they react against losing freedoms they already have. Scarcity is strongest when it is new and when others are competing for the same thing, and it works by raising emotion and lowering deliberation. Use it only to tell buyers the truth about real limits, real deadlines and real losses; never fabricate stock levels, countdowns, rival buyers or 'now or never' terms, which this chapter documents as standard pressure-selling and fraud tactics.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Inventory the genuine limits in the offer** (capacity, inventory, time, price changes, exclusivity, real customer losses), and use another principle if there are none.
+- **State each limit specifically and verifiably** with a number, date, or reason, and connect it to the product's real value.
+- **Use loss framing only for real losses** quantified from credible data.
+- **Make deadlines hold** and document them for compliance review, treating every scarcity claim as one you may need to prove.
+- **Plan removals and price increases** with notice, reasons, alternatives, and grandfathering to manage reactance.
+- **Offer choice instead of heavy-handed demands** to audiences protective of their autonomy.
+- **Preserve decision space for high-stakes purchases** with cooling-off periods, refunds, and clear terms.
+- **Tie live mechanics to real data**, including timers, stock counters, and viewer widgets.
+
+### Red flags
+
+- Countdown timers that restart on reload or for each visitor.
+- Stock or 'only X left' indicators not connected to inventory.
+- 'X people are viewing this' or 'Y bought in the last hour' with no real data.
+- 'Final chance' promotions that are repeatedly extended.
+- 'Offer valid only today' or 'if you leave, the price is gone' in sales scripts.
+- Invented rival buyers or staged simultaneous appointments.
+- 'What they don't want you to know' or censorship-style framing to boost belief.
+- Removing a free tier or raising prices abruptly, without notice or reasons.
+- Auction or bidding formats designed to push buyers past their own valuation.
+- Scarcity used to rush a high-stakes or financial decision.
+
 ## The scarcity principle
 
 - **Definition**: opportunities seem more valuable when their availability is limited. Cialdini describes resolving to tour a building's restricted area only because the chance would soon disappear, though he had no interest otherwise; and answering a ringing phone mid-conversation because the call might be lost.
@@ -92,19 +120,6 @@ An instructor launches a cohort-based data-analytics course.
 7. For removals and price increases, plan notice, reasons, alternatives and grandfathering to manage reactance.
 8. Preserve decision space for high-stakes purchases (cooling-off, refunds, clear terms).
 9. Audit live mechanics: timers, stock counters, 'X people viewing' widgets must reflect real data.
-
-## Red flags
-
-- Countdown timers that restart on reload or for each visitor.
-- Stock or 'only X left' indicators not connected to inventory.
-- 'X people are viewing this' or 'Y bought in the last hour' with no real data.
-- 'Final chance' promotions that are repeatedly extended.
-- 'Offer valid only today' or 'if you leave, the price is gone' in sales scripts.
-- Invented rival buyers or staged simultaneous appointments.
-- 'What they don't want you to know' or censorship-style framing to boost belief.
-- Removing a free tier or raising prices abruptly, without notice or reasons.
-- Auction or bidding formats designed to push buyers past their own valuation.
-- Scarcity used to rush a high-stakes or financial decision.
 
 ## Related
 

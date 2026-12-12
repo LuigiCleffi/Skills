@@ -9,6 +9,32 @@ A supple design serves two developers: the client developer who combines domain 
 
 Simple is not easy. Supple design is the target for the most intricate, most changed parts of the core, not a uniform polish for every class, and not license for speculative layers of abstraction.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Target the most intricate, most changed area of the core**, not every class, and add no speculative flexibility without a domain contour behind it.
+- **Name types, methods and parameters for effect and purpose in glossary terms**, designing each interface from the client side by writing the test first.
+- **Separate commands from queries and keep commands tiny**, moving complex calculation into immutable value objects that return new values.
+- **State postconditions, preconditions and invariants as tests and guard clauses**, and treat an odd-sounding assertion as a sign of a missing concept.
+- **Cut elements along conceptual contours**, one complete domain concept each, and watch where new requirements land to confirm the seams.
+- **Make the hardest computations standalone classes with closed operations**, depending only on primitives and basics and returning the receiver's type where it fits.
+- **Combine rules with and/or/not specifications only as far as you use them**, adding subsumption only for a real need.
+- **Carve cohesive subdomains into their own modules and borrow established formalisms**, then record new value types and operations in `DomainModel.md` and the glossary.
+
+### Red flags
+
+- Names like `process`, `handle`, `doCalc`, `data`, or flags that select behavior.
+- A method that returns a result and also changes state; a query whose answer depends on call order.
+- Entities mutating their arguments; postconditions that only make sense after reading the code.
+- Domain operations returning maps, tuples or raw numbers where a domain value exists.
+- One requirement forcing changes across many classes; or classes split so fine that clients must assemble them.
+- A core calculation class importing repositories, HTTP clients or clocks.
+- Heavy rule engines, code generators or external DSLs adopted for a model still in flux.
+- Speculative flexibility layers with no domain contour behind them.
+
 ## Intention-revealing interfaces
 
 - If a developer must read the implementation to use an object, encapsulation has failed, and a reader may infer a purpose the code only fulfills by accident.
@@ -172,17 +198,6 @@ return open.slots(visit.length);
 6. Cut dependencies of the hardest computations until they are standalone; prefer closed operations on values.
 7. Introduce combinable SPECIFICATIONS where rules combine; add subsumption only for a real need.
 8. Record new value types and operations in `DomainModel.md` and the glossary.
-
-## Red flags
-
-- Names like `process`, `handle`, `doCalc`, `data`, or flags that select behavior.
-- A method that returns a result and also changes state; a query whose answer depends on call order.
-- Entities mutating their arguments; postconditions that only make sense after reading the code.
-- Domain operations returning maps, tuples or raw numbers where a domain value exists.
-- One requirement forcing changes across many classes; or classes split so fine that clients must assemble them.
-- A core calculation class importing repositories, HTTP clients or clocks.
-- Heavy rule engines, code generators or external DSLs adopted for a model still in flux.
-- Speculative flexibility layers with no domain contour behind them.
 
 ## Related
 

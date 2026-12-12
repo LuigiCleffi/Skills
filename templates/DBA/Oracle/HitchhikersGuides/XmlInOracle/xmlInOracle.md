@@ -7,6 +7,31 @@ description: "How to work with XML in Oracle: well-formed vs valid documents, DT
 
 XML describes what data means, which makes it a good interchange format between unlike systems. Validate structure at the boundary (DTD or, better, XML Schema), turn rows into XML and back with Oracle's built-in packages rather than hand-built string concatenation, and store documents you need to query as `XMLType`.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Agree the interchange contract first**, reusing an existing industry schema where one exists, otherwise writing an XML Schema with types and keys.
+- **Prefer XML Schema over DTDs for database work**, because it adds data types, reusable named types and keys.
+- **Validate every incoming document against the schema before touching tables**; well-formed is not enough.
+- **Generate and load XML with Oracle's built-in packages**, never by string concatenation, passing only fixed, trusted query text and closing every context.
+- **Set the key column for updates and deletes from XML**, run them in a transaction, and check the returned row count before committing.
+- **Store documents you query as `XMLType`** and index the extracted paths you filter on.
+- **Keep interchange formats simple**: identifiers and small qualifiers in attributes, bulk data in elements, and no mixed text and child content.
+- **Verify by round-tripping and comparing row counts with the source document**, and prefer the newer packages and functions on versions that deprecate the old ones.
+
+### Red flags
+
+- Building XML by string concatenation (unescaped `&` and `<` break well-formedness).
+- Treating well-formed as valid; skipping schema validation at the boundary.
+- Elements with mixed text and child content in interchange formats.
+- `updateXML`/`deleteXML` without `setKeyColumn`.
+- Contexts not closed, leaking resources.
+- Dynamic SQL text built from user input passed to `newContext`.
+- Large documents filtered by XPath with no supporting index.
+
 ## Documents: well-formed and valid
 
 - Elements wrap content; attributes sit in the start tag in double quotes. Names are case sensitive. Empty element: `<note/>`.
@@ -122,16 +147,6 @@ select o.doc.extract('/Order/Customer/Name/text()').getStringVal() as customer
 4. Import with `DBMS_XMLSave`, setting the key column for updates and deletes; check row counts before commit.
 5. Store queryable documents as `XMLType`; index the paths you filter on.
 6. Verify with `getClobVal()` round trips and by comparing row counts with the source document.
-
-## Red flags
-
-- Building XML by string concatenation (unescaped `&` and `<` break well-formedness).
-- Treating well-formed as valid; skipping schema validation at the boundary.
-- Elements with mixed text and child content in interchange formats.
-- `updateXML`/`deleteXML` without `setKeyColumn`.
-- Contexts not closed, leaking resources.
-- Dynamic SQL text built from user input passed to `newContext`.
-- Large documents filtered by XPath with no supporting index.
 
 ## Related
 

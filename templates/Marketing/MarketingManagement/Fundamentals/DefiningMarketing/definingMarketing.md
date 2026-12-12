@@ -7,6 +7,35 @@ description: "What marketing is and how a modern organization should practice it
 
 Treat marketing as the whole organization's job of identifying and meeting customer needs profitably, not as a department that sells what the company happens to make. Define the business by the customer need it serves, choose target markets deliberately, and coordinate every function so the customer sees one consistent value. Use the holistic marketing lens (relationships, integration, internal alignment, measured performance) to check any plan, and diagnose weak marketing with the ten deadly sins.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Define the business by the customer need it serves, not its product**, and widen the competitive set accordingly without going so broad the definition stops guiding choices.
+- **Name the business philosophy the current plan really follows** (production, product, selling, marketing or market-value) and move it toward market-value thinking.
+- **Scan technology, globalization, the physical environment and social responsibility** for opportunities and threats specific to the user's market.
+- **Check relationships**: build long-term ties with customers, employees, partners and investors, and focus on the most profitable customers using lifetime value.
+- **Integrate every activity and touch point** so channels and messages deliver one consistent value, and never promise what operations or staff cannot deliver.
+- **Measure marketing with a scorecard beyond revenue**, including share, customer loss, satisfaction, lifetime value, brand equity and social and environmental effects.
+- **Diagnose weak marketing with the ten deadly sins**, rank the findings by impact, and hand them to the marketing plan.
+- **Choose a marketing structure that fits the number and diversity of products and markets**, and give the CMO a mandate to bring the customer view into every decision.
+
+### Red flags
+
+- "Marketing" means only advertising, lead generation or a sales push.
+- The business is defined by its current product or technology, and the competitor list contains only look-alike vendors.
+- A better product is expected to sell itself without pricing, distribution and communication work.
+- Revenue relies on hard selling, heavy discounting or tactics that generate returns and complaints.
+- Promises in campaigns that operations, support or staff cannot keep.
+- Channels and messages contradict each other; each team optimizes its own channel.
+- The only metrics are short-term sales; no churn, satisfaction, lifetime value or brand measures.
+- Customer research is years old; decisions are made from internal opinion.
+- Brand managers with responsibility but no authority, rotating every year.
+- Social or environmental claims the company cannot substantiate.
+- The organization chart puts customers at the bottom and nobody senior talks to customers.
+
 ## Definitions to work from
 
 - **Marketing (short form)**: identifying and meeting human and social needs in a way that serves the organization's goals; turning a private or social need into a profitable opportunity.
@@ -208,20 +237,6 @@ A 40-person company sells a scheduling tool to physiotherapy clinics. Leadership
 5. Run the ten deadly sins as a diagnostic and rank the findings by impact.
 6. If the question is organizational, recommend a structure from the table based on the number and diversity of products and markets, and define the CMO's mandate and cross-functional links.
 7. Hand off to planning: turn findings into goals and actions with the marketing planning skill.
-
-## Red flags
-
-- "Marketing" means only advertising, lead generation or a sales push.
-- The business is defined by its current product or technology, and the competitor list contains only look-alike vendors.
-- A better product is expected to sell itself without pricing, distribution and communication work.
-- Revenue relies on hard selling, heavy discounting or tactics that generate returns and complaints.
-- Promises in campaigns that operations, support or staff cannot keep.
-- Channels and messages contradict each other; each team optimizes its own channel.
-- The only metrics are short-term sales; no churn, satisfaction, lifetime value or brand measures.
-- Customer research is years old; decisions are made from internal opinion.
-- Brand managers with responsibility but no authority, rotating every year.
-- Social or environmental claims the company cannot substantiate.
-- The organization chart puts customers at the bottom and nobody senior talks to customers.
 
 ## Related
 

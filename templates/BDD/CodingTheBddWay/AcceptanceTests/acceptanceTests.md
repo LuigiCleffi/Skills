@@ -7,6 +7,33 @@ description: "Covers turning pending executable specifications into reliable, ma
 
 An automated acceptance test is production-grade code whose job is to tell the truth about one business rule: it passes if and only if the system satisfies that rule. Make every scenario start from a known state it controls, keep the data that matters visible in the scenario, and layer the glue code so the business rule, the user journey and the technical interaction can change independently.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Keep the suite green or pending**: treat any red scenario as a stop-the-line alarm, and quarantine flaky ones out of the gating run with a ticket to fix the cause.
+- **Give acceptance tests their own disposable, production-like environment**, provisioned automatically and never shared with developers or manual testers.
+- **Reset state before each scenario by default**, falling back to a per-suite reset only when measured runtime forces it; every scenario must pass alone and in any order.
+- **Scope expensive hooks with tags** so only scenarios that need the database pay for a reset, and attach diagnostics in an after hook when a scenario fails.
+- **Put rule-relevant data in the scenario itself**, including excluded items that show the boundary, and seed only reference data everyone already knows.
+- **Use personas and known entities as templates**, overriding only the field the rule depends on and naming that override in the step.
+- **Layer the glue code into business rules, business flow and technical code**, so steps call domain actions and only page objects or clients know selectors, URLs and SQL.
+- **Break the rule on purpose before handing off** to confirm the scenario fails with a clear report of which requirement broke and where.
+
+### Red flags
+
+- The suite is "mostly green" and nobody investigates the reds.
+- A scenario passes only after another one has run, or fails when run alone.
+- Shared test database used by people and pipelines at the same time.
+- Expected results that cannot be explained from the scenario text (mystery seed data).
+- Persona attributes the outcome depends on but the scenario never mentions.
+- Selectors, URLs, SQL or JSON parsing inside step definitions.
+- One markup change requires editing many step files.
+- Global `Before` hooks doing expensive resets for scenarios that never touch the database.
+- Sleeps or retries added to make a scenario pass instead of fixing state or synchronization.
+
 ## What a good acceptance test must do
 
 Judge every automated scenario against four qualities; a test that fails one of them costs more than it returns.
@@ -153,18 +180,6 @@ Current note: Thucydides is now Serenity BDD. Its step libraries (`@Steps`) stil
 6. Run the scenario alone, then the full suite in random order and in parallel if supported; fix any order or timing dependence.
 7. Add failure diagnostics, then make the scenario fail on purpose (break the rule) to confirm it reports clearly.
 8. Hand off to dev/tdd for the production code; the scenario stays the outer loop.
-
-## Red flags
-
-- The suite is "mostly green" and nobody investigates the reds.
-- A scenario passes only after another one has run, or fails when run alone.
-- Shared test database used by people and pipelines at the same time.
-- Expected results that cannot be explained from the scenario text (mystery seed data).
-- Persona attributes the outcome depends on but the scenario never mentions.
-- Selectors, URLs, SQL or JSON parsing inside step definitions.
-- One markup change requires editing many step files.
-- Global `Before` hooks doing expensive resets for scenarios that never touch the database.
-- Sleeps or retries added to make a scenario pass instead of fixing state or synchronization.
 
 ## Related
 

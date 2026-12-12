@@ -7,6 +7,35 @@ description: "Writing idiomatic PostgreSQL SQL with updatable views and WITH CHE
 
 PostgreSQL offers shorthand and extensions that replace pages of portable SQL with a single clause. Prefer the PostgreSQL construct when the code only targets PostgreSQL, keep standard SQL where portability is a stated requirement, and always verify DML scope (rows affected, RETURNING output) before committing.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Name the problem shape, then pick the matching construct**: `DISTINCT ON` or `LATERAL` for per-group picks, window functions for running values, `WITH RECURSIVE` for trees, `ROLLUP` for subtotals.
+- **Write the read-only `SELECT` first and check edge rows**: ties, NULLs and partition edges, with an `ORDER BY` that makes results deterministic.
+- **Run DML inside `BEGIN` with `RETURNING`**, compare counts with the preview, then commit or roll back.
+- **Back each `ON CONFLICT` upsert with a unique index or constraint matching the conflict target exactly**, using `EXCLUDED` for the proposed values.
+- **Add `WITH CHECK OPTION` to updatable views**, and use `INSTEAD OF` triggers rather than rules for multi-table views.
+- **Schedule materialized view refreshes and give them a unique index**, so `REFRESH ... CONCURRENTLY` keeps readers unblocked.
+- **Use `FILTER` for conditional aggregates and guard recursive CTEs** against cycles with a path or depth limit.
+- **Quote generated SQL with `format('%I')` and `%L`, and use `ONLY`** when a statement must not reach inherited child tables.
+
+### Red flags
+
+- `DISTINCT ON` or `LIMIT` without an `ORDER BY` that makes the result deterministic.
+- `ON CONFLICT` target that does not match any unique index expression.
+- Updatable view without `WITH CHECK OPTION` where callers can move rows out of scope.
+- Materialized view treated as live data, or with no refresh job.
+- Plain `REFRESH MATERIALIZED VIEW` on a view that users read during business hours.
+- `CASE WHEN` inside `array_agg` producing NULL-padded arrays; use `FILTER`.
+- Set-returning functions in `SELECT` inside subqueries whose row count matters.
+- Recursive CTE with no cycle guard or depth limit.
+- Dynamic SQL in `DO` built by concatenating unquoted input.
+- `DELETE` or `UPDATE` on an inheritance parent without `ONLY` when children should be untouched.
+- `DROP ... CASCADE` run without listing dependents.
+
 ## Safety rules for agents
 
 - Confirm the database, schema and environment before any DML or DDL. Get explicit approval before changing data outside a disposable dev database.
@@ -167,20 +196,6 @@ CROSS JOIN LATERAL (
 4. For DML, run inside `BEGIN` with `RETURNING`, compare counts with the preview, then `COMMIT` or `ROLLBACK`.
 5. Check the plan with `EXPLAIN (ANALYZE, BUFFERS)` for anything that runs often or over large tables.
 6. For views and materialized views, verify with `\d+`, test writes through views, and confirm refresh scheduling and the unique index for `CONCURRENTLY`.
-
-## Red flags
-
-- `DISTINCT ON` or `LIMIT` without an `ORDER BY` that makes the result deterministic.
-- `ON CONFLICT` target that does not match any unique index expression.
-- Updatable view without `WITH CHECK OPTION` where callers can move rows out of scope.
-- Materialized view treated as live data, or with no refresh job.
-- Plain `REFRESH MATERIALIZED VIEW` on a view that users read during business hours.
-- `CASE WHEN` inside `array_agg` producing NULL-padded arrays; use `FILTER`.
-- Set-returning functions in `SELECT` inside subqueries whose row count matters.
-- Recursive CTE with no cycle guard or depth limit.
-- Dynamic SQL in `DO` built by concatenating unquoted input.
-- `DELETE` or `UPDATE` on an inheritance parent without `ONLY` when children should be untouched.
-- `DROP ... CASCADE` run without listing dependents.
 
 ## Related
 

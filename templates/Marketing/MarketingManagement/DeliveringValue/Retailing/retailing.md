@@ -7,6 +7,34 @@ description: "How retailers and wholesalers build their own marketing strategy: 
 
 Retailers and wholesalers are marketers in their own right: they must choose a target market and build a consistent offer (assortment, service, atmosphere, price, incentives, communications) that serves it better than other formats and channels. Start every retail decision from a clearly profiled target shopper, make each lever reinforce the same positioning, and treat online and physical touchpoints as one system. For manufacturers, understand the retailer's logic before asking for shelf space, and decide whether to fight or partner with the retailer's own brands.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Profile the target shopper and their shopping goal first**, then make assortment, service, atmosphere, price, incentives and communications all reinforce one positioning.
+- **Set assortment breadth and depth to the target's expectations**, invest in destination categories, and allocate space by direct product profitability rather than gross margin alone.
+- **Choose turns or earns deliberately and manage price image through all its drivers**, pricing known-value items sharply instead of cutting prices across the board.
+- **Pick EDLP, high-low or a hybrid by category type and basket size**, and test any switch before rolling it out.
+- **Run online and stores as one system**: shared stock visibility, fulfillment from stores, pickup and returns anywhere, and consistent information across channels.
+- **Give loyalty and mobile programs visible value for the data customers share**, with explicit opt-in and a cap on message frequency.
+- **As a manufacturer, answer private labels by fighting selectively, partnering, innovating or justifying a premium**, and bring demand evidence, a pull plan and shopper-marketing ideas to retailers.
+- **As a wholesaler, name and price the functions you perform better than direct sourcing**, and add services that defend against being cut out.
+
+### Red flags
+
+- Assortment, décor and pricing decided before the target shopper is defined.
+- Abrupt repositioning to a new target that abandons the existing base.
+- Cutting prices across the board to fix a price image while known-value items stay uncompetitive.
+- Switching wholesale from high-low to EDLP in a fashion or image category without testing.
+- Allocating shelf space by gross margin or volume only, ignoring handling cost.
+- Online and store teams with separate inventory, prices and returns; the website cannibalizing stores instead of feeding them.
+- Geofenced or loyalty messaging without explicit opt-in or with no frequency cap.
+- A national brand competing with a store brand on functional parity and a premium it cannot justify.
+- A wholesaler that only takes orders and cannot say which functions it performs better.
+- Loyalty programs that collect data but return no visible value.
+
 ## What retailing is
 
 **Retailing** is every activity involved in selling goods or services directly to final consumers for personal, nonbusiness use. Whoever does it (manufacturer, wholesaler or retailer), and however (store, mail, phone, vending, online, in the home), it is retailing. A **retailer** is a business whose sales come mainly from retailing.
@@ -197,19 +225,6 @@ Track: perceived price image (survey), basket size, visit frequency, margin mix.
 7. For a manufacturer pitching retail: bring evidence of consumer demand, a pull-marketing plan, a shopper-marketing proposal and incentives.
 8. For a wholesaler: list the functions you perform better than direct sourcing, price them, and add services that defend against disintermediation.
 9. Set KPIs and test changes store-by-store before chain-wide rollout.
-
-## Red flags
-
-- Assortment, décor and pricing decided before the target shopper is defined.
-- Abrupt repositioning to a new target that abandons the existing base.
-- Cutting prices across the board to fix a price image while known-value items stay uncompetitive.
-- Switching wholesale from high-low to EDLP in a fashion or image category without testing.
-- Allocating shelf space by gross margin or volume only, ignoring handling cost.
-- Online and store teams with separate inventory, prices and returns; the website cannibalizing stores instead of feeding them.
-- Geofenced or loyalty messaging without explicit opt-in or with no frequency cap.
-- A national brand competing with a store brand on functional parity and a premium it cannot justify.
-- A wholesaler that only takes orders and cannot say which functions it performs better.
-- Loyalty programs that collect data but return no visible value.
 
 ## Related
 

@@ -11,6 +11,11 @@ Do not read every skill file by default. Read only the skills whose
 only when needed. Start with the **Patterns** skills; the two worked examples
 show the same moves inside a real session and are best used as illustrations.
 
+Longer skills open with **Essentials**: the rules to apply, the red flags
+to check for, and any decisions to hand off. Read that first; it is usually
+enough. Read a later section only when the task turns on it, and read its
+heading list before the section.
+
 Each skill comes from one chapter of Kent Beck's *Test-Driven Development:
 By Example*. When `actions/tdd.md` and `actions/dev.md` are installed, they
 define who writes tests and who writes production code; these skills define

@@ -7,6 +7,36 @@ description: "How to design, deliver and differentiate services: the service sha
 
 A service is an act one party performs for another that is essentially intangible and transfers no ownership. Because services are intangible, inseparable from their providers, variable and perishable, they need their own marketing: make the intangible visible, standardize and train for consistency, balance demand with capacity, and manage the gap between what customers expect and what they perceive. When products become hard to differentiate, service is often where the advantage lies.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Make the intangible visible**: manage facilities, people, materials, brand elements and signature touches so customers can judge quality before and after buying.
+- **Address each service trait with a strategy**: scale providers for inseparability, train and standardize for variability, and use demand and supply levers for perishability.
+- **Blueprint the main customer journey**, marking each contact point, the evidence the customer sees, and where failures and pain points occur.
+- **Close the five gaps**: research expectations directly, turn needs into measurable standards, verify delivery, and promise only what operations actually deliver.
+- **Score the service on reliability, responsiveness, assurance, empathy and tangibles** against importance and competitors, fixing reliability first.
+- **Market internally**: hire and train for service, empower front-line staff to make things right, reward resolution rather than handle time, and audit employee satisfaction.
+- **Treat complaints as a gift**: make them easy to raise, resolve them on the spot with a fair outcome, procedure and treatment, and feed root causes back into the blueprint.
+- **Move tasks to self-service only with a clear customer role, visible benefit and support for first use**, always keeping a route to a human.
+
+### Red flags
+
+- Marketing copy promises more than operations deliver (Gap 4), for example '24/7', 'instant', 'dedicated'.
+- 'Fast', 'friendly', 'premium' service with no measurable standard (Gap 2).
+- No visible evidence of quality for a credence-heavy service: no credentials, case results, facilities or named people.
+- Call center or support team rewarded on handle time rather than resolution.
+- Chatbot or phone tree with no way to reach a human.
+- Complaints handled with scripts, selective replies or 'bribes' instead of fixing the cause.
+- Peak demand met only by queues; off-peak capacity wasted with no pricing or promotion lever.
+- Dynamic pricing that customers cannot understand or that feels exploitative at moments of need.
+- A 'superior service' claim while low-tier customers get noticeably worse treatment.
+- High churn in a subscription with no tracking of usage relative to price.
+- Staff morale ignored while customer satisfaction is targeted.
+- A strict returns policy with no split between controllable and uncontrollable returns.
+
 ## Where service sits in the offering
 
 | Category | Example | Implication |
@@ -216,21 +246,6 @@ High importance with low performance: concentrate here. Low importance with high
 8. Design complaint handling and recovery: easy channels, on-the-spot authority, fair outcome, transparent procedure, respectful treatment; feed root causes back into the blueprint.
 9. Decide what moves to self-service; define the customer's role, show the benefit, support first use, and keep a human route.
 10. Plan tiered treatment for high-value customers without overpromising to others or giving away the margin.
-
-## Red flags
-
-- Marketing copy promises more than operations deliver (Gap 4), for example '24/7', 'instant', 'dedicated'.
-- 'Fast', 'friendly', 'premium' service with no measurable standard (Gap 2).
-- No visible evidence of quality for a credence-heavy service: no credentials, case results, facilities or named people.
-- Call center or support team rewarded on handle time rather than resolution.
-- Chatbot or phone tree with no way to reach a human.
-- Complaints handled with scripts, selective replies or 'bribes' instead of fixing the cause.
-- Peak demand met only by queues; off-peak capacity wasted with no pricing or promotion lever.
-- Dynamic pricing that customers cannot understand or that feels exploitative at moments of need.
-- A 'superior service' claim while low-tier customers get noticeably worse treatment.
-- High churn in a subscription with no tracking of usage relative to price.
-- Staff morale ignored while customer satisfaction is targeted.
-- A strict returns policy with no split between controllable and uncontrollable returns.
 
 ## Related
 

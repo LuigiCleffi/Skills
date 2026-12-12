@@ -7,6 +7,31 @@ description: "How to tell when a technical design pattern is also a domain patte
 
 Some technical design patterns also describe real domain concepts. Use one in the domain layer only when it works on two levels at once: it solves a design problem in the code and it names a concept that domain experts would recognize (a policy, a whole made of parts). If it only solves a technical problem, it belongs to implementation, not to the model.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **State the domain concept in one ubiquitous-language sentence before applying a pattern**, and confirm with an expert that the concept is real.
+- **Treat a pattern that only solves a technical problem as implementation**, keeping it out of the glossary and model diagrams.
+- **Factor a varying business rule into a named policy object** that a stable process receives, when several legitimate variants exist or are needed.
+- **Keep policy selection outside the policy**, in configuration, a factory or the application service, and test each policy alone as a pure function.
+- **Use a composite only for a true part-whole hierarchy of one conceptual kind**, giving every level the same meaningful behavior, not just the tree structure.
+- **Name pattern classes with domain terms** and decide each documented consequence of the pattern consciously, including aggregate size for deep composites.
+- **Apply a pattern when a need appears, not in anticipation**, and use a value object instead when variants differ only by a parameter.
+- **Record in `DomainModel.md` which patterns are domain patterns** and which are implementation choices.
+
+### Red flags
+
+- A service method per variant (`findCheapest`, `findFastest`) or a mode flag tested in several places.
+- Pattern names leaking into domain names (`PricingStrategyImpl`, `NodeComposite`).
+- A COMPOSITE over things experts consider different kinds, forcing meaningless methods on some nodes.
+- Building the tree structure but leaving totals and traversals in callers.
+- Strategy classes that differ only by a constant.
+- Applying a pattern because it might be needed later.
+- Implementation-only patterns (FLYWEIGHT, caching proxies) appearing in model diagrams or the glossary.
+
 ## The two-level test
 
 Before applying a pattern to domain code, answer both:
@@ -147,16 +172,6 @@ Current note: a Domain Event (for example `WorkItemCompleted`) is now usually pr
 4. Name the classes with domain terms (`ContinuityOfCare`, not `ConcreteStrategyB`); add the concept to the glossary.
 5. Test policies as pure functions and composites by asking the same question at leaf and root levels.
 6. Record in `DomainModel.md` which patterns are domain patterns and which are implementation choices.
-
-## Red flags
-
-- A service method per variant (`findCheapest`, `findFastest`) or a mode flag tested in several places.
-- Pattern names leaking into domain names (`PricingStrategyImpl`, `NodeComposite`).
-- A COMPOSITE over things experts consider different kinds, forcing meaningless methods on some nodes.
-- Building the tree structure but leaving totals and traversals in callers.
-- Strategy classes that differ only by a constant.
-- Applying a pattern because it might be needed later.
-- Implementation-only patterns (FLYWEIGHT, caching proxies) appearing in model diagrams or the glossary.
 
 ## Related
 

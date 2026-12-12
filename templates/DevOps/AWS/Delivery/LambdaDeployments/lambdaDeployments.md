@@ -7,6 +7,31 @@ description: How to package, version, release and operate AWS Lambda functions a
 
 Release Lambda code as immutable published versions behind an alias, and move the alias gradually with automatic rollback on alarms; never wire production callers to `$LATEST`. Choose the invocation model first (synchronous, asynchronous, or event source mapping) because retries, error handling and scaling all follow from it. Function updates take effect immediately for every caller of that version or alias, so confirm account, region, function and alias before running any update.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Identify each function's invocation model and its retry behavior**, and make every handler idempotent because any model can deliver an event twice.
+- **Give queue and stream triggers failure handling**: partial batch responses, retry limits, and an on-failure destination or dead-letter queue.
+- **Point callers, event sources, and permissions at an alias**, never the mutable latest version, and publish a version for each release.
+- **Release with canary or linear traffic shifting tied to alarms and a pre-traffic test**, rolling back by moving the alias to the previous version.
+- **Build packages reproducibly for the Lambda architecture**, pinning dependencies and layer versions and tracking runtime deprecation.
+- **Scope the execution role to specific resources and restrict who can invoke**, and fetch secrets from a secrets store instead of environment variables.
+- **Use reserved concurrency to protect downstream systems** and move long or multi-step work to Step Functions or containers instead of one waiting function.
+- **Define functions, aliases, alarms, and deployment preferences as code**, review the change set, and get explicit approval before production.
+
+### Red flags
+- Event sources, API integrations or other accounts pointing at `$LATEST` or the unqualified ARN in production.
+- `AllAtOnce` releases with no alarms on a customer-facing function.
+- Non-idempotent handlers behind async or queue triggers; no DLQ or on-failure destination.
+- SQS batches without partial batch responses; visibility timeout shorter than the function timeout.
+- Credentials in environment variables, code or logs; `"Action": "*"` in an execution role.
+- Lambda waiting on slow third-party calls or polling loops instead of a Step Functions wait or callback.
+- Deprecated runtimes, unpinned layers, packages built on macOS with native extensions.
+- One function's runaway concurrency starving others because nothing is reserved or capped.
+
 ## Invocation models
 
 | Model | Who retries | Failure handling | Examples |
@@ -151,16 +176,6 @@ States:
 5. Show the change set or plan; get explicit approval for production.
 6. Deploy with canary or linear shifting; watch errors, throttles and duration during the bake time.
 7. Roll back by moving the alias to the previous version if alarms fire; record the released version and Git SHA.
-
-## Red flags
-- Event sources, API integrations or other accounts pointing at `$LATEST` or the unqualified ARN in production.
-- `AllAtOnce` releases with no alarms on a customer-facing function.
-- Non-idempotent handlers behind async or queue triggers; no DLQ or on-failure destination.
-- SQS batches without partial batch responses; visibility timeout shorter than the function timeout.
-- Credentials in environment variables, code or logs; `"Action": "*"` in an execution role.
-- Lambda waiting on slow third-party calls or polling loops instead of a Step Functions wait or callback.
-- Deprecated runtimes, unpinned layers, packages built on macOS with native extensions.
-- One function's runaway concurrency starving others because nothing is reserved or capped.
 
 ## Related
 - `../CodeDeployAndCodePipeline/codeDeployAndCodePipeline.md` — CodeDeploy deployment configs and pipelines for Lambda.

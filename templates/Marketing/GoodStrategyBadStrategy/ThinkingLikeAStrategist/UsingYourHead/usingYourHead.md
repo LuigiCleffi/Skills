@@ -7,6 +7,30 @@ description: "Techniques for thinking about your own thinking when making strate
 
 The obstacle common to every strategic situation is our own **myopia**: limited attention and a tendency to seize the first idea. Being strategic largely means being **less myopic** than your undeliberative self and than rivals, working from facts on the ground rather than pretending to see the future. This skill, judging your own judgments, matters more than any single framework.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Open stakeholder interviews with the obvious questions**: purpose, competition, strengths, weaknesses, and hardest issues, and write the answers down.
+- **Build a ranked list of items both important and actionable**, and start on the first.
+- **Classify each first insight by kernel element** (diagnosis, guiding policy, or action) and fill in the missing ones, working problem-first.
+- **Work backward from any current or rival approach to the obstacle it addresses**, then list other solutions, including ones that change the structure.
+- **Generate at least three robust alternatives from the facts** and try hard to destroy each, using a named virtual panel of critics.
+- **Choose a corner solution** that focuses rather than compromises, and state what is given up.
+- **Write down predictions and the diagnosis before outcomes are known**, and schedule a review to compare.
+- **Reserve deeper reflection for big, complex, irreversible decisions** instead of trusting the first idea or a gut call.
+
+### Red flags
+
+- One recommendation considered; 'alternatives' are tweaks, straw men or 'do nothing'.
+- The problem area is never revisited once picked.
+- Arguments spent defending the first idea; critics treated as opponents.
+- Gut calls on big, complex, irreversible decisions (mergers, repositioning, market exits).
+- Recommendations that compromise across everything instead of choosing a corner.
+- No written predictions, so nobody learns whether judgment was good.
+
 ## Ask the obvious questions
 
 - Rumelt recalls a manager who called a plain interview the most useful conversation of his year. Simply asking about purpose, competition, strengths, weaknesses and the hardest management issues forced him to reflect and bring his priorities forward.
@@ -97,15 +121,6 @@ Knowledge and experience (patterns of what works, and sometimes causal theories)
 5. Generate at least three robust alternatives from the facts; run create-destroy on each, using a named virtual panel.
 6. Choose a corner solution and state what is given up.
 7. Write down predictions and the diagnosis; schedule a review to compare outcomes.
-
-## Red flags
-
-- One recommendation considered; 'alternatives' are tweaks, straw men or 'do nothing'.
-- The problem area is never revisited once picked.
-- Arguments spent defending the first idea; critics treated as opponents.
-- Gut calls on big, complex, irreversible decisions (mergers, repositioning, market exits).
-- Recommendations that compromise across everything instead of choosing a corner.
-- No written predictions, so nobody learns whether judgment was good.
 
 ## Related
 

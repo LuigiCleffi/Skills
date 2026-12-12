@@ -7,6 +7,33 @@ description: "Covers turning agreed examples into executable Gherkin scenarios, 
 
 A scenario is one agreed example written so that stakeholders can read it and a tool can run it: a context, one action, and the observable outcome, all in business language. Write scenarios declaratively (what the system must achieve, not how a user clicks through it), keep each one independent, and remove every word that does not help explain the business rule.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Formulate only examples the team agreed in discovery**, in the stakeholders' vocabulary, grouped under the business rule each one illustrates.
+- **Write each scenario as minimal context, one action, observable outcome**, with one idea per step and only the preconditions this example depends on.
+- **Write declaratively**: state intent, hide how context is created and how the user navigates, and leave out data that does not influence the outcome.
+- **Title each scenario by what makes it distinct from its siblings**, not by its expected result, and put business explanations in descriptions, not comments.
+- **Collapse near-identical scenarios into an outline with an examples table**, then scan the rows for missing boundaries and take them back to the stakeholder.
+- **Make every scenario pass alone, in any order**, keeping Background to a few Givens that every scenario in the file truly needs.
+- **Keep one feature per file, named after the feature and foldered by capability**, version-controlled with the code and never organized by story.
+- **Tag from a small, documented vocabulary** for tracker links, cross-cutting concerns and execution groups, then read the file aloud with business, tester and developer before automating.
+
+### Red flags
+
+- Steps that mention buttons, fields, URLs, CSS selectors, SQL or HTTP verbs.
+- More than one When, or When and Then interleaved.
+- Scenario titles that state the expected result, or are numbered ("Scenario 3").
+- Five nearly identical scenarios instead of one outline.
+- Givens nobody needs for the outcome, or outcomes that depend on unstated preconditions.
+- A scenario that fails when run alone or in a different order.
+- A long Background that every reader must scroll back to.
+- Comments carrying business information that should be in the description.
+- Feature files per sprint or per story; tags with spaces or an ever-growing tag list.
+
 ## From vague statement to scenario
 
 "Visitors pay for parking by the hour" leaves the important questions open: is there a free period, is there a daily cap, do members pay less, how are partial hours rounded? Left open, developers answer them by guessing. Ask for examples in the stakeholders' own vocabulary, note the rules they reveal, and formulate the key ones:
@@ -186,18 +213,6 @@ Current note: a Gherkin tag is a single whitespace-free token, so write `@issue:
 6. Move truly shared context into a short Background; confirm every scenario still runs alone.
 7. Add tags from the agreed vocabulary (issue key, cross-cutting concern, execution group).
 8. Read the file aloud with the business owner, tester and developer; then hand it to automation (`../AutomatingScenarios/automatingScenarios.md`).
-
-## Red flags
-
-- Steps that mention buttons, fields, URLs, CSS selectors, SQL or HTTP verbs.
-- More than one When, or When and Then interleaved.
-- Scenario titles that state the expected result, or are numbered ("Scenario 3").
-- Five nearly identical scenarios instead of one outline.
-- Givens nobody needs for the outcome, or outcomes that depend on unstated preconditions.
-- A scenario that fails when run alone or in a different order.
-- A long Background that every reader must scroll back to.
-- Comments carrying business information that should be in the description.
-- Feature files per sprint or per story; tags with spaces or an ever-growing tag list.
 
 ## Related
 

@@ -7,6 +7,33 @@ description: "How to manage domain objects from creation to deletion with AGGREG
 
 Draw an AGGREGATE boundary around each cluster of objects whose rules must hold together after every change, let only its root be referenced from outside, and make that unit what you create, load, save, lock and delete. Create aggregates through FACTORIES when assembly is non-trivial, and obtain existing roots only through REPOSITORIES that look like in-memory collections. Everything else is reached by traversal from a root.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **List the invariants and mark which must hold at commit**, then draw each aggregate boundary so every commit-time invariant lies inside one aggregate.
+- **Let outside code reference only the aggregate root**, which checks all invariants; reference shared or contended objects in other aggregates by identity.
+- **Lock or version the whole aggregate through its root**, and shrink the boundary if unrelated concurrent edits would conflict.
+- **Create non-trivial aggregates through an atomic factory** that returns a fully valid object or fails, choosing a root method, standalone factory or plain constructor by situation.
+- **Keep reconstitution separate from creation**: reuse the stored identity, and give invalid stored data a repair or quarantine path.
+- **Give a repository only to roots needing global access**, with a domain-term interface, queries the use cases need, and no commit or find-or-create.
+- **Write the in-memory fake repository first**, then persist the whole aggregate atomically with a version check, leaving commit to the application service.
+- **Test concurrency and invariants explicitly** (two edits on one aggregate, limits, delete cascades), and record boundaries, factories and repositories in `DomainModel.md`.
+
+### Red flags
+
+- Repositories or DAOs for every table, including inner entities.
+- External code holding references to inner objects or updating child rows directly.
+- Invariants enforced by row-level locks on a single child instead of the root.
+- One transaction modifying several aggregates as routine, or one giant aggregate to avoid that.
+- Application code assembling aggregates with `new` calls and setters; half-built objects saved.
+- Reconstitution that generates fresh IDs or silently drops invalid stored data.
+- Repositories that commit, expose query builders or ORM sessions, or return table rows.
+- `findOrCreate` used for entities; `findAll()` used to compute summaries.
+- Batch jobs or other services writing directly to the aggregate's tables.
+
 ## AGGREGATE
 
 Interconnected models give no natural limit to what a change affects, what a delete removes, or what a transaction must lock. Lock too little and invariants break silently under concurrency; lock too much and users block each other. The fix is a model decision: an explicit consistency boundary.
@@ -142,18 +169,6 @@ Current note: CQRS is an optional choice when read screens need shapes that do n
 6. Implement persistence: save the whole aggregate atomically with a version check; leave commit to the application service.
 7. Write concurrency and invariant tests (two edits on one aggregate; capacity limits; delete cascades).
 8. Record boundaries, roots, factories and repositories in `DomainModel.md`.
-
-## Red flags
-
-- Repositories or DAOs for every table, including inner entities.
-- External code holding references to inner objects or updating child rows directly.
-- Invariants enforced by row-level locks on a single child instead of the root.
-- One transaction modifying several aggregates as routine, or one giant aggregate to avoid that.
-- Application code assembling aggregates with `new` calls and setters; half-built objects saved.
-- Reconstitution that generates fresh IDs or silently drops invalid stored data.
-- Repositories that commit, expose query builders or ORM sessions, or return table rows.
-- `findOrCreate` used for entities; `findAll()` used to compute summaries.
-- Batch jobs or other services writing directly to the aggregate's tables.
 
 ## Related
 

@@ -190,7 +190,7 @@ A run that the user stops is set to **Abandoned** with the reason, and `active.j
 
 Every turn rereads the whole conversation, so a run that does all its stages in one context pays for the plan's exploration again on every line of code. The records exist so it does not have to.
 
-- **The records are the handoff.** A stage reads the records of the earlier stages, not the conversation that produced them. Start `dev` and `code-review` from a fresh or compacted session (in Claude Code, `/compact` or a new session); the brief says so when that stage is next. Compact again after a long exploration, and start a new session (or `/clear`) for an unrelated request instead of mixing topics.
+- **The records are the handoff.** A stage reads the records of the earlier stages, not the conversation that produced them. Start `dev` and `code-review` from a fresh or compacted session; the brief says so when that stage is next, with the command for the person's tool (*Sessions and Context* in `AGENTS.md`). Compact again after a long exploration, and start a fresh conversation for an unrelated request instead of mixing topics.
 - **Spend effort where it decides.** `harness/config.json` sorts the stages under `context`: `deep` stages (plan, research, spec, strategy, architecture, ddd, uiux, adr-gate, tasks, review, code-review) decide what gets built and need the strongest model and high effort; `routine` stages (spec-checklist, reproduce, bdd, knowledge-gate, dev, qa) carry out what the records already decided, and a faster model is enough. The brief names the tier of the next stage. Both reviews stay `deep`, since a reviewer is never on a weaker model than the author (see *Agents, models, and effort*). When dev finds the records do not decide something, that is a pre-code stage going back to `pending`, not a reason to raise the effort. Move a routine job to a cheaper model only once it has passed there repeatedly, and never save on a stage that plans or judges: rework costs more than the tokens.
 - **Read through the gates.** The knowledge gate, the ADR gate, and `docs/design/RULES.md` route to the few files a task needs; read those, and the section of a long file you need, not whole folders. Never paste a repository, a lockfile, generated code, or build output into context.
 - **Keep command output short.** Look at `git diff --stat` before a full diff, then read the diff one file at a time. Run tests with a quiet or failures-only reporter and cut long output to what matters (`| tail -50`, `grep -n`). A record cites what a command showed ("42 passed"), never the whole log. When debugging a failure from its logs, read them in full: compressed output (a wrapper such as RTK, a summary reporter) is lossy, and the line it drops is often the cause.
@@ -216,35 +216,7 @@ Every turn rereads the whole conversation, so a run that does all its stages in 
 
 When the Skills Code Kit MCP server is installed, prefer its tools to editing the files by hand: `harness_open_run` (with the triggers, and `escapedFrom` for an escaped defect), `harness_declare_triggers`, `harness_set_stage` (it refuses `done` when the record is missing or fails its checks, and `skipped` without a reason, and keeps the run record and `active.json` in step), `harness_status`, and `harness_close_run` (with `batteryCase` for an escaped defect).
 
-`harness/config.json` sets what is guarded, what each mode and trigger requires, and how each record is checked:
-
-```json
-{
-  "enforce": "warn",
-  "state": "docs/harness/active.json",
-  "guarded": ["src/**", "lib/**", "app/**", "packages/**", "server/**", "client/**", "test/**", "tests/**"],
-  "unguarded": ["**/*.md", "docs/**"],
-  "triggers": {
-    "schema": { "description": "changes a database schema, a migration, or persisted data", "paths": ["**/migrations/**", "**/*.prisma"] },
-    "concurrency": { "description": "two requests, jobs, or users can race on the same data", "paths": [] }
-  },
-  "modes": {
-    "feature": { "stages": ["plan", "research", "spec", "spec-checklist", "strategy", "architecture", "bdd", "uiux", "knowledge-gate", "adr-gate"], "triggered": ["ddd", "tasks"] },
-    "fix": { "stages": ["reproduce", "knowledge-gate", "adr-gate"], "triggered": ["spec", "ddd", "tasks"] },
-    "chore": { "stages": ["adr-gate"], "triggered": [] }
-  },
-  "records": {
-    "spec": { "headings": ["Problem Statement", "Functional Requirements", "Edge Cases", "Success Criteria"], "forbid": ["[NEEDS CLARIFICATION"], "maxWords": 3000 },
-    "ddd": { "headings": ["Bounded Context", "Ubiquitous Language", "Invariants"], "require": ["Open Questions: None."], "maxWords": 2500 },
-    "tasks": { "blocks": { "pattern": "^#{2,4} TASK-\\d+", "fields": ["Files", "Change", "Verify"], "commands": ["Verify"] } },
-    "qa": { "headings": ["Scenarios"], "require": ["**Verdict:** PASS"], "forbid": ["| FAIL |"] }
-  }
-}
-```
-
-(Abridged: the installed file lists every trigger and record check.) A record check can list `headings` the record must have, text it must `require` or must not contain (`forbid`), `blocks` (every block starting with a matching line must fill the named fields, and `commands` fields must hold a command in backticks), `limits` (at most `max` lines matching a pattern, such as three user stories per spec), and a `maxWords` budget. The budget is there because an agent reads every record of the run before writing code, and a 6,000-word spec crowds out the code it is about; when a record is over, split the work or cut repetition, and raise the budget only if the user agrees.
-
-Adjust `guarded`, the trigger `paths`, and the record checks to the project when the run is first opened, and tell the user what changed. The gate can be switched off with `"enforce": "off"` or, for one shell, `HARNESS_GATE=off` (`warn` and `block` work there too). Only the user turns it off.
+`harness/config.json` sets what is guarded, what each mode and trigger requires, and how each record is checked. When opening the first run in a project, or changing any of those, read `actions/harness/configuration.md`, adjust the config to the project, and tell the user what changed.
 
 The gate is a guard against skipping stages by accident, not a security boundary: an agent can write `active.json` itself. Never mark a stage settled to get past the gate. The run record and the user's approvals are the evidence that it was.
 

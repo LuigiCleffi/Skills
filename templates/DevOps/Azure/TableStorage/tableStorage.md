@@ -7,6 +7,32 @@ description: "How to design, provision and operate Azure Table storage (storage 
 
 Table storage is a cheap, schemaless key/value store whose only index is (`PartitionKey`, `RowKey`): design both keys from the queries you must serve, because anything that filters on other properties scans the table. It has no joins, no secondary indexes and no cross-partition transactions; if you need those, pick Cosmos DB or Azure SQL instead. Provisioning, keys, redundancy and RBAC changes affect live data, so confirm the subscription, resource group and environment and get approval before changing them.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **List the queries and write volumes first**, and pick another store if you need joins, secondary indexes or cross-partition transactions.
+- **Design `PartitionKey` and `RowKey` from those queries**, aiming for point or single-partition range queries and keeping data used together in one partition.
+- **Use lexically sortable key formats and spread writes across partitions** with a bucket, tenant or hash prefix to avoid hot spots.
+- **Write a duplicate entity for each additional access path**, in one batch when it shares a partition or idempotently when it does not.
+- **Choose the redundancy SKU from recovery objectives**, and export or back up before deleting, since there is no point-in-time restore.
+- **Grant a managed identity the narrowest data role and disable shared key access**, keeping any remaining key or short-lived SAS in Key Vault.
+- **Create tables at deploy time, not per request**, and store large payloads in Blob storage with a reference in the entity.
+- **Use ETags for concurrent updates and follow continuation tokens**, and alert on `ServerBusy`, latency and transactions before going live.
+
+### Red flags
+
+- Account keys hard-coded in code or committed config (the book prints one in its example).
+- `CreateIfNotExists` on every request.
+- Filters on non-key properties over large tables; queries that ignore continuation tokens.
+- Partition keys that are a bare timestamp or a non-sortable date string like `ddMMyyyyhhmmss` (12-hour clock, day first).
+- Using `Timestamp` as the event time.
+- Unconditional replace where concurrent writers exist.
+- `http` in the connection string, public network access with shared keys enabled, no TLS minimum.
+- Assuming geo-redundancy without having chosen a GRS/GZRS SKU.
+
 ## When to use it
 
 | Need | Choice |
@@ -93,17 +119,6 @@ await foreach (var e in client.QueryAsync<TableEntity>(
 6. Implement with `Azure.Data.Tables`, ETag concurrency for updates and pagination for queries; test against Azurite.
 7. Monitor transactions, latency and `ServerBusy` in Azure Monitor; set an alert before going live.
 8. For deletion of tables or accounts, get explicit approval and confirm backups or exports first: Table storage has no point-in-time restore.
-
-## Red flags
-
-- Account keys hard-coded in code or committed config (the book prints one in its example).
-- `CreateIfNotExists` on every request.
-- Filters on non-key properties over large tables; queries that ignore continuation tokens.
-- Partition keys that are a bare timestamp or a non-sortable date string like `ddMMyyyyhhmmss` (12-hour clock, day first).
-- Using `Timestamp` as the event time.
-- Unconditional replace where concurrent writers exist.
-- `http` in the connection string, public network access with shared keys enabled, no TLS minimum.
-- Assuming geo-redundancy without having chosen a GRS/GZRS SKU.
 
 ## Related
 

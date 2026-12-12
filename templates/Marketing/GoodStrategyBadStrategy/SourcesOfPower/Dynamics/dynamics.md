@@ -7,6 +7,31 @@ description: "How to ride waves of exogenous change to capture new high ground: 
 
 Advantaged positions are valuable, but capturing an existing one usually costs more than it is worth. Besides pure innovation, the main way to gain fresh, undefended high ground is to **exploit a wave of exogenous change**: understand how the landscape is likely to evolve and channel resources toward positions that will become valuable and defensible as the change plays out. Strategy skill matters most in transitions, when the old pecking order can be overturned.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **List observed market shifts from data, customer research, and news**, not opinion pieces, and act in a wave's early stages.
+- **Learn the details well enough to question experts**, and look for one common cause behind several trends.
+- **Separate main effects from second-order effects.**
+- **Check each guidepost**: rising fixed costs, deregulation, forecasting biases, and incumbent inertia; model saturation and replacement for durable or one-time purchases.
+- **Describe the attractor state**, how the industry should work for overall efficiency, with its accelerants and impediments.
+- **Make early, concentrated moves toward positions that will become high ground**, including segments and open standards incumbents are reluctant to embrace.
+- **Test whether current winners' success depends on fading conditions** before copying anything from them during a transition.
+- **Set signals to watch** that would confirm or refute the view.
+
+### Red flags
+
+- 'Everything is changing faster than ever' with no specific force identified.
+- Forecasts of uninterrupted growth for a durable or one-time purchase.
+- A strategy of copying the current market darling during a transition.
+- Planning for a head-to-head battle among leaders while ignoring shifting ground.
+- A corporate 'vision' of capturing the whole pie mistaken for where the industry is heading.
+- Leaders who rely on summaries and never examine the underlying technology or economics.
+- Defending a bundle that the efficient end state will unbundle.
+
 ## Waves of change
 
 - Waves are the net result of many shifts in technology, cost, competition, politics and buyer perception; no single organization creates them. Like an earthquake, they raise new high ground and level old high ground, erase advantages and enable new strategies.
@@ -85,16 +110,6 @@ Current note: Rumelt's examples are from the shift to microprocessors, software 
 6. Identify positions that will become high ground, and how incumbents are likely to respond given their inertia.
 7. Recommend early, concentrated moves toward those positions; state what the user should not copy from current winners.
 8. Set signals to watch that would confirm or refute the view.
-
-## Red flags
-
-- 'Everything is changing faster than ever' with no specific force identified.
-- Forecasts of uninterrupted growth for a durable or one-time purchase.
-- A strategy of copying the current market darling during a transition.
-- Planning for a head-to-head battle among leaders while ignoring shifting ground.
-- A corporate 'vision' of capturing the whole pie mistaken for where the industry is heading.
-- Leaders who rely on summaries and never examine the underlying technology or economics.
-- Defending a bundle that the efficient end state will unbundle.
 
 ## Related
 

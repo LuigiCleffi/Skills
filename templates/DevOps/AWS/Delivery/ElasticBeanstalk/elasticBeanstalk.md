@@ -7,6 +7,31 @@ description: How to build, configure and release applications on AWS Elastic Bea
 
 Elastic Beanstalk is a managed platform that provisions and operates a load balancer, Auto Scaling group, EC2 instances, alarms and logging around your code, using CloudFormation underneath. Choose it for conventional web apps and queue workers on a supported runtime when the team wants AWS to own the plumbing; choose ECS, EKS or Lambda when you need fine control, many services, or event-driven scale to zero. Every environment change rebuilds or reconfigures live instances, so confirm the account, region and environment before any `eb` or `aws elasticbeanstalk` command.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Confirm the workload fits Elastic Beanstalk** (supported runtime, single deployable, size and configuration limits) before choosing it, and pick ECS or Lambda otherwise.
+- **Keep option settings, deployment policy, health check, and log streaming under version control**, remembering that settings applied directly to the environment override the bundle.
+- **Create the production database and secrets outside the environment**, passing the endpoint and secret references rather than values.
+- **Deploy production with immutable or traffic-splitting policies**, or clone and swap URLs for platform changes, after showing the version and configuration diff for approval.
+- **Point the health check at an endpoint that lightly exercises dependencies**, since a deployment is only as safe as that check.
+- **Run migrations on one instance and keep them compatible with the running version**, expanding first and contracting in a later release.
+- **Create the service role and a least-privilege instance profile explicitly**, and authenticate pipelines through role assumption, not long-lived keys.
+- **Enable managed platform updates and log streaming**, watch health through the evaluation window, and clean up versions or environments only after approval.
+
+### Red flags
+- All at once or plain rolling on production with a single instance.
+- Secrets in `eb setenv`, `option_settings`, saved configurations or the repo.
+- Production RDS created inside the Beanstalk environment.
+- Console-only changes that make `.ebextensions` misleading, or configuration nobody can recreate.
+- Health check on `/` that returns 200 even when the app cannot reach its database.
+- `container_commands` migrations without `leader_only`, or migrations that break the running version.
+- Platform branches past retirement, or managed updates disabled with no patch plan.
+- `eb terminate` run against the wrong environment because `.elasticbeanstalk/config.yml` points elsewhere.
+
 ## Concepts
 
 - **Application**: folder-like container for versions, environments and saved configurations.
@@ -134,16 +159,6 @@ Authenticate CI with OIDC role assumption, never long-lived access keys. CodePip
 5. For production, show the version label and configuration diff, get explicit approval, and deploy with immutable or traffic splitting (or clone and swap URLs for platform changes).
 6. Watch enhanced health and CloudWatch alarms through the evaluation window; roll back by redeploying the previous label or swapping URLs back.
 7. Clean up unused versions (lifecycle policy) and old environments only after approval.
-
-## Red flags
-- All at once or plain rolling on production with a single instance.
-- Secrets in `eb setenv`, `option_settings`, saved configurations or the repo.
-- Production RDS created inside the Beanstalk environment.
-- Console-only changes that make `.ebextensions` misleading, or configuration nobody can recreate.
-- Health check on `/` that returns 200 even when the app cannot reach its database.
-- `container_commands` migrations without `leader_only`, or migrations that break the running version.
-- Platform branches past retirement, or managed updates disabled with no patch plan.
-- `eb terminate` run against the wrong environment because `.elasticbeanstalk/config.yml` points elsewhere.
 
 ## Related
 - `../BlueGreenDeployments/blueGreenDeployments.md` — clone-and-swap URL releases and data tier rules.

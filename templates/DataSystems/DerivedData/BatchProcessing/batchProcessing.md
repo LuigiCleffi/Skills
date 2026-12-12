@@ -7,6 +7,33 @@ description: "How to design batch jobs that derive output from bounded, immutabl
 
 A batch job reads a bounded, immutable input and writes a brand-new output, with no other side effects. Keep that contract and you get cheap retries, safe re-runs and rollback by switching back to the previous output; break it (writing to live databases from inside tasks, mutating inputs, non-deterministic operators) and you inherit every distributed-systems failure mode yourself.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Check whether one machine or a warehouse SQL query is enough** before building a distributed job; data that fits in memory usually runs faster on one machine.
+- **Make each job a pure function of its inputs**, passing input and output locations and the logical run date as parameters, with no clocks, unseeded randomness, or external calls.
+- **Copy dimension data next to the facts instead of querying a database per record**, and choose broadcast, bucketed, or sort-merge joins from data sizes and layout, checking the engine's plan.
+- **Measure key distribution and handle hot keys** with salting, skew joins, or two-stage aggregation, since the slowest task decides when the job ends.
+- **Write each run to a new versioned location** so re-runs replace a partition's output instead of appending duplicates, and register its format and layout in the catalog.
+- **Validate output before publishing it**, then switch consumers atomically and keep the previous version for rollback, never writing record by record into a production store.
+- **Materialize only intermediate data others consume or that is costly to recompute**, and checkpoint when lineage is long or the computation is heavy.
+- **Before any production backfill, confirm the environment and approved scope**, run a sample first, and keep a documented revert step.
+
+### Red flags
+- A mapper, reducer or UDF that queries or writes a production database per record.
+- Jobs that append to or overwrite their own input, or append to output so re-runs duplicate data.
+- `now()`, `Math.random()` without a seed, or hash-map iteration order influencing output.
+- One task taking many times longer than the median and nobody inspecting key distribution.
+- Broadcasting a "small" table that grows over time until tasks run out of memory.
+- Bucketed joins on inputs with different partition counts or hash functions.
+- Chains of jobs fully materializing intermediate data no one else reads.
+- Publishing output without validation, or deleting the previous output before the new one is verified.
+- Spinning up a cluster for data that fits on a laptop; distributed graph processing for a graph that fits in RAM.
+- Running a backfill against production without approval, scope limits or a rollback path.
+
 ## Choose the right processing style
 
 | Style | Input | Primary metric | Use for |
@@ -143,18 +170,6 @@ function sampleUsers(users: User[], runDate: string, rate: number): User[] {
 7. Validate output (counts, uniqueness, drift vs last run), then publish by atomic swap; keep the previous version for rollback.
 8. Wire dependencies, retries and backfill ranges in the workflow scheduler.
 9. For backfills or reprocessing that touch production stores, confirm the environment, get approval, run a sample first, and keep a revert plan.
-
-## Red flags
-- A mapper, reducer or UDF that queries or writes a production database per record.
-- Jobs that append to or overwrite their own input, or append to output so re-runs duplicate data.
-- `now()`, `Math.random()` without a seed, or hash-map iteration order influencing output.
-- One task taking many times longer than the median and nobody inspecting key distribution.
-- Broadcasting a "small" table that grows over time until tasks run out of memory.
-- Bucketed joins on inputs with different partition counts or hash functions.
-- Chains of jobs fully materializing intermediate data no one else reads.
-- Publishing output without validation, or deleting the previous output before the new one is verified.
-- Spinning up a cluster for data that fits on a laptop; distributed graph processing for a graph that fits in RAM.
-- Running a backfill against production without approval, scope limits or a rollback path.
 
 ## Related
 - `../StreamProcessing/streamProcessing.md` — the same derivations over unbounded input, with windows, CDC and exactly-once.

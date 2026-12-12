@@ -7,6 +7,38 @@ description: "How to design an integrated marketing communications (IMC) campaig
 
 Integrated marketing communications (IMC) is the coordinated use of communication tools that work in concert and reinforce one another to achieve the company's strategic goals. Without explicit integration, a campaign becomes a pile of unrelated or conflicting messages made by separate teams in separate channels. Take a 360-degree view of how the customer meets the brand, give each channel the job it does best, make sure every channel shares the core meaning while adding different associations, and judge the mix on coverage, contribution, commonality, complementarity, conformability and cost.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Map every touchpoint where the target meets the brand**, including packaging, store, service and employees, before choosing channels.
+- **Give each channel the job it does best**, such as TV for demonstration, print for detail, search for intent, PR for third-party credibility.
+- **Carry one core message and brand cues in every channel** while letting each add a distinct association, and make each execution understandable to someone who saw nothing else.
+- **Score the mix on coverage, contribution, commonality, complementarity, conformability and cost**, and cut channels that add cost without a unique contribution.
+- **Plan social media realistically**: pick platforms by how much this brand's buyers want to engage, build real-time response capacity, and vet and disclose every influencer.
+- **Label sponsored content and paid placements clearly**, message only opted-in mobile users, and never fabricate followers, reviews or buzz.
+- **Choose sponsorships by audience fit and brand objectives**, and use PR to counsel management on risky practices, not only to issue releases.
+- **Name one owner for brand consistency, integrate with price, promotion and distribution, and measure each channel** on financial, digital, brand-lift and risk outcomes, using trackable offers where possible.
+
+### Red flags
+
+- Each channel run by a different agency with its own message and no shared brief.
+- The TV, social, packaging and sales deck describe the brand differently.
+- Every channel repeats the same message with no channel adding a distinct association.
+- Ads that only make sense if you have seen the previous ones.
+- Native ads or sponsored posts not labeled as advertising; undisclosed influencer payments or product placements.
+- Influencers chosen by follower count alone, with no bot or audience audit.
+- Bought followers, fake reviews or staged 'customer' content.
+- A social strategy assuming customers want to chat with a packaged-goods brand every day.
+- No team or process to respond in hours when something goes wrong online.
+- Sponsorships chosen because an executive likes the sport, with no audience fit or measurement.
+- PR used only to push releases, not to counsel management on practices that will cause bad press.
+- Paid search bidding on every term with no return-based bid strategy; SEO ignored.
+- Location-based mobile messages sent to people who never opted in.
+- Social media success reported as likes and follower counts with no revenue, cost, brand or risk measure.
+
 ## Managing IMC
 
 ### Four levels of integration
@@ -290,23 +322,6 @@ Conformability check: the video and hangtag each explain the bottle line for som
 9. Score the mix on coverage, contribution, commonality, complementarity, conformability and cost; cut channels that add cost without unique contribution.
 10. Integrate horizontally (price, promotion, distribution), vertically (strategy), internally (sales, service, R&D data) and externally (agencies, partners); name one owner for brand consistency.
 11. Define measurement per channel and for the whole: financial, digital, brand lift and risk avoidance; use trackable offers where possible.
-
-## Red flags
-
-- Each channel run by a different agency with its own message and no shared brief.
-- The TV, social, packaging and sales deck describe the brand differently.
-- Every channel repeats the same message with no channel adding a distinct association.
-- Ads that only make sense if you have seen the previous ones.
-- Native ads or sponsored posts not labeled as advertising; undisclosed influencer payments or product placements.
-- Influencers chosen by follower count alone, with no bot or audience audit.
-- Bought followers, fake reviews or staged 'customer' content.
-- A social strategy assuming customers want to chat with a packaged-goods brand every day.
-- No team or process to respond in hours when something goes wrong online.
-- Sponsorships chosen because an executive likes the sport, with no audience fit or measurement.
-- PR used only to push releases, not to counsel management on practices that will cause bad press.
-- Paid search bidding on every term with no return-based bid strategy; SEO ignored.
-- Location-based mobile messages sent to people who never opted in.
-- Social media success reported as likes and follower counts with no revenue, cost, brand or risk measure.
 
 ## Related
 

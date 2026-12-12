@@ -17,6 +17,7 @@ Implement the requested behavior in the existing repository with the smallest co
 - `ddd`: turns the approved requirements into a domain model record (`DomainModel.md`) and maintains the ubiquitous language glossary: bounded context, entities, value objects, aggregates and their invariants, services, events, repositories, and layer placement. It does not implement or test the code.
 - `bdd`: turns the approved requirements into confirmed examples and executable Gherkin scenarios, automates them as failing acceptance tests, and owns feature files and step definitions. It does not modify production code.
 - `uiux`: turns the approved requirements into a UI/UX decisions record (`UIUXDecisions.md`): flows, screens and states, components, accessibility, copy, the recommended implementation mode and slice order, and UI acceptance checks. It does not implement or test the code.
+- `design-preview`: draws the classes and tables a plan will create or change, from the model and the ADRs, so the user approves what they can see. It does not decide the design or write code.
 - `adr`: owns the architecture decision records in `docs/adr/` and the ADR gate (`docs/adr/README.md`) that routes a task to the decisions that govern it. It records decisions; it does not implement them.
 - `tdd`: writes or updates tests before the corresponding production implementation and reports the observed test result. It must not modify production code.
 - `dev`: implements production code, runs validation, decides how to address review findings, and reports completion.
@@ -58,6 +59,7 @@ If the change has business behavior worth illustrating and `bdd` is available, i
 If the change adds or alters a user-facing surface and `uiux` is available, invoke it after `bdd` (or after `spec-checklist` when BDD does not apply) and before implementation, or use an existing `UIUXDecisions.md` for the scope. Build from it only when it says **Ready for Implementation**; a draft with open questions means the `uiux` run is not finished, so ask the user its questions and finish it first.
 
 - Treat its recorded decisions as requirements for the UI: components, states, interaction rules, copy, accessibility, layout, and internationalization.
+- Build every item under **Needs from dev** in its section 10. The record says what the person must experience; you choose the mechanism inside the ADRs and conventions. Caching comes first: keep data the person has already seen in a client cache unless an ADR says otherwise, and when no convention says how, raise it through `adr` with a recommendation.
 - Do not implement UI behavior whose decisions are still open in the record.
 - If a decision proves infeasible or conflicts with the codebase, stop on that item and return to `uiux` and the user instead of improvising a different design.
 - When the change has no user-facing surface, note "UI/UX: not applicable" and continue.
@@ -97,7 +99,13 @@ One task per object that changes, in the order they can be done:
 
 Mark a file the task creates with `(new)` after it; every other file must exist. **Depends** names the tasks that must be done first (no circles). **Status** is `todo`, `doing`, `done`, or `blocked`; update it as you go. With the harness, `node harness/gate.mjs board` shows what is done and which tasks can start now, and the gate checks the files, dependencies, and circles once the tasks stage is done.
 
-Every task names its files, what changes and why (the requirement, rule, or decision it serves), and the command that proves it is done. A task without a command to prove it is not ready; find the check first. The task points to the spec, model, and ADRs; it does not repeat them. Then implement one task at a time and run its **Verify** before the next.
+Every task names its files, what changes and why (the requirement, rule, or decision it serves), and the command that proves it is done. A task without a command to prove it is not ready; find the check first. The task points to the spec, model, and ADRs; it does not repeat them.
+
+### Show the design before code
+
+When the plan adds or changes a class, interface, table, or column, run `design-preview` (`actions/design-preview.md`) before any code: a class view of the classes with their public and private attributes and methods, every type in the project's language, the constructors the ADRs shape, and each relationship's multiplicity as the code will hold it; and a table view of the tables, columns, keys, and relationships the migration will create. Put it in the tasks record above the tasks, show it to the user with the plan, and start code only once they approve it. When the plan changes no class or table, note "Design preview: no class or table changes". The preview is for any plan, not only a risky one: a direct-mode change that adds a class shows it in the chat before the code.
+
+Then implement one task at a time and run its **Verify** before the next.
 
 ### When the plan turns out wrong
 
@@ -140,7 +148,11 @@ Write code, tests, and every example in the project's language, listed under *Pr
 
 When the project is JavaScript or TypeScript and `JavaScript/README.md` is installed, read the language skills it routes to for the code you are about to write (functions, data structures, objects and classes, errors, modules, async, DOM and events, HTTP, Node.js) and follow their idioms and red flags.
 
+When the change adds or changes a client component, follow the component structure the ADRs chose. Under atomic design, the default, read `UIUX/AtomicDesign/atomicDesign.md` when installed: place each component at its level, use only lower levels, keep data at the page, put reusable parts in the design system package and import them from its public API, and add a workbench story per state.
+
 When the change touches HTML, CSS, or browser JavaScript and `ModernWeb/README.md` is installed, name each capability the change needs as its platform primitive ("modal confirmation dialog", "tooltip anchored to a button", "auto-growing textarea"), read the skill it routes to, and use the native feature before writing JavaScript or adding a library. Read `ModernWeb/BaselinePolicy/baselinePolicy.md` the first time: follow the project's browser support policy (or propose one for the user to confirm), give critical behavior a fallback where the feature is not Widely available, and do not use Origin Trial or volatile features without the user's consent. Check the change against the skill's "MANDATORY" rules and "Red flags", and list in your summary every feature that is not Widely available and how older browsers behave.
+
+When the change touches authentication, authorization, secrets, cryptography, a protocol, payments, personal data, or a trust boundary and `Security/README.md` is installed, read the chapter skills it routes to, name the opponent and what they want before choosing a defence, and check the change against their red flags.
 
 When the change uses a large language model or another ML model and `LLM/README.md` is installed, read the skills it routes to for the component you are building (prompts, retrieval, agents and tools, fine-tuning, embeddings, inference, data pipelines, deployment) and check the change against their red flags.
 

@@ -7,6 +7,36 @@ description: "How to set, adapt and change prices and design sales promotions: p
 
 Price is the one element of the marketing mix that produces revenue; the others produce costs. It also communicates the value positioning of the brand. Set price deliberately: start from a clear objective, understand how customers perceive price, let costs set the floor, competitors orient and customer value set the ceiling, build a price structure rather than a single number, and use promotions sparingly so they do not teach customers that the list price is soft.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **State the pricing objective explicitly** (short-term profit, penetration, skimming or quality leadership) and tie it to the brand's positioning before computing any price.
+- **Let costs set the floor, competitors orient, and customer value set the ceiling**, usually pricing on economic value checked against break-even and competitor value differences.
+- **Map the reference prices and quality cues customers will use**, and shape them only with genuine references, real deadlines and real limits, showing the total price clearly.
+- **Estimate demand and elasticity from data, tests or interviews**, noting what makes buyers more or less sensitive and that short- and long-run effects differ.
+- **Build a price structure, not a single number**: tiers, segment, channel, time and volume variations and bundles, checked against the conditions and legal limits for price discrimination.
+- **Before any price change, weigh customer attributions and competitor reactions**, give notice and explanations for increases, and answer a rival's cut by asking why and whether it lasts before responding.
+- **Run promotions sparingly with set objectives, size, conditions, duration and budget**, favor brand-building tools, combine push and pull, and demand proof of performance for trade money.
+- **Run a net price analysis and track discount reliance regularly**, and treat any tactic customers would find unfair or deceptive as a brand risk.
+
+### Red flags
+
+- Price set as cost plus the 'usual' margin, with no view of customer value.
+- No stated pricing objective; launch price chosen by gut.
+- A premium positioning sold with 9-ending prices and permanent sale banners.
+- Fabricated 'was' prices, fake countdown timers or fake low-stock warnings.
+- Monthly price shown without the annual total, or fees revealed only at checkout.
+- Services given away free that customers value and would pay for.
+- Repeated discounts to hit quarterly targets; salespeople discounting by default; list price nobody pays.
+- A price cut to win share with no estimate of competitor reaction or cost staying power.
+- A price increase announced without notice, explanation or low-visibility steps first.
+- Surge or dynamic pricing at moments of genuine need with no cap or explanation.
+- Trade allowances paid without proof of performance; unchecked forward buying and diverting.
+- Promotions measured only by the spike, ignoring the post-promotion dip and brand effects.
+
 ## How pricing goes wrong
 
 - Pure cost-plus: 'calculate costs and add the industry margin'.
@@ -299,21 +329,6 @@ A scheduling SaaS adds an 'AI rostering' add-on.
 8. For a change, run the price change decision sheet; for a competitor attack, answer the four response questions and pick differentiate, low-cost venture or reinvent.
 9. For promotions, set objectives, size, conditions, duration, vehicle, timing and budget; choose brand-building tools; balance push and pull; plan proof of performance for trade money.
 10. Run a net price analysis periodically and track discount reliance; flag any tactic that could be perceived as unfair or deceptive.
-
-## Red flags
-
-- Price set as cost plus the 'usual' margin, with no view of customer value.
-- No stated pricing objective; launch price chosen by gut.
-- A premium positioning sold with 9-ending prices and permanent sale banners.
-- Fabricated 'was' prices, fake countdown timers or fake low-stock warnings.
-- Monthly price shown without the annual total, or fees revealed only at checkout.
-- Services given away free that customers value and would pay for.
-- Repeated discounts to hit quarterly targets; salespeople discounting by default; list price nobody pays.
-- A price cut to win share with no estimate of competitor reaction or cost staying power.
-- A price increase announced without notice, explanation or low-visibility steps first.
-- Surge or dynamic pricing at moments of genuine need with no cap or explanation.
-- Trade allowances paid without proof of performance; unchecked forward buying and diverting.
-- Promotions measured only by the spike, ignoring the post-promotion dip and brand effects.
 
 ## Related
 

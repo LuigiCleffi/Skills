@@ -7,6 +7,31 @@ description: How to operate fleets and enforce standards with AWS Systems Manage
 
 Use Systems Manager to act on machines (access, commands, patching, inventory) through IAM instead of SSH keys, and AWS Config to record what every resource looks like over time and evaluate it against rules. Together they detect drift and fix it, but every Run Command, patch run, association and auto-remediation changes live systems: confirm account, Region and environment, target by explicit tags, test on non-production first, use rate controls, and get approval before running against production or enabling automatic remediation.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Make every node manageable**: SSM Agent in images, `AmazonSSMManagedInstanceCore` or Default Host Management Configuration, a network path to the SSM endpoints, and consistent tags.
+- **Replace SSH with Session Manager**, scoping `ssm:StartSession` by tag and logging sessions encrypted, then close port 22.
+- **Target Run Command by explicit tags with concurrency and error limits**, running it on staging before production in waves.
+- **Keep documents, associations, baselines, maintenance windows and Config rules in IaC**, reviewed like code and approved before production.
+- **Keep secrets out of command parameters and documents**; have scripts read them from Parameter Store or Secrets Manager at run time.
+- **Patch through maintenance windows per patch group, staging first**, and prefer rebuilding AMIs and rolling the group over patching long-lived hosts.
+- **Enable the Config recorder in every account and Region you use**, controlling cost by excluding noisy types or recording daily.
+- **Start rules in detective mode with manual remediation**, promoting only reversible, well-scoped fixes to automatic, and alert on NON_COMPLIANT changes.
+
+### Red flags
+- Bastion hosts and port 22 open to the internet while Session Manager is available.
+- Run Command targeting all instances, without rate controls, straight in production.
+- Secrets in command parameters, document text or session transcripts.
+- Instance profiles with `AmazonEC2RoleforSSM` or admin policies.
+- Config recorder off in some Regions, or turned off to save cost without a decision.
+- Automatic remediation that terminates or deletes resources.
+- Patch baselines that auto-approve immediately for production with forced reboots.
+- Console-created associations and rules that no one tracks in code.
+
 ## Making nodes manageable
 
 A node shows up in Fleet Manager and Session Manager only when all three hold:
@@ -134,16 +159,6 @@ Current note: AWS OpsWorks reached end of life in May 2024; Systems Manager (Sta
 5. Run commands and patches on staging, then production in waves with rate controls and output to S3 or CloudWatch.
 6. Enable rules in detective mode, review findings, then add manual remediations; promote to automatic only for safe, reversible fixes.
 7. Aggregate compliance across accounts and alert on NON_COMPLIANT changes and failed remediation.
-
-## Red flags
-- Bastion hosts and port 22 open to the internet while Session Manager is available.
-- Run Command targeting all instances, without rate controls, straight in production.
-- Secrets in command parameters, document text or session transcripts.
-- Instance profiles with `AmazonEC2RoleforSSM` or admin policies.
-- Config recorder off in some Regions, or turned off to save cost without a decision.
-- Automatic remediation that terminates or deletes resources.
-- Patch baselines that auto-approve immediately for production with forced reboots.
-- Console-created associations and rules that no one tracks in code.
 
 ## Related
 - `../Inspector/inspector.md` — vulnerability findings on the same managed nodes (Inspector uses the SSM Agent).

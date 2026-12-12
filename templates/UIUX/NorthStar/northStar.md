@@ -7,6 +7,45 @@ description: How to tie UI/UX decisions to the product's guiding goal and measur
 
 A UI/UX decision is justified by the product outcome the spec names, not by taste. Find the North Star (or the spec's success criteria), pick the input metric the UI can actually move, pair it with guardrails that catch harm to users, and express the decision as scenarios dev can build and tdd can test. If the spec names no outcome or target, ask product; never invent one.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Tie each UI change to the North Star or a spec success criterion**, and raise an open question rather than inventing a metric or target.
+- **Target one input metric the UI can actually move and state the expected direction**, not the North Star itself or a vanity metric.
+- **Pair every targeted metric with guardrails that would expose gaming**, and reject options that rely on a dark pattern or break accessibility.
+- **Check each decision across the four scorecard perspectives** and record trade-offs for product to decide.
+- **Instrument only what the decision needs**, with an event schema in domain terms, gated on consent and free of personal data.
+- **Decide foundations up front and design each flow just ahead of implementation**: tokens, components, navigation, accessibility baseline and vocabulary first.
+- **Use one agreed domain term for each concept across labels, routes, events and tests**, keeping each bounded context's meaning consistent.
+- **Write Given/When/Then scenarios in domain language for every decision**, then compare metrics and guardrails against expectations after release.
+
+### Red flags
+
+- A UI change justified by "it will increase engagement" with no metric, baseline or target from the spec.
+- Targets invented by the designer or agent rather than set by product.
+- One metric optimized with no guardrails.
+- Conversion gains that come from confusing, nagging or trapping users.
+- Tracking added without consent handling, or personal data in event payloads or URLs.
+- Mission statements pasted into acceptance criteria.
+- UI labels, routes and code using different words for the same thing.
+- Months of pixel-perfect design before any user feedback, or no shared foundations at all.
+- Acceptance criteria written in implementation terms ("the div has class active") instead of behavior.
+
+### Decisions to hand off
+
+| Decide | Dev implements | tdd / acceptance verifies |
+|---|---|---|
+| Which spec success criterion (SC-xxx) or input metric this UI change targets, and expected direction | Nothing directly; drives what to build | Traceability: scenario references the SC id |
+| Guardrail metrics and forbidden tactics | Avoids listed patterns (no pre-checked consent, easy cancel path) | Tests for the guardrail behaviors (e.g. cancel reachable in N steps if spec sets N) |
+| Analytics events and their consent category | Event emission per the schema, gated on consent | Test that events fire with correct properties, and do not fire without consent |
+| UI vocabulary per bounded context | Labels, routes, event names use agreed terms | Copy and route assertions; glossary check in review |
+| Up-front foundations vs deferred flow details | Tokens, components, navigation first | Design-system and accessibility checks in CI where available |
+| Acceptance scenarios for the decision | Code satisfies each scenario | Automated Given/When/Then tests pass |
+| Missing metric, target or trade-off call | Nothing | Open question to product/spec |
+
 ## North Star and input metrics
 
 - North Star metric (NSM): one number that captures value delivered to users and tracks long-term success (classic example: nights booked for a lodging marketplace). It is owned by product, not by UI/UX.
@@ -105,18 +144,6 @@ Feature: One-page checkout
 
 tdd turns these into failing tests first (red), dev makes them pass (green), then both refactor. Exploratory design spikes may skip test-first, but the chosen design gets scenarios before it ships.
 
-## Decisions to hand off
-
-| Decide | Dev implements | tdd / acceptance verifies |
-|---|---|---|
-| Which spec success criterion (SC-xxx) or input metric this UI change targets, and expected direction | Nothing directly; drives what to build | Traceability: scenario references the SC id |
-| Guardrail metrics and forbidden tactics | Avoids listed patterns (no pre-checked consent, easy cancel path) | Tests for the guardrail behaviors (e.g. cancel reachable in N steps if spec sets N) |
-| Analytics events and their consent category | Event emission per the schema, gated on consent | Test that events fire with correct properties, and do not fire without consent |
-| UI vocabulary per bounded context | Labels, routes, event names use agreed terms | Copy and route assertions; glossary check in review |
-| Up-front foundations vs deferred flow details | Tokens, components, navigation first | Design-system and accessibility checks in CI where available |
-| Acceptance scenarios for the decision | Code satisfies each scenario | Automated Given/When/Then tests pass |
-| Missing metric, target or trade-off call | Nothing | Open question to product/spec |
-
 ## Workflow
 
 1. Read the spec's goals and success criteria; identify the NSM or SC this work serves. If none, raise an open question.
@@ -127,18 +154,6 @@ tdd turns these into failing tests first (red), dev makes them pass (green), the
 6. Define instrumentation only as needed, with consent and privacy rules.
 7. Write Given/When/Then scenarios for each decision and hand them to tdd and dev.
 8. After release, compare the metric and guardrails against the expectation; feed results back to product.
-
-## Red flags
-
-- A UI change justified by "it will increase engagement" with no metric, baseline or target from the spec.
-- Targets invented by the designer or agent rather than set by product.
-- One metric optimized with no guardrails.
-- Conversion gains that come from confusing, nagging or trapping users.
-- Tracking added without consent handling, or personal data in event payloads or URLs.
-- Mission statements pasted into acceptance criteria.
-- UI labels, routes and code using different words for the same thing.
-- Months of pixel-perfect design before any user feedback, or no shared foundations at all.
-- Acceptance criteria written in implementation terms ("the div has class active") instead of behavior.
 
 ## Related
 

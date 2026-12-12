@@ -7,6 +7,32 @@ description: How to structure configuration-management code so it stays reusable
 
 Treat infrastructure code like application code: small cohesive units, explicit interfaces (parameters), no hidden coupling, pinned dependencies, and a dry run before every apply. Generic modules know nothing about your application; a thin application (profile) layer composes them with your data. Every apply changes real servers, so confirm the target environment, review the dry-run diff, and get approval before touching production.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Use a class for something that exists once per node and a defined type for repeated instances**, deriving every resource title inside a define from `$title`.
+- **Keep component modules generic** and compose them in a thin application or profile layer that holds your names, data and artifacts.
+- **Move hard-coded values into Hiera or role variables** and secrets into an encrypted backend, marking them `Sensitive`.
+- **Depend on another module's class, not its internal resources**, and declare global ordering once in the profile layer.
+- **Pin every external module to an exact version** in one Puppetfile or requirements file, and install from it the same way in CI and on servers.
+- **Sort hash keys when rendering templates** so files stay byte-identical between runs and services do not restart needlessly.
+- **Refactor one structural move at a time with a dry run after each**, expecting zero diff, then rebuild a throwaway node from scratch.
+- **Run lint, validation, unit tests and a dry run before applying**, apply to non-production first, and get approval before production.
+
+### Red flags
+
+- Passwords, keystore passphrases or private keys in manifests, templates, `params.pp`, or the module's `files/`.
+- `exec` resources that put credentials on the command line (visible in process lists and logs) or lack `unless`/`onlyif`/`creates` guards, so they are not idempotent.
+- A generic module that contains your application's names, certificates or artifacts.
+- The same resource declared in two modules, or a module requiring another module's internal resource.
+- Unpinned module versions, or modules installed by hand on servers.
+- Templates that iterate unsorted hashes, causing a change and restart on every run.
+- Applying straight to production without a dry run, or "fixing" a server by hand so it drifts from code.
+- Weak TLS settings carried over from old examples (the book's connector uses `SSLv3`); require TLS 1.2 or later.
+
 ## Class or defined type (or role/task)
 
 | Need | Puppet | Ansible | Terraform |
@@ -155,17 +181,6 @@ A refactor changes structure, not behavior. Prove it:
 5. Pin external modules in a Puppetfile or requirements file; install them the same way in CI.
 6. Run lint, parser validation, unit tests and a `--noop` / `--check` / `plan` dry run; show the diff.
 7. Get approval before applying to production; apply to a non-production node first; keep the previous commit ready to re-apply as rollback.
-
-## Red flags
-
-- Passwords, keystore passphrases or private keys in manifests, templates, `params.pp`, or the module's `files/`.
-- `exec` resources that put credentials on the command line (visible in process lists and logs) or lack `unless`/`onlyif`/`creates` guards, so they are not idempotent.
-- A generic module that contains your application's names, certificates or artifacts.
-- The same resource declared in two modules, or a module requiring another module's internal resource.
-- Unpinned module versions, or modules installed by hand on servers.
-- Templates that iterate unsorted hashes, causing a change and restart on every run.
-- Applying straight to production without a dry run, or "fixing" a server by hand so it drifts from code.
-- Weak TLS settings carried over from old examples (the book's connector uses `SSLv3`); require TLS 1.2 or later.
 
 ## Related
 

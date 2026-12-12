@@ -7,6 +7,39 @@ description: "How to sell personally and market directly: personal selling as th
 
 Personal selling is direct interaction with one or more prospective buyers to present, answer questions and win orders; it is the most effective tool in the late stages of buying, when preference, conviction and action are at stake. Direct marketing reaches and serves customers through consumer-direct channels without intermediaries. Run selling as a disciplined process from qualified lead to after-sale service, design and manage the sales force deliberately (objectives, strategy, structure, size, pay, recruiting, training, motivation, evaluation), and use direct channels for targeted, testable, measurable offers that respect customers' privacy and consent.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Agree a lead definition with marketing**, qualify centrally with BANT plus data signals, and balance lead quantity against quality so reps spend their time selling.
+- **Run discovery with SPIN questions and present in FABV order**, ending in the value to the buyer, usually in money, rather than a feature tour.
+- **Handle objections by clarifying and answering them, and sell the price rather than cutting it**, giving reps value-adding options and customer history instead of discounts.
+- **Close honestly and follow up after the sale**: confirm terms, schedule post-delivery service, and plan how to grow the account.
+- **Choose direct reps or agents per territory by a break-even comparison**, pick a structure that fits the products and accounts, and size the force with the workload method.
+- **Tie variable pay to profitability, satisfaction and retention**, tailor incentives to stars, core performers and laggards, and set quotas from the forecast with care.
+- **Hire with job simulations, set prospecting time and call norms, and evaluate with work plans, key indicators and customer surveys**, not sales volume alone.
+- **Run direct marketing on consented, tested lists**: score customers with RFM, test offers on samples, personalize timing, honor unsubscribes, and measure response plus awareness, intention and word of mouth.
+
+### Red flags
+
+- Reps spend their time qualifying cold leads instead of selling; or marketing hands over hundreds of unqualified leads.
+- Presentations are feature tours with no stated benefit or value.
+- Discounting is the default answer to every objection; revenue grows while margin falls.
+- Closing tactics based on fake deadlines, invented scarcity or pressure on minor choices to trap the buyer.
+- No after-sale follow-up; account growth is left to chance.
+- Commission tied only to bookings, with churn, returns or customer complaints rising.
+- Quotas set so high that reps quit, or so low that they coast.
+- Agents covering territories where volume is now well above break-even for a direct force.
+- Sales force size set by budget or habit rather than workload.
+- Hiring on personality impressions alone; no job simulation.
+- Sales and marketing blaming each other with no shared lead definition.
+- Multilevel compensation driven by recruiting rather than end-customer sales; income claims that are atypical.
+- Bought lists mailed without testing; no RFM or segmentation; one message to everyone.
+- Emails or calls to people who never opted in; prerecorded sales calls; hard-to-find unsubscribe or cancellation.
+- Direct offers whose savings or terms are misrepresented, or that silently move customers to worse plans.
+
 ## Personal selling
 
 Three qualities:
@@ -340,24 +373,6 @@ A workflow-automation SaaS selling to mid-market firms (500 accounts) and enterp
 8. Recruit with job simulations; train on product, process and customer empathy; set prospecting time and productivity routines; equip with digital and social selling tools.
 9. Evaluate with work plans, territory plans, call and result reports, the key indicators and customer feedback.
 10. For direct marketing, build and clean consented lists, score with RFM, test offers on samples, personalize and time messages, measure response plus awareness, intention and word of mouth, and integrate with stores, sites and sales.
-
-## Red flags
-
-- Reps spend their time qualifying cold leads instead of selling; or marketing hands over hundreds of unqualified leads.
-- Presentations are feature tours with no stated benefit or value.
-- Discounting is the default answer to every objection; revenue grows while margin falls.
-- Closing tactics based on fake deadlines, invented scarcity or pressure on minor choices to trap the buyer.
-- No after-sale follow-up; account growth is left to chance.
-- Commission tied only to bookings, with churn, returns or customer complaints rising.
-- Quotas set so high that reps quit, or so low that they coast.
-- Agents covering territories where volume is now well above break-even for a direct force.
-- Sales force size set by budget or habit rather than workload.
-- Hiring on personality impressions alone; no job simulation.
-- Sales and marketing blaming each other with no shared lead definition.
-- Multilevel compensation driven by recruiting rather than end-customer sales; income claims that are atypical.
-- Bought lists mailed without testing; no RFM or segmentation; one message to everyone.
-- Emails or calls to people who never opted in; prerecorded sales calls; hard-to-find unsubscribe or cancellation.
-- Direct offers whose savings or terms are misrepresented, or that silently move customers to worse plans.
 
 ## Related
 

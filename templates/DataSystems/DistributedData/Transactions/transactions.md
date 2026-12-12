@@ -7,6 +7,35 @@ description: How to decide whether you need transactions and at which isolation 
 
 A transaction exists so the application can treat a group of reads and writes as one unit that either fully happens or can be safely retried. Decide per operation which anomalies would break an invariant, pick the weakest mechanism that provably prevents them (atomic update, constraint, explicit lock, or serializable isolation), and always pair it with a correct retry policy.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **List the invariants each operation must preserve** and its read and write sets, then classify the risk as read skew, lost update, or write skew and phantom.
+- **Check your engine's actual isolation semantics for the version you run**, never inferring guarantees from the level's name.
+- **Pick the narrowest sufficient fix**: a declarative constraint, then an atomic statement, then a version check or row lock, then serializable isolation, then materialized conflict rows.
+- **Push read-modify-write into one atomic statement** instead of loading, mutating, and saving a whole object through the ORM.
+- **Wrap transactions in one retry helper** that retries only transient errors, caps attempts with backoff and jitter, and uses an idempotency key for writes.
+- **Move external side effects after commit or into an outbox**, and never hold a transaction open across user think time or several requests.
+- **Prove concurrency safety with a test that interleaves two connections** and asserts the invariant many times, since single-threaded tests cannot catch these bugs.
+- **Monitor serialization failures, deadlocks, lock waits, and long-open transactions**, and get approval with a revert plan before changing isolation defaults or constraining live tables.
+
+### Red flags
+
+- "We use an ACID database, so races cannot happen" while running at read committed.
+- Check-then-insert or check-then-update logic (`SELECT COUNT(*)` followed by `INSERT`) with no constraint, lock or serializable isolation.
+- ORM load-modify-save of counters, balances, stock levels or JSON arrays.
+- Assuming MySQL REPEATABLE READ or Oracle SERIALIZABLE prevents lost updates or write skew.
+- `FOR UPDATE` on a query that can return zero rows, used to guard an insert.
+- Exceptions from deadlocks or 40001 surfaced to users instead of retried; or retry loops that also retry constraint violations, have no cap, or resend emails.
+- Transactions held open across HTTP requests, user input, or slow external calls.
+- Multi-key batch writes assumed atomic without checking the store's semantics.
+- Last-write-wins replication used for data where concurrent updates must merge.
+- Durability assumed from "acknowledged" writes on an asynchronously replicated leader.
+- Concurrency correctness "verified" only by single-threaded tests.
+
 ## What ACID actually promises
 
 | Letter | Real meaning | Who owns it |
@@ -177,20 +206,6 @@ Current note: Redis 7 added Functions alongside Lua scripts for server-side atom
 7. Prove it with a concurrency test: two connections, interleave steps with a barrier (or `pg_sleep`), and assert the invariant; repeat many times. A single-threaded test cannot catch these bugs.
 8. Watch production signals: serialization-failure and deadlock rates, lock waits, long-running and idle-in-transaction sessions, MVCC bloat.
 9. Changing a database-wide default isolation level, adding constraints to large live tables, or backfilling to repair data broken by a race touches production: confirm the environment, check existing data violates nothing (or clean it first), get approval, run during a safe window, and keep a revert plan (old setting value, `DROP CONSTRAINT`, backup or snapshot before the repair).
-
-## Red flags
-
-- "We use an ACID database, so races cannot happen" while running at read committed.
-- Check-then-insert or check-then-update logic (`SELECT COUNT(*)` followed by `INSERT`) with no constraint, lock or serializable isolation.
-- ORM load-modify-save of counters, balances, stock levels or JSON arrays.
-- Assuming MySQL REPEATABLE READ or Oracle SERIALIZABLE prevents lost updates or write skew.
-- `FOR UPDATE` on a query that can return zero rows, used to guard an insert.
-- Exceptions from deadlocks or 40001 surfaced to users instead of retried; or retry loops that also retry constraint violations, have no cap, or resend emails.
-- Transactions held open across HTTP requests, user input, or slow external calls.
-- Multi-key batch writes assumed atomic without checking the store's semantics.
-- Last-write-wins replication used for data where concurrent updates must merge.
-- Durability assumed from "acknowledged" writes on an asynchronously replicated leader.
-- Concurrency correctness "verified" only by single-threaded tests.
 
 ## Related
 

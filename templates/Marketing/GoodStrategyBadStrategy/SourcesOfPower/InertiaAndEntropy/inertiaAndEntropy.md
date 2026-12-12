@@ -7,6 +7,30 @@ description: "How inertia and entropy shape strategy: rivals' inertia as an open
 
 **Inertia** is an organization's unwillingness or inability to adapt to changed circumstances. **Entropy** is the tendency of weakly managed organizations to become less ordered and less focused even when nothing outside changes. Many successful strategies owe much to rivals' inertia, and an organization's greatest challenge is often its own inertia and entropy, making renewal itself the strategic problem: diagnose the causes, set a guiding policy for change, and design coherent actions that alter routines, culture and the structure of power.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Classify each rival's inertia** as routine, culture, or proxy, with evidence, and estimate what responding would cost them and what would wake them.
+- **Build switching costs and loyalty while an incumbent sleeps**, since inertia by proxy can end suddenly and the customers won are the most price-sensitive.
+- **Test inherited routines, models, and rules of thumb** against the current regime, and redesign or replace them once top management is convinced.
+- **Check whether the strategy assumes competences the culture blocks**, and plan renewal (simplify, fragment, triage, repair norms, re-add coordination) before or alongside it.
+- **Build a hump chart from corrected profit measures** per product, customer, channel, or location, then close the worst units and fix weak ones with the best units' practices.
+- **Map brand and price architecture** and give each brand a distinct price band, so internal competition does not shrink the total.
+- **Assign someone to maintain the architecture**, because order decays without constant upkeep.
+
+### Red flags
+
+- Forecasts or pricing produced by a legacy model nobody has examined since the market changed.
+- Leadership rhetoric about agility with unchanged planning, pricing and marketing routines.
+- A strategy that relies on capabilities the organization has never shown.
+- Attackers celebrating rapid share gains from a sleeping incumbent with no lock-in.
+- Profit reported only in aggregate; incentives paid from company profit regardless of unit performance.
+- Sub-brands or tiers at the same price point bidding against each other.
+- A long tail of products or locations kept because 'they contribute to overhead'.
+
 ## Three kinds of inertia
 
 ### 1. Inertia of routine
@@ -86,16 +110,6 @@ description: "How inertia and entropy shape strategy: rivals' inertia as an open
 5. Build a hump chart for products, customers, channels or locations with corrected measures.
 6. Map brand and price architecture; find overlaps, badge-engineered duplicates and internal competition.
 7. Recommend pruning, best-practice transfer and an architecture with clear boundaries, plus who will maintain it.
-
-## Red flags
-
-- Forecasts or pricing produced by a legacy model nobody has examined since the market changed.
-- Leadership rhetoric about agility with unchanged planning, pricing and marketing routines.
-- A strategy that relies on capabilities the organization has never shown.
-- Attackers celebrating rapid share gains from a sleeping incumbent with no lock-in.
-- Profit reported only in aggregate; incentives paid from company profit regardless of unit performance.
-- Sub-brands or tiers at the same price point bidding against each other.
-- A long tail of products or locations kept because 'they contribute to overhead'.
 
 ## Related
 

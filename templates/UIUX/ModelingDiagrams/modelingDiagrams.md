@@ -7,6 +7,45 @@ description: How to choose and write diagrams that pin down UI/UX behavior so de
 
 Draw a diagram only to answer a specific question about the UI that prose leaves ambiguous, pick the diagram type that answers it, and keep it as text (Mermaid or PlantUML) next to the spec. A good UI/UX diagram is directly testable: every state, transition, branch or message becomes code dev writes and a test tdd writes.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Draw a diagram only to answer a question the prose leaves ambiguous**, and pick the type that answers it: use case, activity, sequence, state machine, class, timing or fishbone.
+- **Model any screen with async work or user input as a state machine** driven by one state value, so impossible combinations cannot render.
+- **Draw error, empty, timeout and permission paths, not just the happy path**, giving every decision all its outcomes and every path an end.
+- **Name use cases after user goals and treat each actor link as a permission decision**, asking product when the spec does not assign a role.
+- **Map each state, transition, branch and message to code and a test**, reviewing the diagram with dev and tdd.
+- **Use timing diagrams for debounce, timeout, autosave and toast durations**, keeping timed messages extendable or long enough to read.
+- **Treat fishbone causes as hypotheses** and verify the top ones with data or tests before fixing.
+- **Keep diagram source as Mermaid or PlantUML beside the spec**, in domain terms, with a text alternative, and update it whenever behavior changes.
+
+### Red flags
+
+- Diagrams drawn to decorate the spec, answering no question.
+- Only the happy path drawn; no error, empty, timeout or permission branches.
+- Decisions with a missing outcome, or flows that end nowhere.
+- UI driven by several booleans (`isLoading`, `hasError`, `isEmpty`) that a state machine would make mutually exclusive.
+- Use cases named after screens or buttons instead of user goals.
+- Include and extend arrows reversed or used interchangeably.
+- Diagrams as images with no source in the repo and no text alternative.
+- Diagram names that differ from code and test names.
+- Fishbone causes acted on without verification.
+
+### Decisions to hand off
+
+| Decide | Dev implements | tdd / acceptance verifies |
+|---|---|---|
+| States and transitions per screen/component (state machine) | Single state value (union, reducer, statechart); UI renders from it | One test per transition and per state, incl. guards and invalid events |
+| User flow steps and branches (activity) | Routes and step navigation; every branch reachable | Scenario per path; no dead ends |
+| UI-API message order, loading, error and retry behavior (sequence) | Request handling, disabled controls, retry, focus and announcements | Tests with mocked API for success, validation error, timeout |
+| Roles allowed per use case | Authorization checks in UI and API | Tests per role, including forbidden access |
+| Data shown and cardinalities (class/ER) | View models, list and empty states | Rendering tests with 0, 1, many items and optional fields missing |
+| Durations (timing) | Debounce, timeout, toast and autosave constants from one config | Fake-timer tests at boundary times |
+| Gaps the diagram exposes (missing branch, unknown role, unspecified timeout) | Nothing | Open question to product/spec |
+
 ## Pick the diagram by the question
 
 | Question | Diagram | UI/UX use |
@@ -174,18 +213,6 @@ Put the observed problem at the head ("40% abandon at payment step") and brainst
 - Provide a text alternative: a short summary plus the source or a list of states and transitions, since an image alone is not accessible.
 - Do not rely on color alone to convey meaning in rendered diagrams.
 
-## Decisions to hand off
-
-| Decide | Dev implements | tdd / acceptance verifies |
-|---|---|---|
-| States and transitions per screen/component (state machine) | Single state value (union, reducer, statechart); UI renders from it | One test per transition and per state, incl. guards and invalid events |
-| User flow steps and branches (activity) | Routes and step navigation; every branch reachable | Scenario per path; no dead ends |
-| UI-API message order, loading, error and retry behavior (sequence) | Request handling, disabled controls, retry, focus and announcements | Tests with mocked API for success, validation error, timeout |
-| Roles allowed per use case | Authorization checks in UI and API | Tests per role, including forbidden access |
-| Data shown and cardinalities (class/ER) | View models, list and empty states | Rendering tests with 0, 1, many items and optional fields missing |
-| Durations (timing) | Debounce, timeout, toast and autosave constants from one config | Fake-timer tests at boundary times |
-| Gaps the diagram exposes (missing branch, unknown role, unspecified timeout) | Nothing | Open question to product/spec |
-
 ## Workflow
 
 1. Read the spec and list the questions prose leaves ambiguous (states, branches, order, roles, timing).
@@ -195,18 +222,6 @@ Put the observed problem at the head ("40% abandon at payment step") and brainst
 5. Review with dev and tdd; confirm each element maps to code and a test.
 6. Commit the diagram source with a text alternative beside the spec.
 7. Update the diagram when behavior changes; a stale diagram is worse than none.
-
-## Red flags
-
-- Diagrams drawn to decorate the spec, answering no question.
-- Only the happy path drawn; no error, empty, timeout or permission branches.
-- Decisions with a missing outcome, or flows that end nowhere.
-- UI driven by several booleans (`isLoading`, `hasError`, `isEmpty`) that a state machine would make mutually exclusive.
-- Use cases named after screens or buttons instead of user goals.
-- Include and extend arrows reversed or used interchangeably.
-- Diagrams as images with no source in the repo and no text alternative.
-- Diagram names that differ from code and test names.
-- Fishbone causes acted on without verification.
 
 ## Related
 

@@ -7,6 +7,49 @@ description: "How to turn an approved spec into concrete screen-level design dec
 
 Product design turns what the spec decided into screens, flows, and states that users can complete without effort, then improves them by testing and iterating. Start from the spec's users, goals, and acceptance criteria; choose the lowest fidelity that answers the open question; remove extraneous load and friction; and write every resulting choice down as something dev can build and tdd can check.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Start from the spec's users, goals and acceptance criteria**, and record anything missing as an open question instead of inventing personas or priorities.
+- **Expand each story into main, alternate and exception flows**, and define a UI state for every step, including loading, empty, error and no-permission.
+- **Explore several options at low fidelity and commit to one before going high fidelity**, raising fidelity only when the cheaper artifact cannot answer the question.
+- **Use realistic content once layout matters**: long names, empty lists, translated strings and error text.
+- **Remove extraneous cognitive load and friction**, with one primary action per screen, familiar patterns, the user's vocabulary and progressive disclosure.
+- **Keep accessibility, error states and keyboard support inside every Must**, and record Won'ts so they are neither built nor flagged.
+- **Sanitize rich-text output on the server with an allowlist** and choose a WYSIWYG editor only when non-technical users must format content.
+- **Write each state as a Given/When/Then scenario for hand-off**, and after release iterate with Plan-Do-Check-Act against a measured baseline.
+
+### Red flags
+
+- Designing screens for a user or goal the spec never described.
+- Only the happy path is designed; empty, error, loading, and permission states are missing.
+- Hi-fi prototypes built before the flow is agreed.
+- Placeholder-text layouts that break with real or translated content.
+- Accessibility or error handling scheduled as "Could" or "later".
+- More than one visually primary action on a screen.
+- Errors shown as codes, in toasts that vanish, or far from the field.
+- WYSIWYG output stored or rendered without server-side sanitization.
+- Friction added to block cancellation or steer consent (dark patterns).
+- "Improvements" shipped without a baseline or a way to check them.
+
+### Decisions to hand off
+
+| Decide | Dev implements | Tdd / acceptance verifies |
+|---|---|---|
+| Screens and flow for each story (main, alternate, exception) | Routes/views and transitions per the flow | One scenario per flow branch |
+| UI states per screen: loading, empty, partial, error, success, no-permission | A component state for each, with the agreed copy | Test renders each state and asserts copy and available actions |
+| Layout and hierarchy (component tree or wireframe) | Components in the agreed order and heading levels | Accessibility-tree / heading-order assertions |
+| MoSCoW split of UI elements, including Won'ts | Builds Must (and agreed Should); skips Won't | Acceptance covers every Must; nothing tests a Won't |
+| Primary action per screen and destructive-action confirmation | One primary button style; confirm dialog for irreversible actions | Test that delete requires confirmation and can be cancelled |
+| Error message content and placement | Message next to the field, linked with `aria-describedby` | Test invalid input shows the exact message and focus moves to the first error |
+| Progressive disclosure: what is hidden by default | Disclosure control with `aria-expanded` | Test default collapsed state and that toggling reveals content |
+| Rich text: allowed formats, storage format, sanitization | Editor config plus server-side allowlist sanitizer | Test disallowed markup (e.g. `<script>`) is stripped |
+| Friction and performance targets (steps, fields, load time) | Field count, step count, performance budget | Count assertions; performance check in CI where available |
+| Open questions for product (unknown users, priorities, success metrics) | Not implemented until answered | Listed as blocked in the decisions record |
+
 ## The product design loop
 
 Research and understand -> frame (personas, stories, use cases) -> explore (sketches, wireframes) -> converge (mockups, prototypes) -> test with users -> iterate -> launch -> keep improving.
@@ -136,21 +179,6 @@ Friction is sometimes intentional and good: a confirm step before an irreversibl
 
 Plan (pick a measured problem, e.g. form drop-off) -> Do (ship a small change) -> Check (measure against the baseline) -> Act (standardize if it worked, otherwise learn and retry). Measuring real users needs the consent and privacy handling that the spec and applicable law require.
 
-## Decisions to hand off
-
-| Decide | Dev implements | Tdd / acceptance verifies |
-|---|---|---|
-| Screens and flow for each story (main, alternate, exception) | Routes/views and transitions per the flow | One scenario per flow branch |
-| UI states per screen: loading, empty, partial, error, success, no-permission | A component state for each, with the agreed copy | Test renders each state and asserts copy and available actions |
-| Layout and hierarchy (component tree or wireframe) | Components in the agreed order and heading levels | Accessibility-tree / heading-order assertions |
-| MoSCoW split of UI elements, including Won'ts | Builds Must (and agreed Should); skips Won't | Acceptance covers every Must; nothing tests a Won't |
-| Primary action per screen and destructive-action confirmation | One primary button style; confirm dialog for irreversible actions | Test that delete requires confirmation and can be cancelled |
-| Error message content and placement | Message next to the field, linked with `aria-describedby` | Test invalid input shows the exact message and focus moves to the first error |
-| Progressive disclosure: what is hidden by default | Disclosure control with `aria-expanded` | Test default collapsed state and that toggling reveals content |
-| Rich text: allowed formats, storage format, sanitization | Editor config plus server-side allowlist sanitizer | Test disallowed markup (e.g. `<script>`) is stripped |
-| Friction and performance targets (steps, fields, load time) | Field count, step count, performance budget | Count assertions; performance check in CI where available |
-| Open questions for product (unknown users, priorities, success metrics) | Not implemented until answered | Listed as blocked in the decisions record |
-
 ## Workflow
 
 1. Read the approved spec and checklist; list users, stories, priorities, and success criteria. Record anything missing as an open question for product.
@@ -162,19 +190,6 @@ Plan (pick a measured problem, e.g. form drop-off) -> Do (ship a small change) -
 7. Propose a MoSCoW split for UI elements consistent with the spec's priorities.
 8. Write the decisions table and Gherkin scenarios; hand off to dev/tdd through `uiux`.
 9. After release, run PDCA on measured problems using consent-respecting measurement.
-
-## Red flags
-
-- Designing screens for a user or goal the spec never described.
-- Only the happy path is designed; empty, error, loading, and permission states are missing.
-- Hi-fi prototypes built before the flow is agreed.
-- Placeholder-text layouts that break with real or translated content.
-- Accessibility or error handling scheduled as "Could" or "later".
-- More than one visually primary action on a screen.
-- Errors shown as codes, in toasts that vanish, or far from the field.
-- WYSIWYG output stored or rendered without server-side sanitization.
-- Friction added to block cancellation or steer consent (dark patterns).
-- "Improvements" shipped without a baseline or a way to check them.
 
 ## Related
 

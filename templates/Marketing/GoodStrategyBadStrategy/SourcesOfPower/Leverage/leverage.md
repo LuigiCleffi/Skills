@@ -7,6 +7,29 @@ description: "How strategy gains leverage by focusing effort at the right moment
 
 A good strategy draws power from focusing minds, energy and action. Channelled at the right moment onto a **pivotal objective**, that focus produces a cascade of favourable outcomes. Strategic leverage comes from three things: **anticipation**, insight into the **pivot point**, and **concentration** of effort.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **List resources honestly** (budget, people, attention, time) alongside the candidate objectives, and scale each objective to them.
+- **Write explicit anticipations about buyers and rivals**, including how rivals' routines and economics constrain their responses and what they expect you to do.
+- **Hunt for pivot points**: pent-up demand, competences that would be decisive elsewhere, and gaps between a rival's claims and reality.
+- **Estimate the threshold each objective must pass to register**, and drop objectives your resources cannot push past it.
+- **Concentrate effort** through timed bursts, region-by-region rollouts, or dominating a small segment, and note what is deliberately left uncovered.
+- **Choose the pivotal objective whose success triggers further gains**, preferring visible, salient wins that shift perception.
+- **Stress-test the plan against a path scenario** where demand rises then collapses, not only high, medium, and low forecasts.
+
+### Red flags
+
+- Budget spread evenly across channels, regions and months 'to be safe'.
+- Every segment gets a little attention; none reaches critical mass.
+- Forecasts with three lines and a plan built on the middle one.
+- No stated expectation of how competitors will react.
+- Objectives too large for the resources (national awareness on a regional budget).
+- Small, invisible improvements everywhere instead of a few visible wins.
+
 ## Why leverage matters
 
 - A lever multiplies force only if applied where a small movement makes a big difference. Find the crucial pivot points and concentrate force on them.
@@ -80,15 +103,6 @@ The brand has a fixed annual media budget spread evenly over 12 months and 9 met
 5. Choose the pivotal objective whose success triggers further gains; prefer visible, salient wins.
 6. Design the concentrated plan (timing bursts, sequencing regions or segments) and note what is deliberately left uncovered.
 7. Stress-test with a path scenario (up then down), not just high/medium/low.
-
-## Red flags
-
-- Budget spread evenly across channels, regions and months 'to be safe'.
-- Every segment gets a little attention; none reaches critical mass.
-- Forecasts with three lines and a plan built on the middle one.
-- No stated expectation of how competitors will react.
-- Objectives too large for the resources (national awareness on a regional budget).
-- Small, invisible improvements everywhere instead of a few visible wins.
 
 ## Related
 

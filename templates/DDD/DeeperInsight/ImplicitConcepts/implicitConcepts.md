@@ -7,6 +7,31 @@ description: "Finding concepts that are hinted at but missing from the model and
 
 Deep models grow by noticing a concept the domain relies on but the code only implies (scattered fields, a report, a tangle of conditionals) and giving it a name and a home in the model. Hunt for these in expert vocabulary, awkward code, contradictions and the field's literature; express not only things but also constraints, processes and rules (SPECIFICATION) as explicit model elements in the domain layer.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Collect leads for missing concepts** from unfamiliar expert terms, data assembled only for reports, growing classes, contradictions and the field's literature, noting them as open questions.
+- **Treat a new word as a lead to explore with experts**, not an automatic class, and walk a few real scenarios through each candidate concept.
+- **When experts contradict each other, ask what model makes both statements true**, or whether they belong to separate bounded contexts.
+- **Expect several false starts**, trying quick experiments and replacing a concept when a better one appears.
+- **Give constraints named methods, and factor them into policy objects** when they need outside data, recur elsewhere, or dominate conversations.
+- **Model a process only when the business itself performs it**, as a domain service or interchangeable strategy objects.
+- **Express a growing boolean rule as a specification value object** and reuse it for validation, selection and building to order.
+- **Refactor under tests to move logic out of scripts, controllers and SQL** into the new concept, adding it to the glossary and deleting duplicated fragments.
+
+### Red flags
+
+- Expert vocabulary absent from code; code vocabulary experts do not recognize.
+- Reports, exports or batch scripts holding domain logic the model lacks.
+- `isX()` methods with many dependencies, or rules moved to services in the application layer "to keep the entity clean".
+- The same eligibility rule written separately in a validator, a SQL query and a generator.
+- Constraints buried in setters or controllers instead of named methods or policy objects.
+- Modeling program mechanics (retry, paging) as domain processes.
+- A full predicate-logic framework built before any concrete rule needs it.
+
 ## Listen to language
 
 - Signals: experts use a short term for something complicated; they gently correct your wording; their confusion lifts when a particular phrase is used; both developers and experts say a word that is not in the code (a double warning).
@@ -152,16 +177,6 @@ Start with validation (it forces the rules into code and gives you a test oracle
 4. Refactor under tests: introduce the concept, move logic from scripts, controllers and SQL into it, delete the duplicated fragments.
 5. For rules: name them; factor to a policy or SPECIFICATION when they distort their host; reuse one specification for validation, selection and generation.
 6. Revisit after the next requirement; replace the concept if a better one appears.
-
-## Red flags
-
-- Expert vocabulary absent from code; code vocabulary experts do not recognize.
-- Reports, exports or batch scripts holding domain logic the model lacks.
-- `isX()` methods with many dependencies, or rules moved to services in the application layer "to keep the entity clean".
-- The same eligibility rule written separately in a validator, a SQL query and a generator.
-- Constraints buried in setters or controllers instead of named methods or policy objects.
-- Modeling program mechanics (retry, paging) as domain processes.
-- A full predicate-logic framework built before any concrete rule needs it.
 
 ## Related
 

@@ -7,6 +7,36 @@ description: "How to design and manage the physical product as the first driver 
 
 A great brand sits on a great product: customers judge an offering on product, service and brand together, and the product is usually where the core benefit lives. Differentiate the product on the attributes target customers value, design it as a whole experience rather than a list of specs, manage it as part of a line and portfolio where every item has a job, and use packaging, labels and guarantees to sell it and reduce the buyer's risk.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Fix core functionality first**: if the product does not reliably deliver its core benefit, no other attribute will save it.
+- **Differentiate on one or two attributes the target values and you can clearly lead on**, setting performance quality to the target and competition rather than the maximum.
+- **Add a feature only when its customer value exceeds its cost**, weighing demand, time to ship and ease of copying, and teach customers to use every feature you keep.
+- **Treat design as a cross-functional way of thinking**: observe users, ideate, prototype and test how easy the product is to open, set up, use, repair and dispose of.
+- **Give every item in the line a defined role**, map it against competitors on the attributes buyers use, and prune items that cannibalize or add cost without a market need.
+- **Stretch a line only with a clear motive and a branding choice** (parent, sub-brand or new name), checking dilution and cannibalization, and size assortments to buyer expertise.
+- **Brief packaging and labels against their objectives, test them four ways, verify claims in each market**, and keep iconic cues when redesigning.
+- **Make guarantees relevant, easily understood and easy to invoke**, and confirm operations can honor them.
+
+### Red flags
+
+- The roadmap adds features because a competitor has them, with no customer value vs cost estimate.
+- Settings screens or spec sheets keep growing while satisfaction and activation fall (feature fatigue).
+- 'Premium quality' everywhere, without a target-appropriate performance level.
+- Tiers or SKUs that differ trivially; most buyers pick the cheapest; nobody can say each item's role.
+- A down-market version under the parent brand with no plan to protect the flagship.
+- A premium line under a brand customers see as mass-market, and no new name or proof.
+- A product added to fill an internal slot, not a market need.
+- A pricing page or catalog with so many options that novices bounce.
+- A pack redesign that removes the logo, colors or shapes customers recognize; no consumer or dealer test.
+- Pack claims ('natural', 'light', 'clinically proven') not checked against local rules or evidence.
+- A guarantee full of exclusions, hard to claim, or covering something customers do not worry about.
+- Selling extended warranties with fear-based copy that misstates the risk.
+
 ## Product differentiation
 
 Every product can be differentiated, even near-commodities (branded chicken, aspirin, steel). Products range from low-variation goods to highly differentiable ones (cars, buildings, furniture). The attributes to work with:
@@ -162,21 +192,6 @@ Guarantee: a specific attribute guarantee on uptime (relevant: buyers fear outag
 8. Size assortments to buyer expertise: fewer, clearer choices for novices; filters and depth for experts.
 9. Brief packaging and labels against the four objectives, test them four ways, check claims against each market's regulation, and protect iconic cues in redesigns.
 10. Design the guarantee or warranty to be relevant, easily understood and easy to invoke; make sure operations can honor it.
-
-## Red flags
-
-- The roadmap adds features because a competitor has them, with no customer value vs cost estimate.
-- Settings screens or spec sheets keep growing while satisfaction and activation fall (feature fatigue).
-- 'Premium quality' everywhere, without a target-appropriate performance level.
-- Tiers or SKUs that differ trivially; most buyers pick the cheapest; nobody can say each item's role.
-- A down-market version under the parent brand with no plan to protect the flagship.
-- A premium line under a brand customers see as mass-market, and no new name or proof.
-- A product added to fill an internal slot, not a market need.
-- A pricing page or catalog with so many options that novices bounce.
-- A pack redesign that removes the logo, colors or shapes customers recognize; no consumer or dealer test.
-- Pack claims ('natural', 'light', 'clinically proven') not checked against local rules or evidence.
-- A guarantee full of exclusions, hard to claim, or covering something customers do not worry about.
-- Selling extended warranties with fear-based copy that misstates the risk.
 
 ## Related
 

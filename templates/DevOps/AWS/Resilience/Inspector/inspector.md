@@ -9,6 +9,31 @@ Turn Inspector on for every account and Region you run workloads in, let it scan
 
 Current note: the book describes Inspector Classic (Inspector agent, assessment targets, assessment templates, one-off runs of about an hour, EC2 only). That model is retired. Current Amazon Inspector needs no Inspector agent and no templates: it uses the SSM Agent or agentless snapshots for EC2, scans ECR images and Lambda functions, and rescans automatically when new CVEs are published. Move any Classic-era automation to the `inspector2` API.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Delegate Inspector administration and enable EC2, ECR and Lambda scanning in every Region** you run workloads, with auto-enable for new accounts.
+- **Check coverage first**, closing gaps through SSM prerequisites, hybrid scan mode and ECR enhanced scanning, because an unscanned resource reports nothing.
+- **Prioritise exploitable, internet-reachable, critical findings**, using the Inspector score rather than CVSS severity alone.
+- **Route critical and high findings automatically** through EventBridge and Security Hub to tickets, on-call or tested runbooks.
+- **Gate the pipeline with SBOM-based scanning before publishing images or AMIs**, failing on critical findings and calling Inspector through OIDC, not stored keys.
+- **Remediate by rebuilding and redeploying through the approved pipeline**, and confirm closure by rescan rather than marking findings fixed by hand.
+- **Suppress only with a recorded reason, owner and review date**, and review suppressions and accepted risks on a schedule.
+- **Export findings reports and SBOMs to encrypted S3** as audit evidence of what was found and when it was closed.
+
+### Red flags
+- Inspector enabled in one Region while workloads run in others.
+- No one checks coverage; unmanaged instances silently unscanned.
+- Suppression rules without reason, owner or expiry.
+- Findings only in the console, with no routing to owners.
+- Pipelines that publish images before scanning, or ignore scan failures.
+- Long-lived CI access keys used to call Inspector.
+- Treating "zero findings" from a single one-off scan as proof of safety.
+- Automation still built on Inspector Classic assessment templates and the old agent.
+
 ## What it scans
 
 | Resource | How | Prerequisites |
@@ -100,16 +125,6 @@ if [ "$critical" -gt 0 ]; then echo "Blocking: $critical critical vulnerabilitie
 5. Add SBOM-based scanning as a pipeline gate before images and AMIs are published.
 6. Remediate by rebuilding and redeploying through the normal approved pipeline; confirm closure by rescan.
 7. Review suppression rules and accepted risks on a schedule; export reports for audits.
-
-## Red flags
-- Inspector enabled in one Region while workloads run in others.
-- No one checks coverage; unmanaged instances silently unscanned.
-- Suppression rules without reason, owner or expiry.
-- Findings only in the console, with no routing to owners.
-- Pipelines that publish images before scanning, or ignore scan failures.
-- Long-lived CI access keys used to call Inspector.
-- Treating "zero findings" from a single one-off scan as proof of safety.
-- Automation still built on Inspector Classic assessment templates and the old agent.
 
 ## Related
 - `../SystemsManagerAndConfig/systemsManagerAndConfig.md` — managed nodes, Run Command and Patch Manager used for EC2 scanning and remediation.

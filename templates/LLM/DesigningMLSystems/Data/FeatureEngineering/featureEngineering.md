@@ -7,6 +7,33 @@ description: "Learned vs engineered features, missing values (MNAR, MAR, MCAR), 
 
 Once a model works at all, the right features usually buy more than clever tuning, and the wrong ones (leaky, non-generalizing, or unmaintained) cause the worst production failures. Engineer features with the split, the serving path, and the label's provenance in mind, and treat data leakage as the default suspect whenever offline results look too good.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Record each candidate feature's source, owner and when its value becomes known** relative to the label, dropping any only computable after the outcome.
+- **Split before any transform**: by time for time-correlated data, by group for correlated examples, deduplicating before and checking after.
+- **Fit scalers, imputers, vocabularies and buckets on the train split only**, then persist and reuse the same artifacts in serving.
+- **Classify missingness per column before choosing deletion or imputation**, and add a missing indicator rather than imputing a value that is also legal.
+- **Encode open-ended categories with hashing or embeddings** so unseen values in production still get a valid index.
+- **Treat suspiciously good offline results as leakage until proven otherwise**: check label correlations, ablate, and compare coverage between splits.
+- **Measure importance and generalization**, then prune features that cost more in latency, risk and maintenance than they return.
+- **Apply the same discipline to LLM context and evaluation sets**: decontaminate, version, and log exactly what context each prediction saw.
+
+### Red flags
+
+- `fit_transform` on the full dataset, or `train_test_split(..., shuffle=True)` on events with timestamps.
+- Oversampling, augmentation or deduplication done before the split.
+- Imputing with 0 or "" where that is a legal value, with no missing indicator.
+- A category-to-index dictionary built once with no plan for unseen values.
+- A feature that is only computable after the outcome (refund issued, ticket resolved, final diagnosis).
+- Offline metric far above anything in the literature or above the previous model, with no ablation explaining it.
+- Test set consulted during feature design or hyperparameter tuning.
+- Preprocessing code duplicated between training notebook and serving service.
+- LLM: golden-set questions also used as few-shot examples, or eval data scraped from the public web after the model's cutoff without a contamination check.
+
 ## Learned vs engineered features
 
 - Deep models learn features from raw text, images and audio, so hand-made n-grams, lemmatization or stopword lists are rarely worth it there.
@@ -89,18 +116,6 @@ val_idx, test_idx = next(gss.split(holdout, groups=holdout.patient_id))
 6. Screen for leakage: label correlations, ablations, suspicious jumps, coverage gaps between splits.
 7. Measure importance and generalization; remove features that cost more than they return.
 8. For LLM systems, apply the same steps to prompt context and to the eval set: decontaminate, version, and log exactly what context each prediction saw.
-
-## Red flags
-
-- `fit_transform` on the full dataset, or `train_test_split(..., shuffle=True)` on events with timestamps.
-- Oversampling, augmentation or deduplication done before the split.
-- Imputing with 0 or "" where that is a legal value, with no missing indicator.
-- A category-to-index dictionary built once with no plan for unseen values.
-- A feature that is only computable after the outcome (refund issued, ticket resolved, final diagnosis).
-- Offline metric far above anything in the literature or above the previous model, with no ablation explaining it.
-- Test set consulted during feature design or hyperparameter tuning.
-- Preprocessing code duplicated between training notebook and serving service.
-- LLM: golden-set questions also used as few-shot examples, or eval data scraped from the public web after the model's cutoff without a contamination check.
 
 ## Testing notes
 

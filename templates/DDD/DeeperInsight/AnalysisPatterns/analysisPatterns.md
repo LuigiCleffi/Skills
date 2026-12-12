@@ -7,6 +7,31 @@ description: "How to use published analysis patterns (Fowler-style ACCOUNT and E
 
 An analysis pattern is a small, field-tested group of concepts for a recurring business problem, together with the reasoning and implementation consequences behind it. Treat it as a strong first draft of the model, not a finished answer: borrow the concepts and vocabulary, adapt the structure to your context and infrastructure, and keep the meaning of every borrowed term intact (or rename it when the meaning drifts).
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Ask whether a recurring concept has been modeled before**, checking analysis pattern catalogs and the domain's own literature, and treat a match as a first draft.
+- **Record auditable quantities as immutable entries and derive the balance**, fixing mistakes with reversing entries and hiding any cached balance behind the account interface.
+- **Use a balanced transaction only where value moves between accounts in a closed system**, writing all legs atomically or making the transfer own them.
+- **Make derived amounts explicit posting rules in the domain**, leaving any batch script as a thin loop that sends a few messages and commits.
+- **Name the firing mode and give each rule set one trigger and one owner** of which entries are new, such as a per-account watermark.
+- **Adapt structure freely but never meaning**, renaming a borrowed term when it drifts and dropping parts no scenario needs.
+- **Walk real scenarios with a domain expert in the pattern's terms**, keeping what they recognize and recording open implementation choices with reasons.
+- **Implement test-first and add borrowed terms to the glossary**, updating the model record with refinements found while coding.
+
+### Red flags
+
+- A single mutable `balance`, `points` or `stock` column with no history, plus a support team asking "how did it get to this number?".
+- Business rules for derived amounts living only in a cron script, SQL procedure or ETL job.
+- A pattern name used with a different meaning ("transaction" for any database write, "account" for a login).
+- Copying a catalog diagram wholesale, including parts no scenario needs.
+- Importing a generic ledger framework and assuming the domain is now modeled.
+- No single answer to "who triggers the posting rules and how do we know which entries are new?".
+- Deleting or editing entries to fix mistakes.
+
 ## Where analysis patterns fit
 
 - They sit above the building blocks (ENTITY, VALUE OBJECT, AGGREGATE) and supple design: a handful of objects that together represent one business concept (an account with its history, a rule that derives postings).
@@ -149,16 +174,6 @@ A nightly job that "just moves numbers" is often an unrecognized domain model. W
 6. Implement test-first: invariants (balanced transfer, no edits to entries) and side-effect-free derivations are easy to test.
 7. Add borrowed terms to the glossary with their pattern meaning; rename anything whose meaning drifted.
 8. Revisit after implementation: refinements found while coding update the model record.
-
-## Red flags
-
-- A single mutable `balance`, `points` or `stock` column with no history, plus a support team asking "how did it get to this number?".
-- Business rules for derived amounts living only in a cron script, SQL procedure or ETL job.
-- A pattern name used with a different meaning ("transaction" for any database write, "account" for a login).
-- Copying a catalog diagram wholesale, including parts no scenario needs.
-- Importing a generic ledger framework and assuming the domain is now modeled.
-- No single answer to "who triggers the posting rules and how do we know which entries are new?".
-- Deleting or editing entries to fix mistakes.
 
 ## Related
 

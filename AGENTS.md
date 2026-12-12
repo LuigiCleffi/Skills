@@ -25,6 +25,7 @@ Consult the relevant files when planning features, defining requirements, changi
 ### Development Workflows
 
 - `actions/dev.md` — development and implementation workflow.
+- `actions/design-preview.md` — before a plan is approved: the classes (attributes, methods, types, constructors, relationships) and tables (columns, keys, relationships) it will create or change, as diagrams the user can see.
 - `actions/review.md` — code review workflow.
 - `actions/code-review.md` — standards and spec review of a committed diff against a named fixed point, using the repository's standards and the installed knowledge base.
 - `actions/tdd.md` — test-driven development workflow.
@@ -32,7 +33,7 @@ Consult the relevant files when planning features, defining requirements, changi
 - `actions/architecture.md` — after a technology-agnostic plan and spec: suggests code and infrastructure architectures, then technologies, then settles the engineering conventions with the engineer, who decides each choice; each decision becomes an ADR.
 - `actions/ddd.md` — domain model and ubiquitous language from specs, before scenarios, screens, and code.
 - `actions/bdd.md` — examples and executable scenarios from specs, the outer loop for dev and tdd.
-- `actions/uiux.md` — UI/UX decisions and design handoff from specs to dev and tdd.
+- `actions/uiux.md` — UI/UX decisions and design handoff from specs to dev and tdd, with a behavior preview per screen (state diagram and action table, and a prototype for a new screen) the user sees before approving.
 - `actions/adr.md` — architecture decision records: one ADR per architectural decision, and the ADR gate (`docs/adr/README.md`) that routes a task to the ADRs that govern it.
 - `actions/knowledge.md` — business knowledge base: glossary, one file per business rule, and research notes in `docs/knowledge/`, behind the knowledge gate (`docs/knowledge/README.md`).
 - `actions/research.md` — cited domain research after the plan and before the spec, proposing rules for the user to confirm.
@@ -52,7 +53,7 @@ For a feature, follow the stages in this order: `ProductDefinition/plan.md`, the
 
 `templates/UIUX/README.md`
 
-Read when making UI/UX decisions for an approved specification: users and tasks, flows, screens and states, design system reuse, accessibility, copy, responsive layout, internationalization, AI-assisted features, UI testing, and visual design. It routes to one skill per section of the *UI/UX Design Guide*, consulted by `actions/uiux.md`, plus a visual design skill: a visual direction, a free local mockup before code, mobile app design and build, and craft modes for polish, simplifying, and audits.
+Read when making UI/UX decisions for an approved specification: users and tasks, flows, screens and states, design system reuse, accessibility, copy, responsive layout, internationalization, AI-assisted features, UI testing, and visual design. It routes to one skill per section of the *UI/UX Design Guide*, consulted by `actions/uiux.md`, plus a visual design skill: a visual direction, a free local mockup before code, mobile app design and build, and craft modes for polish, simplifying, and audits, and an atomic design skill (Brad Frost's *Atomic Design*): the default component structure for every client and the project's own design system package.
 
 ### Databases (DBA): Oracle and PostgreSQL
 
@@ -71,6 +72,12 @@ Read when choosing a data model or datastore, designing storage, encoding or sch
 `templates/DevOps/README.md`
 
 Read when building or changing CI/CD pipelines, infrastructure as code, configuration management, deployments, monitoring and logging, or cloud resources. It routes to one folder per infrastructure (`Practices/` for platform-neutral practice, `AWS/`, `Azure/`); read `Practices/` plus only the folder for the platform the project uses.
+
+### Security Engineering
+
+`templates/Security/README.md`
+
+Read when threat-modeling, designing or reviewing authentication, access control, cryptography, protocols, payments, personal data, monitoring, or anything with a trust boundary, or when weighing security against usability, cost, and incentives. It routes to one skill per chapter of Ross Anderson's *Security Engineering* (3rd edition), merged with what the 1st and 2nd editions add, consulted by `actions/architecture.md`, `actions/dev.md`, `actions/review.md`, and `actions/code-review.md`.
 
 ### Marketing
 
@@ -122,6 +129,27 @@ Read when building, adapting, evaluating, or reviewing features that use large l
 4. **Preserve quality.** Prioritize correctness, security, clarity, simplicity, and maintainability. Do not sacrifice them merely to deliver faster.
 5. **Verify changes.** Run appropriate tests and checks when possible. Never claim verification that was not performed.
 6. **Report clearly.** Summarize what changed, relevant verification results, and any unresolved issues or limitations. Write in plain, declarative sentences: never use an internal code, ID, or abbreviation on its own ("waiting on G4"); say what you are waiting for, from whom, and why ("waiting for you to approve the commit").
+
+## Sessions and Context
+
+Only the person can type these commands. Suggest the right one, in the tool
+they use, at the moment it helps, in one line with the command ready to type:
+
+| Moment | Claude Code | Codex | OpenCode |
+|---|---|---|---|
+| A new request unrelated to the work in this conversation | `/clear` | `/new` (`/clear` also clears the screen) | `/new` (Ctrl+X N) |
+| The middle of a long task, with the context filling up | `/compact <what to keep>` | `/compact` | `/compact` (Ctrl+X C) |
+
+- A follow-up, a correction, or the next step of the current task is not a
+  new request: it depends on what this conversation knows, so it stays.
+- Before suggesting either, save the work where a fresh context finds it:
+  changes in the working tree or committed, decisions in their records (the
+  spec, the tasks or run record, the board). A cleared conversation is gone.
+- With Claude Code, write the focus for them:
+  `/compact keep the API changes and the open refund question`.
+  Codex and OpenCode take no focus text, so first write a short status (done,
+  next, open questions) in the task's record or your reply; the summary keeps it.
+- Never stop the work to wait for the command.
 
 ## Project Rules
 

@@ -7,6 +7,32 @@ description: "Covers automating acceptance criteria without driving the UI: bala
 
 Automate each scenario at the lowest layer that still proves the business behavior it describes. Keep a few UI scenarios for journeys and on-screen rules, and run the bulk of business-rule examples against controllers, services or domain code, where they are faster, more precise and less fragile. Hold nonfunctional requirements to the same standard: business-meaningful, agreed examples that can be checked automatically.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Automate each scenario at the lowest layer that still proves its behavior**, choosing by where the business logic lives, and tag the choice (`@ui`, `@api`, `@domain`).
+- **Keep one UI scenario per visibly distinct outcome** and run the full rule table as a Scenario Outline against the service or domain layer.
+- **Keep a few end-to-end scenarios** to prove the layers are wired together and results render correctly on screen.
+- **Spend discovery time where rules are uncertain**, giving familiar mechanics one example and a few counterexamples.
+- **Call the system through production-like clients in a technical layer**, wiring production services into steps through dependency injection rather than building raw requests in steps.
+- **Compare structured results leniently through domain fields**, ignoring order and harmless extra fields where the rule allows.
+- **State nonfunctional requirements as business percentiles under realistic load**, assert only on those, record low-level metrics for diagnosis, and run them on a schedule in a production-like environment.
+- **Treat difficulty writing clean examples or calls as design feedback**, and drive the newly imagined components with unit-level tests.
+
+### Red flags
+
+- Every row of a rule table executed through the browser.
+- No end-to-end scenario at all, so nothing proves the layers are wired together.
+- Controller-level tests passing while the page shows the wrong message (no UI check of rendering).
+- Step definitions that build raw HTTP requests or parse JSON inline instead of using a client class.
+- Strict string equality on JSON payloads, failing on field order or harmless extra fields.
+- Performance "requirements" stated as average response time or CPU usage with no business owner.
+- Load tests with invented data that does not resemble production traffic.
+- Scenarios for a service that cannot state clear inputs and outputs, accepted without questioning the service design.
+
 ## Balance UI and non-UI scenarios by architecture
 
 Where the business logic lives decides where the scenarios run.
@@ -158,17 +184,6 @@ Each layer is the user of the layer below, so each boundary is an API. Automatin
 5. Compare structured results leniently and through domain fields, not raw strings.
 6. For NFRs, agree business thresholds and load profiles, script the load tool, assert only on business-level percentiles, record low-level metrics for diagnosis.
 7. Use any awkwardness in writing clean examples or calls as design feedback, and drive the new components with tdd.
-
-## Red flags
-
-- Every row of a rule table executed through the browser.
-- No end-to-end scenario at all, so nothing proves the layers are wired together.
-- Controller-level tests passing while the page shows the wrong message (no UI check of rendering).
-- Step definitions that build raw HTTP requests or parse JSON inline instead of using a client class.
-- Strict string equality on JSON payloads, failing on field order or harmless extra fields.
-- Performance "requirements" stated as average response time or CPU usage with no business owner.
-- Load tests with invented data that does not resemble production traffic.
-- Scenarios for a service that cannot state clear inputs and outputs, accepted without questioning the service design.
 
 ## Related
 

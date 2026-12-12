@@ -7,6 +7,49 @@ description: How to turn approved UI/UX designs into front-end code that dev can
 
 Implementation is where design intent becomes behavior a user can actually reach, read and operate. Build the core task in semantic HTML that works for everyone, layer styling and interactivity on top, express every visual and textual choice as a named, testable rule (tokens, copy keys, states), and treat accessibility and performance as acceptance criteria rather than polish.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Build the core task in semantic HTML that works without enhancement**, then layer styling and JavaScript on top, using ARIA only to patch gaps.
+- **Give every data-driven component explicit states**: loading, empty, error and success, modeled as one discriminated union and asking for any state the mockup omits.
+- **Express type, color, spacing and grid as tokens, mobile-first**, in `rem`, reflowing at 320 CSS px and staying usable at 200% zoom.
+- **Keep all copy in a message catalog with stable keys**, with outcome-named buttons, visible labels, and errors that say what happened and how to fix it.
+- **Give icon-only buttons accessible names and hide decorative icons**, using one consistent icon set and adequate contrast and target size.
+- **Feature-detect every optional capability and provide a fallback path**, never a dead button, and keep speech input optional with an editable transcript.
+- **Treat Core Web Vitals budgets as acceptance criteria**: reserve image space, split code by route, defer scripts and respect reduced motion.
+- **Match UI field constraints to the database schema**, validating on the client for feedback, on the server for truth, and mapping server errors to fields.
+
+### Red flags
+
+- `<div onClick>` for buttons, missing labels, placeholder used as label.
+- Only the happy-path state designed or coded; spinners that never resolve to an error.
+- Generic or blaming error messages; manipulative CTA copy.
+- Icon-only buttons without accessible names; meaning carried by color alone.
+- Fixed pixel font sizes, horizontal scroll at 320 px, layout breaking at 200% zoom.
+- User-agent sniffing instead of feature detection; a dead button when an API is missing.
+- Voice as the only input path, or the microphone requested on page load.
+- Images without dimensions causing layout shift; animation ignoring reduced motion.
+- UI limits that disagree with database constraints.
+
+### Decisions to hand off
+
+| Decide | dev implements | tdd / acceptance verifies |
+|---|---|---|
+| Type scale, fonts, line length, contrast | Tokens in CSS/theme; `rem` units; `max-inline-size` | Automated contrast check (axe); visual regression at 200% zoom |
+| Copy for labels, CTAs, errors, empty states | Message catalog keys; copy matched to spec tone | Tests assert visible text per state; no generic "Invalid input" |
+| Icon usage and accessible names | One icon set; `aria-label` or visible text; `aria-hidden` on decoration | `getByRole("button", { name })` finds every icon button; target size check |
+| Layout grid and breakpoints | Mobile-first CSS, container/media queries | Screenshots at 320, 768, 1280 px; no horizontal scroll at 320 px |
+| Component states per data view | Discriminated union state; explicit render branches | One test per state: loading, empty, error, success |
+| Core task without JavaScript or a capability | Server-handled form/link; feature detection and fallback message | E2E with JS disabled or API stubbed absent still completes the core task |
+| Speech features (if in spec) | Feature-detected API, consent prompt, editable transcript | Unsupported path shows typing fallback; transcript needs confirmation |
+| Performance budgets | Image sizing, code splitting, deferred scripts | Lighthouse CI or RUM thresholds fail the build when exceeded |
+| UI field constraints | Validation rules shared with or derived from the schema | Boundary tests at max length, empty, out-of-range; server error mapped to field |
+
+Anything the spec does not settle (brand tone, supported browsers, offline needs, whether speech is in scope) goes back to product/spec as an open question.
+
 ## Front-end structure
 
 - Start from semantic elements: `<button>` for actions, `<a href>` for navigation, `<label for>` on every input, one `<h1>` and an ordered heading outline, landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`). Native elements give keyboard and screen reader behavior for free; ARIA only patches gaps.
@@ -103,22 +146,6 @@ type Load<T> =
 
 Acceptable for internal tools and prototypes when the platform meets the same accessibility, security, data-residency and export requirements; verify those before choosing it and record the lock-in risk.
 
-## Decisions to hand off
-
-| Decide | dev implements | tdd / acceptance verifies |
-|---|---|---|
-| Type scale, fonts, line length, contrast | Tokens in CSS/theme; `rem` units; `max-inline-size` | Automated contrast check (axe); visual regression at 200% zoom |
-| Copy for labels, CTAs, errors, empty states | Message catalog keys; copy matched to spec tone | Tests assert visible text per state; no generic "Invalid input" |
-| Icon usage and accessible names | One icon set; `aria-label` or visible text; `aria-hidden` on decoration | `getByRole("button", { name })` finds every icon button; target size check |
-| Layout grid and breakpoints | Mobile-first CSS, container/media queries | Screenshots at 320, 768, 1280 px; no horizontal scroll at 320 px |
-| Component states per data view | Discriminated union state; explicit render branches | One test per state: loading, empty, error, success |
-| Core task without JavaScript or a capability | Server-handled form/link; feature detection and fallback message | E2E with JS disabled or API stubbed absent still completes the core task |
-| Speech features (if in spec) | Feature-detected API, consent prompt, editable transcript | Unsupported path shows typing fallback; transcript needs confirmation |
-| Performance budgets | Image sizing, code splitting, deferred scripts | Lighthouse CI or RUM thresholds fail the build when exceeded |
-| UI field constraints | Validation rules shared with or derived from the schema | Boundary tests at max length, empty, out-of-range; server error mapped to field |
-
-Anything the spec does not settle (brand tone, supported browsers, offline needs, whether speech is in scope) goes back to product/spec as an open question.
-
 ## Workflow
 
 1. Read the approved spec and design; list each screen's tasks, data and states, and raise any missing state as an open question.
@@ -129,18 +156,6 @@ Anything the spec does not settle (brand tone, supported browsers, offline needs
 6. Add feature detection and fallbacks for every optional capability.
 7. Check performance budgets and align field constraints with the schema.
 8. Record the decisions in the hand-off table so tdd can write tests before dev builds.
-
-## Red flags
-
-- `<div onClick>` for buttons, missing labels, placeholder used as label.
-- Only the happy-path state designed or coded; spinners that never resolve to an error.
-- Generic or blaming error messages; manipulative CTA copy.
-- Icon-only buttons without accessible names; meaning carried by color alone.
-- Fixed pixel font sizes, horizontal scroll at 320 px, layout breaking at 200% zoom.
-- User-agent sniffing instead of feature detection; a dead button when an API is missing.
-- Voice as the only input path, or the microphone requested on page load.
-- Images without dimensions causing layout shift; animation ignoring reduced motion.
-- UI limits that disagree with database constraints.
 
 ## Related
 

@@ -7,6 +7,30 @@ description: "How to navigate and choose among Microsoft Azure services — comp
 
 Azure is a catalog of managed services on one control plane, Azure Resource Manager (ARM). Pick each service by the job (compute shape, data access pattern, global routing), prefer managed PaaS over self-run software, and place everything in a region and zone layout that matches the availability target. Everything is created, changed and deleted through ARM, so it can and should be described as code.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write down compute shape, data access patterns, user locations, residency and availability target** before choosing any service.
+- **Prefer managed PaaS compute matched to the workload shape**, and justify every virtual machine.
+- **Pick one data store per access pattern**, keep it in the same region as its compute, and justify each additional store with an owner.
+- **Choose regions by residency, latency, price and service availability**, using zone-redundant SKUs and planning multi-region recovery explicitly.
+- **Lay out subscriptions and resource groups by environment and lifecycle**, with delete locks on production groups holding data.
+- **Describe resources in Bicep or Terraform and review what-if before every deployment**, with approval for production and any delete or replace.
+- **Authenticate with managed identity and Key Vault**, keeping keys and connection strings out of templates and parameter files.
+- **Keep provider-specific PaaS features behind boundaries in code**, accepting soft lock-in consciously.
+
+### Red flags
+- Designing against classic (ASM) resources, the classic portal or Cloud Services (classic).
+- Production and test in the same resource group or subscription.
+- Assuming Traffic Manager replicates data or code between regions.
+- Assuming a region pair or geo-redundant storage is a tested disaster-recovery plan.
+- A new data store added with no owner, backup or monitoring.
+- Using account keys or connection strings where managed identity is supported.
+- Picking a region without checking that every needed service and SKU is available there.
+
 ## Resource hierarchy and control plane
 
 ```text
@@ -98,15 +122,6 @@ az deployment group create -g rg-catalog-dev -f main.bicep -p env=dev
 5. Lay out management groups, subscriptions and resource groups by environment and lifecycle.
 6. Describe resources in Bicep or Terraform; run what-if or plan, review, and apply with approval.
 7. Wire identity (managed identities, RBAC), secrets (Key Vault) and monitoring (Azure Monitor, Application Insights) before go-live.
-
-## Red flags
-- Designing against classic (ASM) resources, the classic portal or Cloud Services (classic).
-- Production and test in the same resource group or subscription.
-- Assuming Traffic Manager replicates data or code between regions.
-- Assuming a region pair or geo-redundant storage is a tested disaster-recovery plan.
-- A new data store added with no owner, backup or monitoring.
-- Using account keys or connection strings where managed identity is supported.
-- Picking a region without checking that every needed service and SKU is available there.
 
 ## Related
 - `../CloudComputingOverview/cloudComputingOverview.md` — service models and elasticity patterns.

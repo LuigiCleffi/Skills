@@ -7,6 +7,31 @@ description: "Deciding when ML is the right tool, enterprise vs consumer use cas
 
 The model is a small part of an ML system: the interface, data stack, infrastructure, and hardware decide whether it works for users. Before building, check that ML fits the problem, collect every stakeholder's requirements, and plan for a system that is reliable, scalable, maintainable, and adaptable through a cycle that never really ends.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write the problem as a prediction**: inputs, output, who consumes it, and what a wrong answer costs.
+- **Check that ML fits before building**, and try the simplest rule, lookup or query first, keeping it as the baseline the model must beat.
+- **List every stakeholder's requirements with a number each**, marking them must-have or nice-to-have, since one hard latency budget can rule out every model.
+- **State latency as percentiles, not means**, tracking the tail, and for LLMs measure time to first token separately from total generation time.
+- **Evaluate per group and slice as well as overall**, especially for decisions about people, and choose models on your own task-specific evaluation set.
+- **Version data, prompts, indexes and models alongside code**, recording which ones produced each output.
+- **Sketch the whole system before the model**: interface, data sources, features, serving, monitoring and retraining, aiming for reliable, scalable, maintainable and adaptable.
+- **Decide how correctness will be observed in production before launch**, and plan the project as a cycle that returns to scoping.
+
+### Red flags
+
+- A model where a rule or lookup would do, or an LLM call for exact-match logic.
+- A design doc that covers only the model, with no data, serving, or monitoring section.
+- A single optimization metric with no business metric tied to it, or no owner for each requirement.
+- Latency stated as an average, or no latency budget at all.
+- Overall accuracy reported with no per-group breakdown for decisions about people.
+- Data, prompts, or models not versioned alongside code.
+- A plan that ends at "deploy".
+
 ## Decide whether ML fits
 
 ML learns complex patterns from existing data to make predictions on unseen data. Check each part before committing:
@@ -80,16 +105,6 @@ def latency_report(ms: list[float]) -> dict[str, float]:
 4. Sketch the full system: interface, data sources, features, model, serving, monitoring, retraining.
 5. Plan the cycle: scoping, data engineering, model development, deployment, monitoring and updates, business analysis, then back to scoping.
 6. Decide how correctness will be observed in production before launch.
-
-## Red flags
-
-- A model where a rule or lookup would do, or an LLM call for exact-match logic.
-- A design doc that covers only the model, with no data, serving, or monitoring section.
-- A single optimization metric with no business metric tied to it, or no owner for each requirement.
-- Latency stated as an average, or no latency budget at all.
-- Overall accuracy reported with no per-group breakdown for decisions about people.
-- Data, prompts, or models not versioned alongside code.
-- A plan that ends at "deploy".
 
 ## Testing notes
 

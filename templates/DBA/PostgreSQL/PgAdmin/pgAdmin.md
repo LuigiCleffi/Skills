@@ -7,6 +7,31 @@ description: "Using pgAdmin as a graphical front end to PostgreSQL for connectin
 
 pgAdmin is a GUI that only ever sends SQL or calls the standard client tools (`pg_dump`, `pg_restore`, `pg_dumpall`, `\copy`) on your behalf. Treat it as a generator: read the SQL pane or the Messages tab, and when the job must be repeatable, scripted or large, run that same SQL or command from `psql` or the shell instead.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Confirm the server, database and role the connection uses**, and that pgAdmin and its binary path are at least as new as the server.
+- **Read the SQL tab or Messages tab before executing**, and save that SQL or command line into the project's scripts so it can be reviewed and rerun from `psql`.
+- **Get explicit approval naming the exact target** before drops, restores with clean, grants, configuration edits or pgAgent job changes.
+- **Pair every table grant with schema `USAGE` and default privileges**, since the Grant Wizard covers only objects that exist now.
+- **Use the command-line tools for large, remote or recurring backups and loads**, because the GUI layer is hard to monitor and resume.
+- **Keep superuser passwords out of pgAdmin and pgAgent strings**; use `.pgpass`, a service file or a non-superuser role.
+- **Verify the result after each change** by refreshing the tree node, querying the catalog, or reading `pga_jobsteplog` output for jobs.
+
+### Red flags
+
+- Schema or privilege changes made by clicking with no saved SQL.
+- Grants on tables without schema `USAGE`, or no default privileges for future objects.
+- Backups of large or remote databases through the GUI with nobody watching the job.
+- pgAdmin calling an older `pg_dump` than the server version.
+- Restore with "clean" pointed at a database nobody confirmed.
+- Superuser passwords saved in pgAdmin or embedded in pgAgent connection strings.
+- pgAgent shell steps reported as successful without checking `jsloutput`.
+- Explain Analyze run on an UPDATE or DELETE outside a rolled-back transaction.
+
 ## Versions and modes
 
 - pgAdmin 4 is the current line; it runs as a desktop app or as a web (WSGI) server application. pgAdmin 3 is desktop-only and no longer maintained.
@@ -100,17 +125,6 @@ ORDER BY j.jobname, s.jstname, l.jslstart DESC;
 3. For anything destructive or security-related (drop, restore with clean, grants, config edits, pgAgent job changes), stop and get explicit approval with the exact target named.
 4. Save the generated SQL or command line into the project's scripts so it can be reviewed and rerun from `psql`.
 5. Verify the result: refresh the tree node, query the catalog (`\dp`, `\ddp`, `pg_roles`) or, for jobs, the `pga_jobsteplog` output.
-
-## Red flags
-
-- Schema or privilege changes made by clicking with no saved SQL.
-- Grants on tables without schema `USAGE`, or no default privileges for future objects.
-- Backups of large or remote databases through the GUI with nobody watching the job.
-- pgAdmin calling an older `pg_dump` than the server version.
-- Restore with "clean" pointed at a database nobody confirmed.
-- Superuser passwords saved in pgAdmin or embedded in pgAgent connection strings.
-- pgAgent shell steps reported as successful without checking `jsloutput`.
-- Explain Analyze run on an UPDATE or DELETE outside a rolled-back transaction.
 
 ## Related
 

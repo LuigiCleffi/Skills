@@ -7,6 +7,34 @@ description: "Designing PostgreSQL tables (identity and serial keys, inherited, 
 
 Put the rules in the schema: keys, foreign keys, checks and exclusion constraints stop bad data no matter which application writes it. Then add only the indexes your real queries need, written so the query's expressions, operators and filters match the index exactly, and prove each one with `EXPLAIN`.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Encode business rules in the schema** with explicit types, NOT NULL, an identity key and named constraints, so bad data is stopped whichever application writes it.
+- **Choose foreign key actions deliberately and index every referencing column**, because PostgreSQL does not index it for you.
+- **Use exclusion constraints for no-overlap rules** such as bookings, rather than check-then-insert application logic.
+- **Decide partitioning up front for large or time-based data**, creating partitions with their indexes and keys before data arrives.
+- **Write each index to match a real query exactly**: method, operator class, identical expression, and the same partial predicate.
+- **Apply DDL in a transaction, indexes on live tables `CONCURRENTLY`, and large constraints `NOT VALID` then `VALIDATE`**, after approval for production.
+- **Move the identity or sequence past the maximum id after bulk-loading explicit keys**, or the next insert collides.
+- **Prove indexes with `EXPLAIN (ANALYZE, BUFFERS)` and later `idx_scan`**, keeping the saved definition before dropping an unused one.
+
+### Red flags
+
+- `serial` in new designs, or ids loaded without resetting the identity or sequence.
+- Foreign keys with no index on the referencing column.
+- Uniqueness enforced in application code instead of a unique or exclusion constraint.
+- Overlap checks for bookings done with SELECT-then-INSERT logic (races).
+- `LIKE 'abc%'` or `lower(col) =` queries against a plain default index.
+- Partial index predicates using `now()`, or queries that omit the index's WHERE condition.
+- Partitioned tables with no plan for creating future partitions, or queries that never filter on the partition key.
+- Unlogged tables holding data that must survive a crash or reach replicas.
+- `CREATE INDEX` without `CONCURRENTLY` on a busy production table; `DROP ... CASCADE` without listing dependents.
+- Many overlapping compound indexes nobody has checked against `idx_scan`.
+
 ## Safety rules for agents
 
 - DDL is transactional in PostgreSQL (unlike Oracle): run migrations inside `BEGIN; ... COMMIT;` and you can `ROLLBACK` a failed one. Exceptions: `CREATE INDEX CONCURRENTLY` and a few others cannot run in a transaction block.
@@ -126,19 +154,6 @@ CREATE UNIQUE INDEX uq_subscriptions_active
 4. Collect the real queries; for each, choose index method, operator class, expression and partial predicate to match it exactly.
 5. Apply DDL in a transaction (indexes on live tables `CONCURRENTLY`, constraints `NOT VALID` then `VALIDATE`) after approval for production.
 6. Verify with `\d+ table`, `EXPLAIN (ANALYZE, BUFFERS)` on realistic data, and later `pg_stat_user_indexes` for unused indexes.
-
-## Red flags
-
-- `serial` in new designs, or ids loaded without resetting the identity or sequence.
-- Foreign keys with no index on the referencing column.
-- Uniqueness enforced in application code instead of a unique or exclusion constraint.
-- Overlap checks for bookings done with SELECT-then-INSERT logic (races).
-- `LIKE 'abc%'` or `lower(col) =` queries against a plain default index.
-- Partial index predicates using `now()`, or queries that omit the index's WHERE condition.
-- Partitioned tables with no plan for creating future partitions, or queries that never filter on the partition key.
-- Unlogged tables holding data that must survive a crash or reach replicas.
-- `CREATE INDEX` without `CONCURRENTLY` on a busy production table; `DROP ... CASCADE` without listing dependents.
-- Many overlapping compound indexes nobody has checked against `idx_scan`.
 
 ## Related
 

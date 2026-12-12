@@ -7,6 +7,33 @@ description: "Writing PostgreSQL functions in SQL, PL/pgSQL, PL/Python and PL/V8
 
 In PostgreSQL the function is the unit of server-side logic: queries, triggers, aggregates and window functions are all built from it. Choose the simplest language that does the job (SQL first, then PL/pgSQL, then others), declare volatility and security honestly, and test the function like any other code before deploying it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Define inputs, outputs and side effects first**, and choose a procedure instead of a function only when the body needs transaction control.
+- **Pick the simplest language that works**: SQL for one statement, PL/pgSQL for control flow and triggers, untrusted languages only for capabilities PL/pgSQL lacks.
+- **Declare volatility honestly**, because `IMMUTABLE` is a promise that indexes and cached plans rely on, and set `STRICT`, `PARALLEL`, `COST` and `ROWS` where they matter.
+- **Pin `SET search_path` on every `SECURITY DEFINER` function**, revoke `EXECUTE` from `PUBLIC`, and grant it to specific roles.
+- **Build dynamic SQL with `format('%I')`, `%L` or `EXECUTE ... USING`**, never by concatenating arguments.
+- **Save the current definition before replacing a function, and deploy inside a transaction**, listing dependents before any drop.
+- **Keep trigger functions narrow**: modify rows in `BEFORE` triggers, audit in `AFTER` triggers, limit firing with `UPDATE OF` or `WHEN`, and order triggers by name.
+- **Test functions like code from version-controlled migrations**, covering NULLs, empty sets and boundaries in rolled-back transactions, and check callers with `EXPLAIN`.
+
+### Red flags
+
+- `IMMUTABLE` on a function that reads tables, `now()`, settings or the time zone.
+- `SECURITY DEFINER` without `SET search_path`, or still executable by `PUBLIC`.
+- Dynamic SQL built by concatenating arguments instead of `format('%I', ...)`, `%L` or `EXECUTE ... USING`.
+- Trigger that modifies `NEW` in an `AFTER` trigger, or returns `NULL` from a `BEFORE` trigger by accident (silently skips rows).
+- Row-level trigger doing heavy work on bulk-loaded tables.
+- Untrusted-language functions created without review of what they touch on the OS.
+- `DROP FUNCTION ... CASCADE` to change a signature without listing dependents.
+- Functions relying on unqualified object names while `search_path` varies between callers.
+- PL/pgSQL wrapping a single query that a SQL function could inline.
+
 ## Safety rules for agents
 
 - Confirm the target database and environment before creating, replacing or dropping functions, triggers or languages. Get explicit approval outside a disposable dev database: replacing a function changes behavior for every caller immediately.
@@ -145,18 +172,6 @@ CREATE AGGREGATE app.product(numeric) (
 4. Save the existing definition (`\sf`), then create or replace inside `BEGIN`; run tests; `COMMIT` or `ROLLBACK`.
 5. Set privileges: `REVOKE EXECUTE ... FROM PUBLIC` where appropriate, then explicit `GRANT`s.
 6. Verify with `\df+ schema.func`, `\d table` for triggers, and an `EXPLAIN` of a representative caller.
-
-## Red flags
-
-- `IMMUTABLE` on a function that reads tables, `now()`, settings or the time zone.
-- `SECURITY DEFINER` without `SET search_path`, or still executable by `PUBLIC`.
-- Dynamic SQL built by concatenating arguments instead of `format('%I', ...)`, `%L` or `EXECUTE ... USING`.
-- Trigger that modifies `NEW` in an `AFTER` trigger, or returns `NULL` from a `BEFORE` trigger by accident (silently skips rows).
-- Row-level trigger doing heavy work on bulk-loaded tables.
-- Untrusted-language functions created without review of what they touch on the OS.
-- `DROP FUNCTION ... CASCADE` to change a signature without listing dependents.
-- Functions relying on unqualified object names while `search_path` varies between callers.
-- PL/pgSQL wrapping a single query that a SQL function could inline.
 
 ## Related
 

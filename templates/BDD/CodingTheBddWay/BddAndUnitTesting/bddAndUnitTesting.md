@@ -7,6 +7,33 @@ description: "Covers low-level BDD as TDD with a specification mindset: outside-
 
 BDD does not stop at the acceptance scenario: the same idea, specify behavior with concrete examples before writing code, continues down to classes and functions. Work outside-in: a failing scenario defines the goal, its step definitions sketch the API you wish you had, and unit-level specifications drive each piece of that API into existence until the scenario passes.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Work outside-in from one failing acceptance criterion**: automate it as pending, then keep asking what the system must still do until the scenario is green.
+- **Write step definitions as thin calls to the API you wish existed**, using the agreed domain vocabulary and delegating all logic to the domain.
+- **Fan each criterion out into low-level rules** and write a failing unit spec only for those with real logic, not for getters, setters or constructors.
+- **Keep business examples in the scenario and technical edge cases in unit specs** (zero, the exact boundary, invalid input), duplicating table rows only where each level adds information.
+- **Choose per discovered collaborator: implement now, minimal implementation, or stub**; when you mock, later specify the real implementation with its own specs so the contract holds.
+- **Name tests after behavior, not methods**, and nest them in contexts so the run output reads like a specification outline.
+- **Keep test code readable as sample code**: build data with builders or named parameters and use expressive matchers instead of loops or conditionals.
+- **Refactor across both levels once the scenario passes**, then move on to the next criterion.
+
+### Red flags
+
+- Production code written before any failing scenario or unit spec asks for it.
+- Step definitions containing business logic, or reaching into private state instead of the public API.
+- Test names like `testCalculate`, `test1`, or one test class per production class by reflex.
+- Dedicated tests for getters, setters and constructors.
+- Every business example duplicated row by row in unit tests, so a rule change breaks two suites.
+- Mocks whose contracts are never verified against a real implementation.
+- Several skipped tests left behind after "implement it now" detours.
+- Loops, ifs or try/catch inside test bodies to compute the expected value.
+- Code with no scenario or spec tracing it to a requirement.
+
 ## BDD, TDD and who reads what
 
 - Low-level BDD is TDD done with a specification mindset: test first, minimal code, refactor, but every test is phrased as a behavior a future developer can read.
@@ -149,18 +176,6 @@ Current note: Spock 2 runs on the JUnit Platform. JUnit 5 replaces the JUnit 4 `
 5. For each new collaborator, choose implement now, minimal implementation, or stub/mock; if mocked, schedule the real implementation's own specs.
 6. Add technical edge cases at unit level; keep business examples in the scenario.
 7. Rerun the scenario; when green, refactor across both levels and move to the next criterion.
-
-## Red flags
-
-- Production code written before any failing scenario or unit spec asks for it.
-- Step definitions containing business logic, or reaching into private state instead of the public API.
-- Test names like `testCalculate`, `test1`, or one test class per production class by reflex.
-- Dedicated tests for getters, setters and constructors.
-- Every business example duplicated row by row in unit tests, so a rule change breaks two suites.
-- Mocks whose contracts are never verified against a real implementation.
-- Several skipped tests left behind after "implement it now" detours.
-- Loops, ifs or try/catch inside test bodies to compute the expected value.
-- Code with no scenario or spec tracing it to a requirement.
 
 ## Related
 

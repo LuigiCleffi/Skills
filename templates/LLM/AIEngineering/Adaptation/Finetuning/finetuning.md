@@ -7,6 +7,30 @@ description: "Deciding when and how to finetune foundation models: reasons to fi
 
 Finetune only after systematic prompting has plateaued and the remaining failures are about behavior, not missing knowledge. In the book's words, "finetuning is for form, and RAG is for facts." When you do finetune, start with a parameter-efficient method on the best base model you can serve, and budget for the data, evaluation, serving, and re-finetuning every time a better base model ships.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Prove prompting has plateaued first** with versioned prompts and a real evaluation set, keeping that same evaluation pipeline at every adaptation step.
+- **Classify each remaining failure as information or behavior**: add retrieval for missing facts and finetune only for format, style or behavior.
+- **Start with LoRA on the strongest base model you can serve**, using a small set of good examples, and expect visible improvement before scaling.
+- **Estimate memory for both training and serving**, counting weights, activations, gradients and optimizer states, then pick precision and PEFT settings that fit.
+- **Train with a held-out validation split**, logging loss curves and evaluation scores per checkpoint, and stop when validation loss turns up.
+- **Tune learning rate, batch size and epochs from the curves**, using gradient accumulation when memory limits batch size and weighting loss mostly on response tokens.
+- **Compare the finetuned model with the base and prompted baselines on every task you serve**, treating that regression evaluation as a release gate.
+- **Plan serving as merged weights or separate adapters**, and budget for re-finetuning when a better base model ships.
+
+### Red flags
+
+- "Prompting doesn't work" with no versioned prompts, eval set, or metrics.
+- Finetuning to inject frequently changing facts that belong in retrieval.
+- Evaluating the finetuned model only on the target task, ignoring regressions elsewhere.
+- No validation split; choosing epochs without watching validation loss.
+- Memory estimate that counts weights only and ignores optimizer states and activations.
+- Data in a different chat template than the one used at inference.
+
 ## Decide by failure type
 
 | Observed failure | First remedy | Escalation |
@@ -77,15 +101,6 @@ model.print_trainable_parameters()  # sanity check: a small fraction of the tota
 5. Train with held-out validation, logging loss curves and eval scores per checkpoint.
 6. Compare against the base model and the prompted baseline on every task you serve, not just the target task.
 7. Plan serving (merged vs multi-adapter) and a policy for re-finetuning when new base models arrive.
-
-## Red flags
-
-- "Prompting doesn't work" with no versioned prompts, eval set, or metrics.
-- Finetuning to inject frequently changing facts that belong in retrieval.
-- Evaluating the finetuned model only on the target task, ignoring regressions elsewhere.
-- No validation split; choosing epochs without watching validation loss.
-- Memory estimate that counts weights only and ignores optimizer states and activations.
-- Data in a different chat template than the one used at inference.
 
 ## Testing notes
 

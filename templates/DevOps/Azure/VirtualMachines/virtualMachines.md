@@ -9,6 +9,32 @@ Choose a VM only when the workload needs OS-level control that App Service, Cont
 
 Current note: classic (ASM) VMs, cloud services as VM containers, endpoints and `manage.windowsazure.com` are retired. In Resource Manager a VM is a set of separate resources (NIC, disks, public IP, NSG) in a resource group, disks are managed (no storage account to choose), and NSG rules replace endpoints. Ubuntu 12.04 is long out of support; use a current LTS image.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Justify a VM over PaaS and record the reason**, since you then own patching, hardening, backup and monitoring.
+- **Plan non-overlapping address spaces and the availability design before creating anything**, because zones, sets and VNet placement are fixed at creation.
+- **Build VMs from Bicep, Terraform or a reviewed script**, preferably from a hardened golden image, and review what-if before production changes.
+- **Create VMs private with SSH keys or Entra ID login, a managed identity and least-privilege NSG rules**, pulling secrets from Key Vault at runtime.
+- **Reach VMs through Bastion, VPN or just-in-time access**, and diagnose with run-command or the serial console instead of opening ports.
+- **Run two or more instances across zones behind a load balancer** when the service needs availability, keeping scale-set instances stateless.
+- **Enable Update Manager, Azure Backup with a tested restore, and Azure Monitor Agent** before calling a VM production-ready.
+- **Deallocate idle VMs and clean up orphaned disks and IPs after approval**, and require a maintenance window, backup and rollback path for resizes, deletions or network moves.
+
+### Red flags
+
+- SSH or RDP open to the internet; password login on Linux.
+- Private keys or admin passwords in repos, scripts, cloud-init or chat.
+- A single VM for a service that needs high availability.
+- Hand-configured "pet" servers with no image or code to rebuild them.
+- No patching, backup or monitoring in place.
+- Stopped-not-deallocated dev VMs and orphaned disks and IPs running up cost.
+- Overlapping VNet and on-premises address ranges discovered at VPN time.
+- Following classic portal steps (cloud services, endpoints, storage accounts for disks).
+
 ## When a VM is the right tool
 
 | Need | Choice |
@@ -83,17 +109,6 @@ az vm create -g rg-render-dev -n vm-render-01 --image Ubuntu2204 --size Standard
 6. Connect through Bastion, VPN or JIT; verify with `az vm get-instance-view` and the boot diagnostics.
 7. Enable Update Manager, Azure Backup and Azure Monitor Agent before calling it production-ready.
 8. For resize (restarts the VM), redeploy, deletion or network moves: approval, a maintenance window, a backup and a rollback path.
-
-## Red flags
-
-- SSH or RDP open to the internet; password login on Linux.
-- Private keys or admin passwords in repos, scripts, cloud-init or chat.
-- A single VM for a service that needs high availability.
-- Hand-configured "pet" servers with no image or code to rebuild them.
-- No patching, backup or monitoring in place.
-- Stopped-not-deallocated dev VMs and orphaned disks and IPs running up cost.
-- Overlapping VNet and on-premises address ranges discovered at VPN time.
-- Following classic portal steps (cloud services, endpoints, storage accounts for disks).
 
 ## Related
 

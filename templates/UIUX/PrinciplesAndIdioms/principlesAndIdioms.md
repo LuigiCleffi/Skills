@@ -7,6 +7,52 @@ description: A working library of named UI/UX principles and laws to justify, ch
 
 Use a named principle to make a decision concrete and testable, never as decoration or as a substitute for user evidence. For each UI decision, cite the principle it applies, state the observable behavior that follows from it, and name the check that proves it; when a principle and the spec pull in different directions, the spec wins and the tension goes back to product as an open question.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Turn every cited principle into a property dev can build and tdd can assert**, such as a target size, a selector or a timing.
+- **Back principles with evidence before they override the spec**; when they conflict, the spec wins and the tension goes to product.
+- **Give each view one primary action placed near where attention already is**, with targets of at least 24x24 CSS px and fewer, grouped choices.
+- **Acknowledge input within about 100 ms, show progress past about 1 s**, and announce async results in a live region.
+- **Offer undo for reversible actions and a confirmation naming the object for irreversible ones**, avoiding hidden modes.
+- **Disclose advanced options progressively but keep required fields, price and terms visible**, and design forms with visible labels and errors that explain the fix.
+- **Learn why a field, step or warning exists before removing it**, and agree with product who absorbs unavoidable complexity.
+- **Verify with realistic data and errors, never the demo path**, keep charts honest, and write plain idiom-free copy for translation.
+
+### Red flags
+
+- A principle quoted with no observable property or test attached.
+- A quotation or "best practice" used to overrule the spec or user evidence.
+- Several primary-styled buttons competing in one view.
+- Blocking "Are you sure?" for reversible actions, and no confirmation for irreversible ones.
+- Hidden modes, or hover-only and gesture-only actions with no alternative.
+- Removing a field or warning because it "looks pointless" without learning why it exists.
+- "80/20" used to drop accessibility, error states or minority locales.
+- A successful demo reported as verification.
+- Charts with truncated axes, 3D effects, or color-only meaning.
+- Idioms, puns or slang in strings headed for translation.
+- "The data says so" used to justify a manipulative pattern.
+
+### Decisions to hand off
+
+| Decide | Dev implements | tdd / acceptance verifies |
+|---|---|---|
+| Principle cited for each non-obvious UI choice | Short note in the UI/UX decisions record next to the component | Reviewer can trace each choice to a principle or a spec line |
+| Primary action per view and its placement (hierarchy, Fitts) | One primary-styled button, in the predictable position | Component test: exactly one primary action; target >= 24x24 CSS px (44x44 if the spec says touch-first) |
+| Feedback timing and channel per async action | Pending state within 100 ms, progress over 1 s, result in a live region | Test asserts pending state appears and result is announced (`role="status"`) |
+| Reversible vs irreversible actions | Undo for reversible; named confirmation for irreversible | E2E: delete then Undo restores the item; irreversible action requires a confirmation naming the object |
+| What is disclosed progressively and what stays visible | Disclosure with `aria-expanded` for advanced options | Test that required fields, price and terms are visible without expanding |
+| Who absorbs complexity (Tesler) | Defaults, inference or automation described in the spec | Tests for default values and the override path |
+| Fields or steps removed (Chesterton check recorded) | Removal plus handling of any stored data | Regression tests on flows that used them; product sign-off in the record |
+| Chart integrity rules | Zero-based bars, labeled axes, data-table alternative | Unit test on scale domain; a11y check that the table exists |
+| Plain, idiom-free copy | Strings in the i18n catalog with translator notes | Copy review checklist; lint for a banned-phrase list if the team keeps one |
+| "Good enough" bar for this release | Acceptance criteria in the spec | The criteria themselves, as acceptance tests |
+
+When a decision depends on intent the spec does not state (who the primary user is, which action is primary, whether a step is legally required), record an open question for product/spec instead of choosing.
+
 ## How to use principles (and how not to)
 
 - A principle is a hypothesis about people, not a law of physics. Pair it with evidence from the spec, research, analytics or a usability test before it overrides a stated requirement.
@@ -88,23 +134,6 @@ function onDelete(item: Item) {
 - Do not hardcode jokes or puns in strings that will be localized; if brand voice wants personality, give translators context in the string description.
 - A witty empty state or error must still say what happened and what to do next.
 
-## Decisions to hand off
-
-| Decide | Dev implements | tdd / acceptance verifies |
-|---|---|---|
-| Principle cited for each non-obvious UI choice | Short note in the UI/UX decisions record next to the component | Reviewer can trace each choice to a principle or a spec line |
-| Primary action per view and its placement (hierarchy, Fitts) | One primary-styled button, in the predictable position | Component test: exactly one primary action; target >= 24x24 CSS px (44x44 if the spec says touch-first) |
-| Feedback timing and channel per async action | Pending state within 100 ms, progress over 1 s, result in a live region | Test asserts pending state appears and result is announced (`role="status"`) |
-| Reversible vs irreversible actions | Undo for reversible; named confirmation for irreversible | E2E: delete then Undo restores the item; irreversible action requires a confirmation naming the object |
-| What is disclosed progressively and what stays visible | Disclosure with `aria-expanded` for advanced options | Test that required fields, price and terms are visible without expanding |
-| Who absorbs complexity (Tesler) | Defaults, inference or automation described in the spec | Tests for default values and the override path |
-| Fields or steps removed (Chesterton check recorded) | Removal plus handling of any stored data | Regression tests on flows that used them; product sign-off in the record |
-| Chart integrity rules | Zero-based bars, labeled axes, data-table alternative | Unit test on scale domain; a11y check that the table exists |
-| Plain, idiom-free copy | Strings in the i18n catalog with translator notes | Copy review checklist; lint for a banned-phrase list if the team keeps one |
-| "Good enough" bar for this release | Acceptance criteria in the spec | The criteria themselves, as acceptance tests |
-
-When a decision depends on intent the spec does not state (who the primary user is, which action is primary, whether a step is legally required), record an open question for product/spec instead of choosing.
-
 ## Workflow
 
 1. Read the approved spec, task analysis and any research; list the screens and actions in scope.
@@ -114,20 +143,6 @@ When a decision depends on intent the spec does not state (who the primary user 
 5. Prioritize with real usage data (Pareto); list quick wins separately from structural work.
 6. Write decisions into the UI/UX decisions record using the hand-off table; send intent gaps back as open questions.
 7. Verify with a usability test or a walkthrough on realistic data, never with the demo path alone.
-
-## Red flags
-
-- A principle quoted with no observable property or test attached.
-- A quotation or "best practice" used to overrule the spec or user evidence.
-- Several primary-styled buttons competing in one view.
-- Blocking "Are you sure?" for reversible actions, and no confirmation for irreversible ones.
-- Hidden modes, or hover-only and gesture-only actions with no alternative.
-- Removing a field or warning because it "looks pointless" without learning why it exists.
-- "80/20" used to drop accessibility, error states or minority locales.
-- A successful demo reported as verification.
-- Charts with truncated axes, 3D effects, or color-only meaning.
-- Idioms, puns or slang in strings headed for translation.
-- "The data says so" used to justify a manipulative pattern.
 
 ## Related
 

@@ -7,6 +7,31 @@ description: "Data sources for ML (user input, system logs, behavioral data, int
 
 Pick formats, data models, stores and dataflow by how the data will be read and written later, not by habit. Most ML production pain is data plumbing: know where each piece of data comes from, who assumes its structure, and how fresh it must be when the model sees it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Inventory every data source** with its owner, freshness need, privacy class and expected malformations, validating user input heavily at the edge.
+- **Choose row or column layout and text or binary format from read and write patterns**: columnar for reading few features over many rows, schema-based binary for evolving messages.
+- **Avoid pickle for sharing data** and work column-wise in DataFrames rather than iterating rows.
+- **Pick the data model per workload** and write down who enforces the schema, the writer or the reader.
+- **Encode missing values and categories explicitly** and validate schemas at extract time, failing the load rather than coercing bad records.
+- **Choose dataflow per edge by latency and coupling**: shared database, service call, or event stream, caching upstream predictions instead of chaining synchronous model calls.
+- **Split features into static batch and dynamic stream or request-time features**, design their join, and check both paths compute the same values.
+- **Set retention, storage tiers and access control for logs, prompts and outputs**, keeping model outputs because they become evaluation and training data.
+
+### Red flags
+
+- `df.iterrows()` over large DataFrames; reading whole Parquet files to use three columns.
+- Pickle files loaded from outside the team, or used as a long-term exchange format.
+- Nulls silently filled with 0 or empty string before training.
+- "Schemaless" stores with no reader-side validation; schema changes without backfill or versioning.
+- A chain of synchronous model-to-model calls on the request path with no cache or timeout.
+- User behavior or prompt logs stored without retention policy or access control.
+- Training features computed by a batch job but served from a different streaming code path with no consistency check.
+
 ## Know your data sources
 
 | Source | Traits | Handling rule |
@@ -85,16 +110,6 @@ df["price_per_km"] = df["price"] / df["distance"]  # column-wise, not df.iterrow
 5. Choose dataflow per edge: database, service call, or event stream, based on latency and coupling.
 6. Split features into static (batch) and dynamic (stream or request-time) and design the join.
 7. Set retention and storage tiers for logs, prompts and outputs, respecting privacy rules.
-
-## Red flags
-
-- `df.iterrows()` over large DataFrames; reading whole Parquet files to use three columns.
-- Pickle files loaded from outside the team, or used as a long-term exchange format.
-- Nulls silently filled with 0 or empty string before training.
-- "Schemaless" stores with no reader-side validation; schema changes without backfill or versioning.
-- A chain of synchronous model-to-model calls on the request path with no cache or timeout.
-- User behavior or prompt logs stored without retention policy or access control.
-- Training features computed by a batch job but served from a different streaming code path with no consistency check.
 
 ## Testing notes
 

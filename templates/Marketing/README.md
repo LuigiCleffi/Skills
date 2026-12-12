@@ -6,6 +6,11 @@ persuasive copy, or reviewing any of these, decide which question the task
 asks, then read only the entry point for the book that answers it. Inside
 each book, read only the chapter skills whose "Use when" matches the task.
 
+Longer skills open with **Essentials**: the rules to apply, the red flags
+to check for, and any decisions to hand off. Read that first; it is usually
+enough. Read a later section only when the task turns on it, and read its
+heading list before the section.
+
 | Folder | Entry point | Use when |
 |---|---|---|
 | GoodStrategyBadStrategy | `./GoodStrategyBadStrategy/README.md` | The task is strategy itself: diagnosing the challenge, choosing where to focus, setting objectives, or judging whether a plan is a strategy or a list of goals. |

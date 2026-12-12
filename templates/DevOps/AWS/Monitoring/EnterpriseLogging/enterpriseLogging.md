@@ -7,6 +7,32 @@ description: How to build enterprise-scale log pipelines on AWS beyond CloudWatc
 
 CloudWatch Logs is the collection point, not the whole system: at scale, route logs through subscription filters into a stream (Kinesis Data Streams or Firehose), land the raw copy in S3 as the system of record, and put search (OpenSearch), SQL (Athena) and dashboards (QuickSight, OpenSearch Dashboards) on top. Pick the cheapest store that answers the question, and keep raw logs immutable. These pipelines create clusters, cross-account roles and data stores holding sensitive data, so confirm the accounts, regions and environment, review the plan, and get approval before creating or deleting anything in production.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Start from the questions, retention, data classification and volume**, and pick the cheapest store that answers each question.
+- **Land raw logs in S3 in a log archive account first**, protected from deletion by workload accounts, and derive indexes and tables from that copy.
+- **Stream cross-account logs through one central destination**, planning a single fan-out stream since each log group allows few subscription filters.
+- **Run OpenSearch inside a VPC with fine-grained access control** and Index State Management rollover and deletion, keeping disk well below the read-only watermark.
+- **Store Athena logs as partitioned, compressed Parquet with partition projection**, always filter on the partition column, and cap scans per workgroup.
+- **Alarm on delivery failures, cluster health, stream lag and scan limits**, including objects appearing in Firehose backup prefixes.
+- **Tag every resource and carry the same identifiers into log records**, so central searches and chargeback can filter by team and environment.
+- **Connect one non-production log group first, then roll out incrementally**, rolling back by removing subscription filters, never by deleting archived logs.
+
+### Red flags
+- Logs only in CloudWatch Logs with no S3 copy, or the archive deletable by workload accounts.
+- OpenSearch domain with public access, no fine-grained access control, or a master password in a template or chat.
+- No index lifecycle policy; cluster disk creeping toward full and turning indexes read-only.
+- Firehose backup prefix silently filling with failed records nobody alarms on.
+- Athena tables over unpartitioned JSON scanning terabytes per query; no workgroup scan limit.
+- Glue crawlers run on every log prefix hourly when partition projection would do.
+- QuickSight-managed users invited by email for internal staff instead of federation; dashboards without row-level security serving multiple customers.
+- Untagged resources, so nobody can tell which team or environment a log came from.
+- PII and secrets flowing unmasked into a search cluster many people can read.
+
 ## Choose the tool
 
 | Need | Use |
@@ -113,17 +139,6 @@ Current note: Athena engine version 3 is based on Trino rather than Presto; old 
 5. Add alarms for delivery failures, cluster health, stream lag and Athena scan limits.
 6. Roll out source accounts incrementally. Rollback is removing subscription filters or disabling delivery; never delete archived logs to undo a change.
 7. Document how to query (saved queries, dashboards) and who has access.
-
-## Red flags
-- Logs only in CloudWatch Logs with no S3 copy, or the archive deletable by workload accounts.
-- OpenSearch domain with public access, no fine-grained access control, or a master password in a template or chat.
-- No index lifecycle policy; cluster disk creeping toward full and turning indexes read-only.
-- Firehose backup prefix silently filling with failed records nobody alarms on.
-- Athena tables over unpartitioned JSON scanning terabytes per query; no workgroup scan limit.
-- Glue crawlers run on every log prefix hourly when partition projection would do.
-- QuickSight-managed users invited by email for internal staff instead of federation; dashboards without row-level security serving multiple customers.
-- Untagged resources, so nobody can tell which team or environment a log came from.
-- PII and secrets flowing unmasked into a search cluster many people can read.
 
 ## Related
 - `../CloudWatchAndXRay/cloudWatchAndXRay.md` — log groups, retention, Logs Insights and subscription basics.

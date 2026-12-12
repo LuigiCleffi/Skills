@@ -7,6 +7,30 @@ description: How to understand and migrate legacy AWS OpsWorks workloads (OpsWor
 
 Current note: every OpsWorks offering has reached end of life (OpsWorks for Puppet Enterprise in March 2024, OpsWorks for Chef Automate and OpsWorks Stacks in May 2024). Do not create new OpsWorks resources or extend existing ones; treat any OpsWorks artifact you find as something to inventory and migrate. The concepts below exist so you can read old configurations and map them to supported services.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Treat OpsWorks only as something to migrate away from**, never as a target for new stacks or servers.
+- **Inventory every OpsWorks resource before migrating**, including recipes per lifecycle event, custom JSON, volumes, Elastic IPs, load balancers, and users, from remaining traces if the API no longer answers.
+- **Classify each stack** as a move to Elastic Beanstalk or ECS, a rebuild with infrastructure code, scaling groups, and CodeDeploy, or self-managed Chef or Puppet.
+- **Map each OpsWorks concept to a supported service**, replacing configure-event host lists with service discovery and stack JSON with Parameter Store and Secrets Manager.
+- **Move secrets out of custom JSON and rotate every credential that ever lived there.**
+- **Run existing cookbooks or playbooks through Systems Manager only as a bridge**, dry-running them first and replacing OpsWorks-specific attributes.
+- **Replace per-user SSH keys with logged Session Manager access**, removing old keys and closing inbound remote-access ports.
+- **Build the replacement alongside the old stack, test it on its own endpoint, and shift traffic with approval**, decommissioning old resources only after a stable window.
+
+### Red flags
+- Proposing new OpsWorks stacks, layers or Chef Automate servers.
+- Database passwords or API keys in stack or custom JSON, or in a cookbook repo.
+- Instances still running the OpsWorks agent that nobody patches or owns.
+- Long-lived per-user SSH keys and port 22 open to `0.0.0.0/0`.
+- Recipes that depend on Configure-event host lists, migrated without a service-discovery replacement.
+- Terminating old OpsWorks instances before confirming their data volumes and Elastic IPs are no longer needed.
+- Copying OpsWorks permission levels into broad `*` IAM policies instead of scoped ones.
+
 ## What OpsWorks was
 
 OpsWorks wrapped Chef and Puppet as managed configuration management. Three flavors existed:
@@ -130,15 +154,6 @@ The OpsWorks API endpoint may no longer answer after end of life; if so, invento
 5. Deploy the new environment alongside the old one and test it on its own endpoint.
 6. With explicit approval, shift traffic using a blue/green technique (Route 53 weighted records or ALB), keeping the old instances as the rollback path.
 7. Monitor with CloudWatch alarms; only after a stable window, and with approval, decommission old instances, Elastic IPs, volumes and IAM users.
-
-## Red flags
-- Proposing new OpsWorks stacks, layers or Chef Automate servers.
-- Database passwords or API keys in stack or custom JSON, or in a cookbook repo.
-- Instances still running the OpsWorks agent that nobody patches or owns.
-- Long-lived per-user SSH keys and port 22 open to `0.0.0.0/0`.
-- Recipes that depend on Configure-event host lists, migrated without a service-discovery replacement.
-- Terminating old OpsWorks instances before confirming their data volumes and Elastic IPs are no longer needed.
-- Copying OpsWorks permission levels into broad `*` IAM policies instead of scoped ones.
 
 ## Related
 - `../ElasticBeanstalk/elasticBeanstalk.md` — the managed-platform replacement for simple app stacks.

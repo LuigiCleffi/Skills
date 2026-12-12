@@ -8,6 +8,11 @@ runs on. Read the platform-neutral practices, then only the entry point for
 that platform. Services, CLIs, template languages, and IAM models differ
 between clouds; do not apply one platform's skills to another.
 
+Longer skills open with **Essentials**: the rules to apply, the red flags
+to check for, and any decisions to hand off. Read that first; it is usually
+enough. Read a later section only when the task turns on it, and read its
+heading list before the section.
+
 | Folder | Entry point | Use when |
 |---|---|---|
 | Practices | `./Practices/README.md` | Always, for platform-neutral practice: delivery culture, monitoring, infrastructure as code, configuration management, continuous integration, delivery pipelines, deployment strategies. |

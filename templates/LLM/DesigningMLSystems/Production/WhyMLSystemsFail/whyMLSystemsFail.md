@@ -7,6 +7,32 @@ description: "Why ML models degrade after deployment: natural labels and feedbac
 
 Deployment is not the finish line: a model starts decaying the day it ships, usually without raising an error. Plan for it up front by knowing where labels come from and how fast, separating ordinary software failures from ML-specific ones, and watching for distribution shift, edge cases, and feedback loops that the model itself creates.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Record, per model, whether natural labels exist**, how they are inferred, and the feedback loop length; design explicit feedback in when there are none.
+- **Treat the window for implicit negatives as a tunable decision** and document it.
+- **Rule out software and pipeline bugs before retraining**: model version, feature nulls, units, schema, and recent deploys.
+- **Monitor ML performance separately from operational health**, using accuracy against ground truth when labels arrive in time and input and prediction distributions otherwise.
+- **Name the shift type** (covariate, label, concept, feature or label schema change) and whether it is day-one skew or growing temporal shift.
+- **Match drift detectors to the data's dimensionality**, reducing high-dimensional data first, and choose windows that respect seasonality alongside sliding-window charts.
+- **Break degenerate feedback loops with randomized exploration and positional features**, measuring output diversity and accuracy per popularity bucket.
+- **Choose between retraining from scratch and fine-tuning on recent data by measurement**, and prefer stable features and per-segment models to slow future drift.
+
+### Red flags
+
+- "It's deployed, we're done" with no owner, monitoring, or retraining plan.
+- Only operational dashboards; no way to see prediction quality.
+- Click-derived negatives with an undocumented or arbitrary window.
+- Retraining reflexively when a dashboard spikes, without checking pipeline bugs.
+- Cumulative accuracy as the only chart; KS on high-dimensional embeddings directly.
+- Training the next model on logs from the current one with no exploration traffic or position feature.
+- Volatile raw features (live rank, counters) with no stability analysis.
+- An LLM eval set frozen at launch while user traffic has moved on.
+
 ## Natural labels and feedback loop length
 
 - A task has natural labels when the system can check its own predictions later (ETA vs actual trip time, click vs no click). If it has none, design feedback in: thumbs up/down, "suggest an edit", reactions.
@@ -82,17 +108,6 @@ def drifted(reference: np.ndarray, current: np.ndarray, alpha: float = 0.01) -> 
 6. Check for feedback loops: output diversity, per-popularity-bucket accuracy, position bias.
 7. Address it: fix the bug, add exploration or positional features, or retrain on target data; record the decision.
 8. Revisit feature choices and model segmentation to reduce future drift.
-
-## Red flags
-
-- "It's deployed, we're done" with no owner, monitoring, or retraining plan.
-- Only operational dashboards; no way to see prediction quality.
-- Click-derived negatives with an undocumented or arbitrary window.
-- Retraining reflexively when a dashboard spikes, without checking pipeline bugs.
-- Cumulative accuracy as the only chart; KS on high-dimensional embeddings directly.
-- Training the next model on logs from the current one with no exploration traffic or position feature.
-- Volatile raw features (live rank, counters) with no stability analysis.
-- An LLM eval set frozen at launch while user traffic has moved on.
 
 ## Testing notes
 

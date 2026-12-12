@@ -7,6 +7,32 @@ description: "Applying the building blocks end to end on a new feature set: isol
 
 Tactical design is a sequence of small, checkable decisions, each driven by a concrete use case: separate coordination from domain logic, classify every concept, constrain associations, draw aggregate boundaries, pick repositories only for roots the use cases need to find, walk scenarios through the design, and revise the model when the design gets awkward. This skill runs that sequence on an equipment-rental shop; reuse the steps, not the domain.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Drive every design decision from a concrete use case**, starting from requirements and a sketch in the team's language that you iterate with the domain expert.
+- **Keep application coordinators thin**: they load, call the domain, commit and respond, but never decide acceptance, pricing or allocation.
+- **Classify each concept as entity or value, and get identity sources from domain experts**, not from the database schema.
+- **Give associations a direction or qualifier**, letting widely shared objects such as customers stay free of collections that a repository query can supply.
+- **Split a separate aggregate root out of a high-contention write path**, and add repositories only for roots that use cases must find without traversal.
+- **Walk each scenario through the design and change the model where it is awkward**, copying aggregates per element with fresh identity and shared references to outside entities.
+- **Revisit collection-versus-query choices against measured access patterns**, keeping the model unchanged inside clear aggregate boundaries.
+- **Integrate external systems through an anticorruption layer behind a domain service**, translating foreign categories into your own value concepts.
+
+### Red flags
+
+- Coordinators deciding acceptance, pricing or allocation rules.
+- Entity/value decisions made by "does it have a table?".
+- Customer or Tool holding collections of everything that ever referenced it.
+- A repository per class; repositories for inner objects.
+- Prototype copies that clone referenced entities or reuse the old identity.
+- A busy operational action locking a large aggregate.
+- Foreign system category strings passed through the domain.
+- Packages grouped by pattern.
+
 ## 0. Starting model and requirements
 
 Requirements: (1) book tools for a customer over a period, (2) record check-out and return inspections, (3) invoice when a rental is returned. First sketch, in the team's language:
@@ -158,17 +184,6 @@ Changes in the planning system now ripple only as far as the adapter.
 9. Revisit implementation choices (collection vs query) against access patterns.
 10. Organize modules by domain story; integrate external systems via an ACL behind a domain service with your own concepts.
 11. Update `DomainModel.md` and the glossary; hand scenarios to BDD.
-
-## Red flags
-
-- Coordinators deciding acceptance, pricing or allocation rules.
-- Entity/value decisions made by "does it have a table?".
-- Customer or Tool holding collections of everything that ever referenced it.
-- A repository per class; repositories for inner objects.
-- Prototype copies that clone referenced entities or reuse the old identity.
-- A busy operational action locking a large aggregate.
-- Foreign system category strings passed through the domain.
-- Packages grouped by pattern.
 
 ## Related
 

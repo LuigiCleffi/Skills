@@ -7,6 +7,32 @@ description: "How the rule for reciprocation drives compliance and how to use it
 
 People feel obliged to repay, in kind, what others give them: favors, gifts, invitations and concessions. The rule is found in every human society and is strong enough to override dislike for the giver. Use it by giving genuine, relevant value first and making concessions that are real; never by forcing unwanted 'gifts' or staging fake retreats, which is the exploitative form this chapter teaches people to recognize and neutralize.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Define the action you want and the value the buyer actually needs** before designing the offer.
+- **Give first with something useful on its own**, aligned with what you sell and as personal as the economics allow.
+- **Frame the gift honestly**: what it is, that it costs nothing, and what you will ask later, if anything.
+- **Let people decline the gift freely**, removing forced acceptance, pre-checked follow-ups, and hidden auto-renewal on free trials.
+- **Sequence the ask**: give, confirm usefulness, then make one clear, relevant request.
+- **Open high only with an option that is real and defensible**, and retreat only to one that is genuinely smaller or cheaper.
+- **Judge every follow-up offer on its own merits for the buyer**, not merely as smaller than the first.
+- **Measure downstream outcomes** such as show-up rate, trial-to-paid conversion, satisfaction, and refunds, not only replies.
+
+### Red flags
+
+- A 'gift' the recipient cannot refuse or return, or an unrequested item mailed with an implied obligation to pay.
+- Free trials that silently convert or are hard to cancel.
+- Copy that guilt-trips: 'after everything we gave you'.
+- An opening price or scope invented only to be cut.
+- A negotiation opener so extreme that the counterpart sees bad faith.
+- Referral requests used as a consolation ask after every refused sale.
+- 'Free' consultations that are undisclosed sales pitches.
+- A follow-up offer judged only as 'smaller than the first' rather than as good for the buyer.
+
 ## The rule for reciprocation
 
 - **Definition**: we should try to repay what another person has provided us. Favors earn favors; gifts earn gifts; concessions earn concessions.
@@ -95,17 +121,6 @@ A web-performance agency wants meetings with e-commerce managers.
 5. If using a high-then-lower offer structure, check that the high option is real and defensible and that the lower option is a genuine reduction.
 6. Remove coercive mechanics: forced acceptance, pre-checked follow-ups, hidden auto-renewal on 'free' trials.
 7. Measure downstream: show-up rate, conversion of trial to paid, satisfaction and refund rates, not only replies.
-
-## Red flags
-
-- A 'gift' the recipient cannot refuse or return, or an unrequested item mailed with an implied obligation to pay.
-- Free trials that silently convert or are hard to cancel.
-- Copy that guilt-trips: 'after everything we gave you'.
-- An opening price or scope invented only to be cut.
-- A negotiation opener so extreme that the counterpart sees bad faith.
-- Referral requests used as a consolation ask after every refused sale.
-- 'Free' consultations that are undisclosed sales pitches.
-- A follow-up offer judged only as 'smaller than the first' rather than as good for the buyer.
 
 ## Related
 

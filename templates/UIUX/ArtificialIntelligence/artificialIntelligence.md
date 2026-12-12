@@ -7,6 +7,49 @@ description: How to decide whether and how AI belongs in a product's UI/UX and h
 
 Add AI to a product only where it serves a user task the spec already names, and design for the fact that it will sometimes be wrong. Every AI feature needs a stated job, an honest signal of what it is and how sure it is, a way for the user to check, correct, undo or opt out, a non-AI fallback, and a consent and privacy basis for the data it uses.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Add AI only for a user task and success metric the spec names**, preferring a rule, default or better form when that solves the problem.
+- **Write down the cost of each error type with product**, and use it to set thresholds, confirmation steps and copy.
+- **Require confirmation and undo for any irreversible or external action**, and never act on instructions found in untrusted content.
+- **Label AI output, show sources, and express uncertainty in agreed plain-language levels**, never pretending a bot is human.
+- **Design every state with copy and a next step**: generating, partial, done, refused, failed and empty, plus Stop/Cancel and a working non-AI fallback.
+- **Treat AI form suggestions as proposals**: use standard `autocomplete` tokens, keep fields editable, mark AI-filled fields, and never auto-submit.
+- **Settle consent, data minimization and retention before using personal data**, keeping sensitive fields out of prompts and logs and offering personalization opt-out.
+- **Test the UI with a stubbed model and gate model quality with an eval set**, thresholds agreed before launch, a flagged rollout and monitoring.
+
+### Red flags
+
+- AI added because it is available, with no user task or metric in the spec.
+- AI actions that send, buy, delete or publish without confirmation and undo.
+- No label on AI output; a bot that claims or implies it is human.
+- No fallback when the model fails; spinners with no Stop.
+- Streaming text flooding a live region.
+- AI form fill that auto-submits or hides which fields it changed.
+- Personal or sensitive data used for training, personalization or emotion inference without consent.
+- Tests that call a live model and assert exact text; no eval set.
+- Machine translation shipped unreviewed for legal or safety copy.
+
+### Decisions to hand off
+
+| Decide | dev implements | tdd / acceptance verifies |
+|---|---|---|
+| The AI feature's job, scope and error-cost table | Feature behind a flag; scope enforced in prompts/config and UI copy | Acceptance scenarios for in-scope, out-of-scope (refusal) and fallback paths |
+| What the AI may do without confirmation | Confirmation step and undo for irreversible or external actions | Test that no irreversible action runs without an explicit confirm; undo restores state |
+| Disclosure and labeling | "AI-generated" labels, sources, "why this" explanations | UI tests assert labels and source links render with AI output |
+| Uncertainty display | Mapping from model score to agreed levels and copy | Unit tests on the mapping at each threshold boundary |
+| States: generating, done, refused, failed, empty | Discriminated union state; Stop/Cancel; retry | Tests with a stubbed model for each state; screen reader announcement on completion |
+| Form fill behavior | `autocomplete` tokens; suggestions require confirmation; AI-filled marker | Test fields stay editable, submit never auto-fires, markers clear on review |
+| Personalization controls | Explanation, reset, opt-out, non-personalized view | Test opt-out removes personalization and persists |
+| Data use, consent, retention | Consent capture, data minimization, log redaction | Tests that prompts/logs exclude flagged fields; consent required before use |
+| Model quality gate | Eval set and thresholds in CI or release checklist | Eval run meets thresholds before rollout; regression blocks release |
+
+Test the UI deterministically by stubbing the model; evaluate model quality separately with the eval set. If the spec does not say what the AI may decide alone, which data it may use, or what accuracy is acceptable, send it back to product/spec as an open question.
+
 ## Decide whether AI is the right tool
 
 - Start from the user problem in the spec, not the technology. If a rule, a good default or a better form solves it, prefer that: it is cheaper, predictable and easy to test.
@@ -83,22 +126,6 @@ type AiResult =
 - Use AI to flag potentially insensitive language or imagery, but have people from the target culture make the final call.
 - Do not infer language, region or culture from a user's name, face or accent; use explicit settings with sensible defaults.
 
-## Decisions to hand off
-
-| Decide | dev implements | tdd / acceptance verifies |
-|---|---|---|
-| The AI feature's job, scope and error-cost table | Feature behind a flag; scope enforced in prompts/config and UI copy | Acceptance scenarios for in-scope, out-of-scope (refusal) and fallback paths |
-| What the AI may do without confirmation | Confirmation step and undo for irreversible or external actions | Test that no irreversible action runs without an explicit confirm; undo restores state |
-| Disclosure and labeling | "AI-generated" labels, sources, "why this" explanations | UI tests assert labels and source links render with AI output |
-| Uncertainty display | Mapping from model score to agreed levels and copy | Unit tests on the mapping at each threshold boundary |
-| States: generating, done, refused, failed, empty | Discriminated union state; Stop/Cancel; retry | Tests with a stubbed model for each state; screen reader announcement on completion |
-| Form fill behavior | `autocomplete` tokens; suggestions require confirmation; AI-filled marker | Test fields stay editable, submit never auto-fires, markers clear on review |
-| Personalization controls | Explanation, reset, opt-out, non-personalized view | Test opt-out removes personalization and persists |
-| Data use, consent, retention | Consent capture, data minimization, log redaction | Tests that prompts/logs exclude flagged fields; consent required before use |
-| Model quality gate | Eval set and thresholds in CI or release checklist | Eval run meets thresholds before rollout; regression blocks release |
-
-Test the UI deterministically by stubbing the model; evaluate model quality separately with the eval set. If the spec does not say what the AI may decide alone, which data it may use, or what accuracy is acceptable, send it back to product/spec as an open question.
-
 ## Workflow
 
 1. Confirm the user task and success metric in the spec; decide if AI is warranted; record error costs.
@@ -108,18 +135,6 @@ Test the UI deterministically by stubbing the model; evaluate model quality sepa
 5. Settle data, consent, privacy and security requirements, including prompt injection exposure.
 6. Define the eval set, thresholds, rollout and monitoring.
 7. Record decisions in the hand-off table; raise unknowns as open questions.
-
-## Red flags
-
-- AI added because it is available, with no user task or metric in the spec.
-- AI actions that send, buy, delete or publish without confirmation and undo.
-- No label on AI output; a bot that claims or implies it is human.
-- No fallback when the model fails; spinners with no Stop.
-- Streaming text flooding a live region.
-- AI form fill that auto-submits or hides which fields it changed.
-- Personal or sensitive data used for training, personalization or emotion inference without consent.
-- Tests that call a live model and assert exact text; no eval set.
-- Machine translation shipped unreviewed for legal or safety copy.
 
 ## Related
 

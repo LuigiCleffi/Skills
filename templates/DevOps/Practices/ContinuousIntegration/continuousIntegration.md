@@ -7,6 +7,33 @@ description: How to set up and run continuous integration (version control as th
 
 Every change (application code, infrastructure code, configuration) starts as a commit in version control, and every commit to the shared branch is built and tested automatically within minutes. A red build is the team's top priority: fix it or revert it before anything else is merged. The CI server is production infrastructure for the team, so define it as code and be able to rebuild it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Route every change through a commit**, versioning source, build scripts, infrastructure code, pipeline definitions and migrations, but never build outputs or secrets.
+- **Make the build one command from a clean checkout**, with pinned dependencies, run identically on a laptop and in CI.
+- **Keep the commit build under about ten minutes** by running fast tests there and moving slow suites to later stages instead of deleting them.
+- **Integrate at least daily**: run the full local build, pull and retest with others' changes, and push only on green.
+- **Treat a red build as the top priority**: nobody merges onto it, and the last committers fix forward within minutes or revert.
+- **Trigger builds by webhook on every push and pull request**, start from a clean workspace, and archive the passing artifact with its version and SHA.
+- **Replace fixed sleeps with waits on a condition** and start acceptance-test dependencies inside the build rather than sharing an environment.
+- **Define the CI server as code** (pipeline files, controller configuration, pinned plugins, secrets in a store) and prove it by rebuilding it.
+
+### Red flags
+
+- Changes made directly on servers or in the CI UI with no commit.
+- Builds that only work on one machine, or that require manual steps.
+- A red build left for hours, or people merging on top of it.
+- Commenting out or `@Ignore`-ing failing tests to get green.
+- Fixed sleeps and order-dependent tests causing flakiness.
+- Polling SCM every minute across many jobs.
+- Rebuilding the artifact for deployment instead of promoting the tested one.
+- Secrets in Jenkinsfiles, workflow YAML, job XML or build logs; workflows from forks that can read secrets; unpinned third-party actions.
+- A single hand-configured CI server with no backup or code to recreate it.
+
 ## Version control is the only way in
 
 - No change reaches any server except through a commit. Editing code or config "live" on a server removes audit, review and reproducibility; treat it as an incident and back-port the change to the repository.
@@ -122,18 +149,6 @@ tool:
 6. Move CI credentials to the secrets store with least-privilege scopes; review workflow `permissions`.
 7. Push a trivial commit to verify the trigger, the green path, a deliberate failure, and notifications.
 8. Make the CI controller reproducible (JCasC, pinned plugins, image) and test a rebuild before relying on it.
-
-## Red flags
-
-- Changes made directly on servers or in the CI UI with no commit.
-- Builds that only work on one machine, or that require manual steps.
-- A red build left for hours, or people merging on top of it.
-- Commenting out or `@Ignore`-ing failing tests to get green.
-- Fixed sleeps and order-dependent tests causing flakiness.
-- Polling SCM every minute across many jobs.
-- Rebuilding the artifact for deployment instead of promoting the tested one.
-- Secrets in Jenkinsfiles, workflow YAML, job XML or build logs; workflows from forks that can read secrets; unpinned third-party actions.
-- A single hand-configured CI server with no backup or code to recreate it.
 
 ## Related
 

@@ -7,6 +7,32 @@ description: "Creating training data for ML systems: non-probability vs random s
 
 Treat training data as an evolving, biased artifact you engineer, not a fixed dataset you receive. Choose how you sample, label, rebalance and augment on purpose, record where every sample and label came from, and judge the result with metrics that see the classes you care about.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Name the target population and how candidate data was sampled**, then choose a sampling method per need: stratified for splits, weighted or importance for known gaps, reservoir for streams.
+- **Write labeling guidelines with examples and tie-break rules**, and measure agreement between annotators, or between an LLM labeler and humans, on a pilot batch.
+- **Attach lineage to every sample and label**: source, labeler, guideline or prompt version, and date.
+- **When labels are scarce, combine weak supervision, transfer learning and active learning**, keeping a small trusted hand-labeled set for evaluation.
+- **Find the cause of class imbalance first**, then report per-class precision, recall and F1 with a stated positive class before applying resampling or loss weighting.
+- **Augment only where the label survives**, tag augmented and synthetic samples, and keep them out of evaluation.
+- **Keep a fixed human-labeled golden set** and never grade a model against labels that same model produced.
+- **Run error analysis by data source and class after retraining**, and iterate on the data before the model.
+
+### Red flags
+
+- Training data scraped or exported "because it was there", with no statement of how it differs from production traffic.
+- Random split or random sample on data where a rare class may disappear.
+- New label batches, vendors or LLM labelers mixed in without lineage tags.
+- Annotation guidelines without examples or tie-break rules; no agreement measured.
+- Accuracy as the headline metric on an imbalanced task; F1 without a stated positive class.
+- Evaluating on oversampled, augmented or synthetic data.
+- Self-training or LLM labels accepted with no hand-labeled check of their accuracy.
+- Hard-coded class weights or cost matrices with no rationale.
+
 ## Sampling
 
 Every training set is a sample of reality; the sampling method decides which biases it carries.
@@ -104,17 +130,6 @@ loss_fn = nn.CrossEntropyLoss(weight=weights)
 6. Measure class balance and its cause; choose metrics, then data-level or loss-level fixes.
 7. Augment where it preserves labels; tag augmented and synthetic samples and keep them out of evaluation.
 8. Retrain, run error analysis by data source and class, and iterate on the data before the model.
-
-## Red flags
-
-- Training data scraped or exported "because it was there", with no statement of how it differs from production traffic.
-- Random split or random sample on data where a rare class may disappear.
-- New label batches, vendors or LLM labelers mixed in without lineage tags.
-- Annotation guidelines without examples or tie-break rules; no agreement measured.
-- Accuracy as the headline metric on an imbalanced task; F1 without a stated positive class.
-- Evaluating on oversampled, augmented or synthetic data.
-- Self-training or LLM labels accepted with no hand-labeled check of their accuracy.
-- Hard-coded class weights or cost matrices with no rationale.
 
 ## Testing notes
 

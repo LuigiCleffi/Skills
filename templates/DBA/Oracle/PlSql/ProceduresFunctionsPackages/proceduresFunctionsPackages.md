@@ -7,6 +7,32 @@ description: "Creating, granting, calling, debugging, recompiling and dropping s
 
 Store business rules once, in the database, as named PL/SQL units that every application calls. Group related units in packages: expose a small specification, hide the implementation in the body, and grant `EXECUTE` instead of table privileges.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Store each business rule once as a stored unit** that every application calls, grouping related units in a package by domain.
+- **Choose the unit by its job**: a function when it returns one value or is used in SQL (no DML, only IN parameters), otherwise a procedure.
+- **Expose a small package specification and keep helpers and state private in the body**, writing the specification first with anchored parameter types.
+- **Grant `EXECUTE` on the package, never the underlying tables**, and for definer rights give the owner direct table privileges, not role grants.
+- **Raise business errors with `raise_application_error`** and handle empty results explicitly, since an aggregate `select into` never raises no-data-found.
+- **Use `create or replace` to keep grants**, recompile after schema changes, and check for invalid objects and compile errors in the dictionary.
+- **Hide remote locations behind synonyms** so a move only changes the synonym.
+- **Name procedures by verb and object and functions by the value returned**, and keep unwrapped source in version control.
+
+### Red flags
+- Business rules duplicated in each application instead of one stored unit.
+- Functions used in SQL that perform DML (ORA-14551) or have `OUT` parameters.
+- A `NO_DATA_FOUND` handler on an aggregate `select ... into` that can never fire.
+- Drop and re-create instead of `create or replace`, which silently loses grants.
+- Hard-coded `@dblink` names inside code instead of synonyms.
+- Relying on role-granted privileges in definer-rights code.
+- Everything in the package spec, so there is no encapsulation, or giant packages that mix unrelated domains.
+- `when others then null` or `DBMS_OUTPUT` used as error handling in production code.
+- Wrapped code with no unwrapped source in version control.
+
 ## Choosing the unit
 
 - **Procedure:** performs an action. It has no return value and passes results through `OUT` parameters. It cannot be called directly from SQL.
@@ -130,17 +156,6 @@ Name procedures with a verb plus the business object they act on (`receive_order
 5. Test from SQL*Plus with bind variables, including empty and error cases.
 6. Grant `EXECUTE` to roles or users that need it. Never grant the underlying tables "just in case".
 7. After schema changes, recompile and check `USER_OBJECTS` for invalid objects.
-
-## Red flags
-- Business rules duplicated in each application instead of one stored unit.
-- Functions used in SQL that perform DML (ORA-14551) or have `OUT` parameters.
-- A `NO_DATA_FOUND` handler on an aggregate `select ... into` that can never fire.
-- Drop and re-create instead of `create or replace`, which silently loses grants.
-- Hard-coded `@dblink` names inside code instead of synonyms.
-- Relying on role-granted privileges in definer-rights code.
-- Everything in the package spec, so there is no encapsulation, or giant packages that mix unrelated domains.
-- `when others then null` or `DBMS_OUTPUT` used as error handling in production code.
-- Wrapped code with no unwrapped source in version control.
 
 ## Related
 - `../IntroductionToPlSql/introductionToPlSql.md`: block structure, cursors, loops and exceptions.

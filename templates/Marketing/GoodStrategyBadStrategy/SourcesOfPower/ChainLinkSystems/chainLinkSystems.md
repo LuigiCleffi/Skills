@@ -7,6 +7,29 @@ description: "How chain-link systems work: performance limited by the weakest li
 
 A system has chain-link logic when its performance is limited by its **weakest link**. Strengthening the other links does not make the chain stronger. Find the limiting factors, fix them in a deliberate sequence under central direction, and, when you have a set of excellent linked activities, recognize that rivals cannot copy them one piece at a time.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Map the system as a chain** of stages, touchpoints, or functions that must all perform, and apply chain-link logic where quantity cannot substitute for quality.
+- **Rate each link with evidence and find the binding constraint**, favoring limiting factors that can be fixed.
+- **Predict the effect of improving each link alone**, and show the team why partial improvement has not paid.
+- **Run sequential campaigns, one link at a time**, ordered so earlier fixes enable later ones.
+- **Suspend conflicting local metrics and rewards during a campaign**, making change itself the objective and recognizing each campaign's proximate goal.
+- **Name one leader who owns the end-to-end result** and absorbs short-term costs centrally, guided by the end state rather than monthly or quarterly profit.
+- **Once all links are strong, articulate why the combination is hard to copy** and protect it.
+
+### Red flags
+
+- Investment keeps going into the strongest stage (usually lead generation) while a weak downstream stage caps results.
+- Each function optimizes its own metric; nobody owns end-to-end conversion.
+- 'We improved X and nothing happened' leads to abandoning X.
+- A turnaround plan that attacks every link at once or demands immediate profit from each step.
+- A premium promise undermined by one cheap touchpoint.
+- Copying one visible element of a competitor's system and expecting its results.
+
 ## Quality matching
 
 - Chain-link logic applies where the **quality** of components matters and **quantity is an inadequate substitute**. Two small trucks can replace one big truck; no number of short-order cooks replaces an absent top chef; a hundred mediocre singers do not equal one excellent one.
@@ -88,15 +111,6 @@ Marketing doubled paid spend and MQLs rose 80%, but closed revenue was flat and 
 5. Design sequential campaigns, one link at a time, ordered so earlier fixes enable later ones.
 6. Recommend suspending conflicting local metrics and naming one leader who absorbs short-term costs.
 7. When links are strong, articulate why the combination is hard for rivals to copy and protect it.
-
-## Red flags
-
-- Investment keeps going into the strongest stage (usually lead generation) while a weak downstream stage caps results.
-- Each function optimizes its own metric; nobody owns end-to-end conversion.
-- 'We improved X and nothing happened' leads to abandoning X.
-- A turnaround plan that attacks every link at once or demands immediate profit from each step.
-- A premium promise undermined by one cheap touchpoint.
-- Copying one visible element of a competitor's system and expecting its results.
 
 ## Related
 

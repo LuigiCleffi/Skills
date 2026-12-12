@@ -7,6 +7,30 @@ description: "Implementing a GPT-2-style decoder-only model: the config dictiona
 
 A GPT model is embeddings, a stack of identical transformer blocks, a final norm and a linear head that produces one logit per vocabulary entry at every position. Build it from small, separately tested parts and drive every size from one config dictionary.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Drive every dimension from one config dictionary**, so each model size is a config change rather than a code change.
+- **Build LayerNorm, the feed-forward layer and attention as separate modules** and shape-test each with a tiny config before assembling them.
+- **Normalize over the last (embedding) dimension** with a small epsilon and a trainable scale and shift.
+- **Order each block Pre-LayerNorm with a residual around both sublayers**: norm, sublayer, dropout, then add the input back, preserving shape.
+- **Return logits of shape batch by tokens by vocabulary from `forward`**, creating position indices on the input's device and leaving softmax out.
+- **Count parameters and estimate memory against the known size**, and tie the output head to the token embedding only when loading weights trained tied.
+- **Crop generation input to the context length and take the last position's logits** at each step, using greedy argmax to verify the loop end to end.
+- **Test gradients and causality**: early blocks get non-zero gradients, and changing a later token leaves earlier logits unchanged in eval mode.
+
+### Red flags
+
+- Post-LN ordering by accident, or a missing residual around either sublayer.
+- Normalizing over the batch or sequence dimension instead of the last (embedding) dimension.
+- Softmax inside `forward`; the model should return logits.
+- `torch.arange` positions created on CPU while the model runs on GPU.
+- No context cropping in generation, so inputs exceed `context_length` and position lookup fails.
+- Hard-coded sizes instead of config values; weight tying assumed when loading untied weights (or the reverse).
+
 ## Configuration
 
 ```python
@@ -119,15 +143,6 @@ def generate_greedy(model, idx, max_new_tokens, context_size):
 4. Assemble GPTModel; assert logits are `(b, T, vocab_size)`.
 5. Count parameters and estimate memory; compare with the known size for the config.
 6. Run greedy generation on a prompt to verify the loop end to end, then train.
-
-## Red flags
-
-- Post-LN ordering by accident, or a missing residual around either sublayer.
-- Normalizing over the batch or sequence dimension instead of the last (embedding) dimension.
-- Softmax inside `forward`; the model should return logits.
-- `torch.arange` positions created on CPU while the model runs on GPU.
-- No context cropping in generation, so inputs exceed `context_length` and position lookup fails.
-- Hard-coded sizes instead of config values; weight tying assumed when loading untied weights (or the reverse).
 
 ## Testing notes
 

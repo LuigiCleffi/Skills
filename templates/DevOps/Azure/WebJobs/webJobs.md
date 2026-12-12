@@ -7,6 +7,31 @@ description: "How to run background work alongside an Azure App Service app with
 
 A WebJob is a script or executable that runs inside an App Service app's sandbox, sharing its plan's CPU, memory, file system and app settings. Use it for modest background work tightly coupled to one web app; when the job needs independent scaling, event triggers at volume, or isolation from web traffic, use Azure Functions or Container Apps jobs instead. Write every job to be idempotent, restartable and free of embedded secrets.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Use WebJobs only for modest work coupled to one web app**, moving to Functions, Container Apps jobs or Logic Apps when it needs independent scale or isolation.
+- **Pick continuous or triggered and write `settings.job` explicitly**, stating the schedule's time zone and marking single-instance jobs as singletons.
+- **Turn on Always On** on a tier that supports it, so jobs keep running and schedules fire.
+- **Make every run idempotent and bounded**, with checkpoints or upserts, batches that finish within the stop timeout, and a check for the shutdown file.
+- **Retry transient failures with backoff and route repeated failures to a poison path**, validating external input instead of crashing the loop.
+- **Read secrets from Key Vault-backed settings or use the managed identity**, never from code or committed config.
+- **Ship jobs in the app's artifact through CI**, with jobs disabled in non-production slots so they never touch production data.
+- **Alert when a scheduled job has not succeeded in its window**, track duration and backlog, and document how to stop the job quickly.
+
+### Red flags
+- SMTP, database or API passwords hard-coded in the job or committed in config.
+- Continuous jobs on a plan without Always On, or on Free/Shared tiers.
+- A job that sends emails or charges customers with no idempotency key, after a scale-out to several instances.
+- Scheduled jobs whose time zone nobody can state.
+- Jobs running in staging or test slots against production resources.
+- CPU-heavy jobs on the same plan as a latency-sensitive site.
+- No alert for "job did not run" — only for "job threw".
+- Jobs uploaded by hand through the portal with no source in the repository.
+
 ## Choose the job type
 
 | Type | Runs | Fits |
@@ -102,16 +127,6 @@ echo "shutdown requested, exiting cleanly"
 5. Add the job to the app's artifact and deploy through CI to a staging slot with jobs disabled there.
 6. Swap or deploy to production with approval; trigger once manually if needed and verify logs and side effects.
 7. Add heartbeat, duration and backlog alerts; document how to stop the job quickly.
-
-## Red flags
-- SMTP, database or API passwords hard-coded in the job or committed in config.
-- Continuous jobs on a plan without Always On, or on Free/Shared tiers.
-- A job that sends emails or charges customers with no idempotency key, after a scale-out to several instances.
-- Scheduled jobs whose time zone nobody can state.
-- Jobs running in staging or test slots against production resources.
-- CPU-heavy jobs on the same plan as a latency-sensitive site.
-- No alert for "job did not run" — only for "job threw".
-- Jobs uploaded by hand through the portal with no source in the repository.
 
 ## Related
 - `../AppService/appService.md` — the plan, slots, Always On and settings the job depends on.

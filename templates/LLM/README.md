@@ -8,6 +8,11 @@ question the task asks, then read only the entry point for the book that
 answers it. Inside each book, read only the chapter skills whose "Use when"
 matches the task.
 
+Longer skills open with **Essentials**: the rules to apply, the red flags
+to check for, and any decisions to hand off. Read that first; it is usually
+enough. Read a later section only when the task turns on it, and read its
+heading list before the section.
+
 | Folder | Entry point | Use when |
 |---|---|---|
 | AIEngineering | `./AIEngineering/README.md` | Building a product on a foundation model: choosing a model, evaluation and AI-as-judge, prompts, RAG, agents and tools, deciding whether to finetune, dataset curation, inference latency and cost, guardrails, architecture, and user feedback. |
@@ -18,8 +23,8 @@ matches the task.
 When `actions/dev.md`, `actions/tdd.md`, `actions/bdd.md`, and
 `actions/review.md` are installed, they own the workflow; these skills
 define how LLM and ML code, prompts, data, and evaluations are built.
-Every chapter skill ends with "Red flags" for `dev` and `review` and
-"Testing notes" for `tdd`, `bdd`, and evaluation, and carries a "Current
+Every chapter skill has "Red flags" for `dev` and `review` (in Essentials,
+for the longer skills) and "Testing notes" for `tdd`, `bdd`, and evaluation, and carries a "Current
 note" where the field has moved on since the book.
 
 ## Choosing the book

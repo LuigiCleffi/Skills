@@ -7,6 +7,31 @@ description: "Building datasets for finetuning and evaluating foundation models:
 
 Data, not the training script, usually decides finetuning outcomes. Define the behavior you want, then curate data that is high quality, covers the real range of inputs, and is large enough, in that priority order. Verify everything, synthetic data especially, and keep lineage so you can trust and legally use the result.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Define the target behavior and one guideline shared by annotation and evaluation**, saying what good looks like and how adjacent scores differ.
+- **Match the data format to the training stage**, and include reasoning steps, tool calls or multiple turns when you want the model to learn them.
+- **Prioritize quality, then coverage, then quantity**: relevant, consistent, unique, compliant examples that span real tasks, phrasing, lengths and difficulty.
+- **Start with about 50 to 100 careful examples** and run a small finetune to see whether more data will help before scaling collection.
+- **Verify every synthetic example**, functionally where possible, mix in real data, and check the teacher model's terms before training on its outputs.
+- **Inspect, deduplicate, clean and filter in a pipeline that never modifies raw data**, deduplicating across train and evaluation splits and removing PII.
+- **Format data with the target model's tokenizer and exact chat template** and split train, validation and test with no overlap.
+- **Version each dataset with a data card** recording sources, licenses, filters, synthetic share and known gaps, and track its statistics.
+
+### Red flags
+
+- Scraped data used without license review or PII removal.
+- Synthetic data generated and used with no verification step or real-data mix.
+- No deduplication between training data and evaluation sets.
+- Annotation done without a guideline, or with a guideline that differs from the eval rubric.
+- Data formatted with a different chat template than inference uses.
+- Raw data overwritten by processing scripts; no record of transformations.
+- Collecting tens of thousands of examples before testing whether 100 help.
+
 ## Format per stage
 
 | Goal | Data format |
@@ -105,16 +130,6 @@ def drop_exact_duplicates(rows: list[dict]) -> list[dict]:
 5. Format to the model's template; split train/validation/test with no overlap.
 6. Run a small finetune to test the data's value before scaling collection.
 7. Version the dataset with a data card (sources, filters, synthetic share, known gaps).
-
-## Red flags
-
-- Scraped data used without license review or PII removal.
-- Synthetic data generated and used with no verification step or real-data mix.
-- No deduplication between training data and evaluation sets.
-- Annotation done without a guideline, or with a guideline that differs from the eval rubric.
-- Data formatted with a different chat template than inference uses.
-- Raw data overwritten by processing scripts; no record of transformations.
-- Collecting tens of thousands of examples before testing whether 100 help.
 
 ## Testing notes
 

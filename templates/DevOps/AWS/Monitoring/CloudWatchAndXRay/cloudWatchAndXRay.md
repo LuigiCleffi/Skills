@@ -7,6 +7,32 @@ description: How to collect logs and host metrics with the unified CloudWatch ag
 
 CloudWatch answers "is it healthy and what happened" (metrics, logs, alarms); X-Ray answers "where in the request path did time or errors go" (traces). Collect with the unified agent using an instance role, give every log group a retention period, alarm on symptoms users feel, and add tracing once a request crosses more than one service. Agents, alarms and tracing change IAM roles and running hosts, so confirm the account, region and environment first, and get approval before touching production.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Decide the signals and the user-facing symptoms worth alarming on** before installing anything, using built-in metrics where no agent is needed.
+- **Run the CloudWatch agent under a least-privilege instance role**, with configs stored in Parameter Store and rolled out through Systems Manager to a canary host first.
+- **Keep metric dimensions low-cardinality**, because every distinct dimension combination is billed as its own custom metric.
+- **Create every log group in code with retention**, a KMS key where sensitive, and structured JSON logs that metric filters and Logs Insights can read.
+- **Define alarms in code beside the resource they watch**, with an explicit `TreatMissingData`, OK actions, and composite alarms to cut noise.
+- **Route alerts to a team channel or incident tool and test the path**, using `set-alarm-state` only on non-production alarms or after warning on-call.
+- **Trace any request that crosses services with OpenTelemetry or X-Ray**, using sampling rules and tracing on every hop so the service map connects.
+- **Verify the rollout end to end**: expected dimensions, events in streams, alarms out of `INSUFFICIENT_DATA`, and the previous agent config recorded for rollback.
+
+### Red flags
+- Access keys stored on EC2 instances for the agent instead of an instance role.
+- Log groups with no retention; nobody knows what CloudWatch Logs costs per month.
+- Secrets, tokens or full request bodies with PII written to logs.
+- Custom dimensions with unbounded cardinality multiplying metric cost.
+- Alarms on CPU only, nothing on errors, latency or saturation users would notice.
+- Alarms that notify a single person's email, or have no OK action so nobody knows when it cleared.
+- Alarms and dashboards created by hand in the console with no code behind them.
+- `set-alarm-state` run on a production alarm wired to Auto Scaling or EC2 actions.
+- Tracing at 100% sampling in a high-traffic service; tracing enabled on only one hop, so the map ends abruptly.
+
 ## Where each signal belongs
 
 | Question | Use |
@@ -152,17 +178,6 @@ Current note: AWS now recommends OpenTelemetry (AWS Distro for OpenTelemetry, or
 6. Create alarms in code with explicit `TreatMissingData`, OK actions, and a tested notification path.
 7. Add tracing (OpenTelemetry or X-Ray) with sampling; verify a trace shows every hop.
 8. Verify: metrics appear with the expected dimensions, log streams receive events, alarms leave `INSUFFICIENT_DATA`, a test alert reaches the on-call channel. Record rollback (previous agent config parameter version, previous stack).
-
-## Red flags
-- Access keys stored on EC2 instances for the agent instead of an instance role.
-- Log groups with no retention; nobody knows what CloudWatch Logs costs per month.
-- Secrets, tokens or full request bodies with PII written to logs.
-- Custom dimensions with unbounded cardinality multiplying metric cost.
-- Alarms on CPU only, nothing on errors, latency or saturation users would notice.
-- Alarms that notify a single person's email, or have no OK action so nobody knows when it cleared.
-- Alarms and dashboards created by hand in the console with no code behind them.
-- `set-alarm-state` run on a production alarm wired to Auto Scaling or EC2 actions.
-- Tracing at 100% sampling in a high-traffic service; tracing enabled on only one hop, so the map ends abruptly.
 
 ## Related
 - `../MetricsAndEventBridge/metricsAndEventBridge.md` — metrics model, custom metrics, dashboards, EventBridge rules.

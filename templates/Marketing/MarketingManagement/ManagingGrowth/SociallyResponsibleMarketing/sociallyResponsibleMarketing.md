@@ -7,6 +7,36 @@ description: "How to practice socially responsible marketing: why firms invest i
 
 Effective marketing must be matched by ethics, values and social responsibility. Judge every program against a triple bottom line (people, planet, profit) and against all stakeholders, not just shareholders. Choose a few causes that genuinely fit the business, make claims you can prove, never exploit vulnerable people or private data, and embed responsibility in culture and operations rather than in campaigns alone. Done honestly, doing good helps a company do well; done cynically, it invites backlash that costs more than it earned.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Judge every program on people, planet and profit across all stakeholders**, identifying where the business can do the most good and the most harm.
+- **Fix operations, workplace and sourcing first**, applying the same pay, safety and supplier standards abroad as at home, before promoting any virtue.
+- **Choose one or a few causes that fit the brand and matter to employees**, sustain them, and disclose exactly what is given, to whom, and the results.
+- **Make environmental claims specific, substantiated and scoped**, use recognized certifications, label targets as targets, and disclose the drawbacks you are still working on.
+- **Test every claim for capacity to deceive under typical use**, keep puffery to the unmeasurable, never bait and switch, and get legal review for health, environmental and comparative claims.
+- **Target vulnerable groups only in ways that serve their interests**, judging how and why you target, not only whom.
+- **Collect only the data you need, with explicit consent and plain disclosure**, avoid sensitive inferences, never disguise targeting, and make opting out as easy as opting in.
+- **Take a stand on a divisive issue only if it is authentic, shared by employees and core customers, and sustainable under pressure**, and review regularly for inconsistency between cause and conduct.
+
+### Red flags
+
+- A cause campaign that contradicts the company's products or conduct.
+- Vague green words ('eco', 'natural', 'carbon neutral') without scope, data or certification.
+- Highlighting one green attribute while hiding larger environmental costs.
+- Donation promises with no stated amount, recipient or reporting.
+- Many one-off causes with no sustained commitment.
+- Health or performance claims beyond the evidence, defended as 'just marketing'.
+- Advertised prices on items that are not actually available.
+- Child-directed campaigns that rely on characters, in-school promotion or data collection without parental control.
+- Personalization based on sensitive inferences, or targeting disguised so customers will not notice.
+- Data collected 'because we can', buried consent, or opt-outs harder than opt-ins.
+- Lower ethical or labor standards for overseas suppliers than at home.
+- Brand activism announced without employee buy-in or a record that supports it.
+
 ## Why firms invest in CSR
 
 - It is core to their culture and values.
@@ -191,21 +221,6 @@ Responsible data practice:
 7. For any stance on a divisive issue, decide whether it is authentic and whether the company will stand by it; prepare for both support and boycott.
 8. Communicate verifiable facts including trade-offs; report progress regularly.
 9. Review periodically for inconsistency between the cause and the rest of the company's behavior.
-
-## Red flags
-
-- A cause campaign that contradicts the company's products or conduct.
-- Vague green words ('eco', 'natural', 'carbon neutral') without scope, data or certification.
-- Highlighting one green attribute while hiding larger environmental costs.
-- Donation promises with no stated amount, recipient or reporting.
-- Many one-off causes with no sustained commitment.
-- Health or performance claims beyond the evidence, defended as 'just marketing'.
-- Advertised prices on items that are not actually available.
-- Child-directed campaigns that rely on characters, in-school promotion or data collection without parental control.
-- Personalization based on sensitive inferences, or targeting disguised so customers will not notice.
-- Data collected 'because we can', buried consent, or opt-outs harder than opt-ins.
-- Lower ethical or labor standards for overseas suppliers than at home.
-- Brand activism announced without employee buy-in or a record that supports it.
 
 ## Related
 

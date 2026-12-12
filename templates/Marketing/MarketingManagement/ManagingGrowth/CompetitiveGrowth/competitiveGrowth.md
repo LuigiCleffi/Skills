@@ -7,6 +7,35 @@ description: "How to drive growth and manage competitive position: the product-m
 
 Growth comes from choosing the right product-market moves, then playing them according to your competitive role (leader, challenger, follower or nicher) and the life-cycle stage of the product and market. Size the gap between desired and projected sales, pick growth vectors that fill it, defend what you already hold, and change positioning and mix as the market evolves. Treat the product life cycle as a thinking tool for each stage's challenges, not as a forecast.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Quantify the growth gap and name your competitive role** (leader, challenger, follower or nicher) with your share of market, mind and heart.
+- **Work the Ansoff options cheapest first**: penetration, then market development, then product development, and diversify only into attractive industries where you have real strengths.
+- **Plan operational integration in detail for any acquisition**, and prune, harvest or divest tired businesses to free resources.
+- **As a leader, expand the total market and defend through continuous innovation**, choosing among position, flank, preemptive, counteroffensive, repositioning and contraction defenses within competition law.
+- **As a challenger, pick whom to attack and prefer flank attacks with fewer resources**; as a follower, adapt without provoking retaliation; as a nicher, specialize across multiple niches.
+- **Diagnose the life-cycle stage of category, product form and brand from evidence**, and set product, price, communications and distribution to that stage.
+- **Before harvesting a mature product, test more users, more usage and product modification**, and let a cross-functional review committee decide to keep, modify, harvest, divest or drop.
+- **Screen each new opportunity as fad or trend**, and map the market's evolution so you reposition ahead of it.
+
+### Red flags
+
+- Jumping to diversification before exhausting penetration and market development.
+- An acquisition plan with no operational integration plan.
+- Assuming first-mover status guarantees leadership; launching a radical product before demand exists.
+- A leader defending only by price cuts, or announcing products it cannot ship.
+- A challenger attacking the leader head-on with fewer resources and no differentiation.
+- Look-alike packaging close enough to confuse buyers.
+- A single-niche business with no plan for the niche drying up.
+- Using introduction-stage tactics (awareness, cost-plus pricing) in a mature market, or maturity tactics (steal-share discounts) in a nascent one.
+- Keeping weak products alive by default with no review process.
+- Mistaking a fad spike for a trend and building capacity for it.
+- Chasing new segments while neglecting the existing base.
+
 ## Assessing growth opportunities
 
 If projected sales fall short of desired sales, close the gap by improving existing businesses, developing or acquiring new ones, and pruning old ones to free resources.
@@ -229,20 +258,6 @@ PLC read: core product in stable maturity, so emphasize differentiation and swit
 7. Run a product review: leave, modify, harvest, divest or drop; plan support for existing customers on exit.
 8. Screen new opportunities as fad versus trend; map the market's evolution path and reposition ahead of it.
 9. Pick metrics: share of market, mind and heart, usage rate, new users, profit by product.
-
-## Red flags
-
-- Jumping to diversification before exhausting penetration and market development.
-- An acquisition plan with no operational integration plan.
-- Assuming first-mover status guarantees leadership; launching a radical product before demand exists.
-- A leader defending only by price cuts, or announcing products it cannot ship.
-- A challenger attacking the leader head-on with fewer resources and no differentiation.
-- Look-alike packaging close enough to confuse buyers.
-- A single-niche business with no plan for the niche drying up.
-- Using introduction-stage tactics (awareness, cost-plus pricing) in a mature market, or maturity tactics (steal-share discounts) in a nascent one.
-- Keeping weak products alive by default with no review process.
-- Mistaking a fad spike for a trend and building capacity for it.
-- Chasing new segments while neglecting the existing base.
 
 ## Related
 

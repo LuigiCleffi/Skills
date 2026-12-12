@@ -7,6 +7,32 @@ description: "Designing and changing Oracle tables, constraints, views, indexes,
 
 Let the schema do the integrity work: size columns for the future, declare named constraints, and add indexes only for real access paths. Treat every DROP, TRUNCATE and column change on a populated table as a production change that needs a plan and a way back.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Confirm the target schema and environment and inspect current DDL, row counts and dependents** before changing anything.
+- **Size columns for future values**, using wide `VARCHAR2` for text and checking that `NUMBER` precision will not silently round, and never quote identifiers.
+- **Declare and name every constraint** in the table definition, placing primary and unique key indexes with `using index`.
+- **Choose the online-friendly form for populated tables**: default plus NOT NULL, `set unused`, an invisible index first, and `ddl_lock_timeout`.
+- **Add indexes only for real access paths**, leading composites with the most frequently filtered column and keeping bitmap indexes off OLTP tables.
+- **Re-create constraints, indexes and grants after CTAS**, and back up right after any `nologging` load.
+- **Get explicit approval before DROP, TRUNCATE, PURGE, column drops or `nologging`**, stating the back-out such as flashback, a backup or saved DDL.
+- **Treat sequences as unique, not gap-free**, cache them generously, and verify every change in the dictionary views and, for new indexes, an execution plan.
+
+### Red flags
+
+- Quoted mixed-case identifiers; `SYS_C...` constraint names.
+- `CHAR` or tight `VARCHAR2` for names; `NUMBER(p,s)` that silently rounds money.
+- CTAS copies assumed to carry constraints, indexes or grants.
+- TRUNCATE or `drop ... purge` on an unconfirmed environment; TRUNCATE expected to fire triggers.
+- Bitmap indexes on OLTP tables; an index per column; function-based indexes for every function.
+- `nologging` loads with no backup afterwards.
+- Views with `select *` or `order by` exposed to applications.
+- Gap-free business numbers expected from a sequence.
+
 ## Tables and datatypes
 
 - Names: 1 to 30 characters, start with a letter, letters/digits/underscore, not a reserved word. Never quote identifiers; quoted names become case-sensitive forever.
@@ -120,17 +146,6 @@ Version note: since 12c, identity columns and `default seq.nextval` can replace 
 3. For changes on populated tables, choose the online-friendly form: default + NOT NULL, `set unused`, invisible index first, `ddl_lock_timeout`.
 4. Get explicit approval before DROP, TRUNCATE, PURGE, column drops or `nologging`; state the back-out (recycle bin flashback, backup, saved DDL).
 5. Verify in `USER_TABLES`, `USER_TAB_COLUMNS`, `USER_CONSTRAINTS`, `USER_INDEXES`, `USER_OBJECTS` (status VALID) and with an execution plan for new indexes.
-
-## Red flags
-
-- Quoted mixed-case identifiers; `SYS_C...` constraint names.
-- `CHAR` or tight `VARCHAR2` for names; `NUMBER(p,s)` that silently rounds money.
-- CTAS copies assumed to carry constraints, indexes or grants.
-- TRUNCATE or `drop ... purge` on an unconfirmed environment; TRUNCATE expected to fire triggers.
-- Bitmap indexes on OLTP tables; an index per column; function-based indexes for every function.
-- `nologging` loads with no backup afterwards.
-- Views with `select *` or `order by` exposed to applications.
-- Gap-free business numbers expected from a sequence.
 
 ## Related
 

@@ -7,6 +7,33 @@ description: "How deference to authority works and how to use credible expertise
 
 People are trained to defer to legitimate authority, and that deference often runs automatically, triggered by symbols (titles, uniforms, expensive trappings) rather than by actual expertise. Credible authority requires two things: real, relevant expertise and trustworthiness. Show genuine credentials that bear on the claim, admit honest limits, and never borrow the look of expertise (actors as doctors, invented titles, fake badges) to sell what the evidence does not support.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **List the claims the campaign must make credible** and match each to the most relevant genuine authority, not to fame or an unrelated title.
+- **Back every authority signal with verifiable evidence**: named credentials, certifications actually held, accurate study details, and links to genuine coverage.
+- **Show expertise concretely and early** through bios, track record, demos, and transparent methodology, before the main argument.
+- **Establish trustworthiness by disclosing relationships and admitting real limitations**, including who the product is not for.
+- **Keep visual trappings in line with real quality**, so design never overpromises.
+- **Check the category's regulatory rules** on expert claims and endorsements, especially in health, finance, and legal.
+- **Give customers what they need to check claims** on high-stakes decisions instead of relying on deference.
+- **Audit for counterfeits**: actors as experts, irrelevant credentials, decorative badges, and content attributed to people who did not write or review it.
+
+### Red flags
+
+- An endorser whose fame or title is unrelated to the claim, presented as if it were relevant.
+- Actors or stock photos portraying doctors, engineers or 'experts'.
+- 'Experts agree', 'clinically proven' or 'doctor recommended' without a cited source.
+- Badges, seals or awards that are not actually held, or are purchased.
+- 'As seen in' logos for paid or self-published placements.
+- Credibility built with a trivial admission and then spent on an inflated recommendation.
+- Premium visual trappings masking a commodity or inferior product.
+- Content bylined to executives who did not write or review it.
+- Sales scripts that discourage buyers from checking claims ('trust me, I have done this for 20 years').
+
 ## The strength of obedience
 
 - In Milgram's experiments, ordinary people asked by a lab-coated researcher kept administering what they believed were severe, dangerous shocks to a protesting victim. About two thirds went to the maximum. Experts had predicted almost no one would.
@@ -93,18 +120,6 @@ A vendor of cloud-security monitoring sells to mid-market CTOs.
 6. Align visual trappings with the real quality level; do not let design overpromise.
 7. Check regulatory rules for expert claims and endorsements in the category and market.
 8. Audit for counterfeits: actors, irrelevant credentials, decorative badges, misattributed content.
-
-## Red flags
-
-- An endorser whose fame or title is unrelated to the claim, presented as if it were relevant.
-- Actors or stock photos portraying doctors, engineers or 'experts'.
-- 'Experts agree', 'clinically proven' or 'doctor recommended' without a cited source.
-- Badges, seals or awards that are not actually held, or are purchased.
-- 'As seen in' logos for paid or self-published placements.
-- Credibility built with a trivial admission and then spent on an inflated recommendation.
-- Premium visual trappings masking a commodity or inferior product.
-- Content bylined to executives who did not write or review it.
-- Sales scripts that discourage buyers from checking claims ('trust me, I have done this for 20 years').
 
 ## Related
 

@@ -7,6 +7,34 @@ description: "Covers running executable specifications in the automated build: s
 
 Executable specifications pay off only when the build runs all of them, automatically, on every change. Make each scenario self-sufficient, keep feature files in the same repository and version as the code, run them from the command line, gate the delivery pipeline on them, publish the resulting living documentation on every build, and keep the suite fast enough that people wait for it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Make every scenario self-sufficient**: each sets up its own data and leaves nothing behind, and gives the same result alone or in random order.
+- **Keep feature files, step definitions and support code in the application repository**, on the same branch as the code they verify.
+- **Run the specifications with one documented command-line command**, wrapped in the build tool so CI and developers run the same thing.
+- **Build the release candidate once and promote it**: a fast commit stage first, then acceptance scenarios against the deployed artifact, with `@wip` excluded from gates.
+- **Publish living documentation automatically on every main-branch build**, even when scenarios fail, where non-developers can reach it.
+- **Measure suite duration, then cut cost per scenario before adding hardware**: set up data through APIs, test rules below the UI, and replace sleeps with explicit waits.
+- **Parallelize locally, then shard across machines balanced by duration**, with every shard writing a result file that is merged into one report.
+- **Propose shared pipeline changes in a pull request**, keep the previous definition revertible, and get the owner's approval before altering production deployment steps.
+
+### Red flags
+
+- Scenarios that pass only when run in a particular order or as a full suite.
+- Acceptance criteria stored outside the repository, or edited in a tool developers never see.
+- Tests that can only be started from an IDE or a GUI test tool.
+- The release candidate rebuilt at each stage instead of promoted.
+- Acceptance stage skipped "for speed" while manual regression testing grows.
+- Living documentation published manually, or not published when the build fails.
+- Shards whose result files are missing from the merged report.
+- Parallelism added on top of fixed sleeps and shared test accounts, then blamed for flakiness.
+- A browser grid expected to parallelize a runner configured for serial execution.
+- A suite so slow that developers push and stop watching the result.
+
 ## Preconditions for running specs in a build
 
 **Self-sufficient scenarios.** No scenario may depend on another having run first to create data or reach a state.
@@ -163,19 +191,6 @@ Current note: Selenium Grid 4 replaces the `-role hub/node` flags with `standalo
 7. Track pipeline duration and flaky-scenario rate; treat regressions in either as defects.
 
 Changing shared CI configuration, runner capacity or deployment gates affects the whole team: propose the change in a pull request, keep the previous pipeline definition revertible, and get the owner's approval before altering production deployment steps.
-
-## Red flags
-
-- Scenarios that pass only when run in a particular order or as a full suite.
-- Acceptance criteria stored outside the repository, or edited in a tool developers never see.
-- Tests that can only be started from an IDE or a GUI test tool.
-- The release candidate rebuilt at each stage instead of promoted.
-- Acceptance stage skipped "for speed" while manual regression testing grows.
-- Living documentation published manually, or not published when the build fails.
-- Shards whose result files are missing from the merged report.
-- Parallelism added on top of fixed sleeps and shared test accounts, then blamed for flakiness.
-- A browser grid expected to parallelize a runner configured for serial execution.
-- A suite so slow that developers push and stop watching the result.
 
 ## Related
 

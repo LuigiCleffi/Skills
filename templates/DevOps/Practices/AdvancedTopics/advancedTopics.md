@@ -7,6 +7,33 @@ description: Next steps after a basic delivery pipeline (continuous improvement 
 
 Treat the delivery process as a system you keep improving with evidence: form a hypothesis, change one thing, measure, keep or revert. Tools are the least important part; culture, automation, lean flow, measurement and sharing (CALMS) decide whether the pipeline helps. Several topics here create or change cloud resources, access rules and data: confirm account, region and environment, preview the change, get approval for production or destructive steps, and keep a rollback path.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Improve one thing at a time from evidence**: state a hypothesis from an incident, metric or manual step, change it, measure, then keep or revert and share the lesson.
+- **Before any cloud change, confirm account, region and environment**, preview the plan, get approval for production or destructive steps, and define the rollback.
+- **Turn a manual deploy into scripts by shadowing it**, writing down every step and every check the operator makes, and automating those checks as verifications.
+- **Give humans and machines short-lived identities** (SSO, instance profiles, managed identities, OIDC for CI) and fetch secrets at runtime from a secrets store, never the repository.
+- **Keep databases and app servers in private subnets** and open security groups only to what each tier needs, with HTTPS reaching just the load balancer.
+- **Evolve schemas with versioned migrations using expand and contract**, keeping each step backward compatible, and back up before production migrations.
+- **Build the artifact once and inject per-environment configuration** at deploy or run time, choosing the injection approach by how many settings and hosts you have.
+- **Watch key metrics during each deploy and roll back automatically on regression**, using blue-green or immutable servers so rollback is a switch back.
+
+### Red flags
+
+- Cloud access keys in code, Vagrantfiles, CI variables without scoping, or chat.
+- Security groups allowing SSH, RDP or database ports from anywhere.
+- Test environments left running with nobody owning the bill.
+- Hard-coded AMI or image IDs and IPs copied between regions or accounts.
+- Schema changes that break the currently running app version, or migrations run without a backup.
+- Environment-specific values baked into the artifact; rebuilding per environment.
+- Blue-green with no plan for shared database compatibility, or deleting blue before green is proven.
+- Manual production logins as the normal way to deploy or debug.
+- Monitoring that only says "down" while wrong results go unnoticed.
+
 ## Continuous improvement from real incidents
 
 - After a costly failure, run a blameless post-mortem: timeline, contributing causes, what made detection slow, concrete actions with owners.
@@ -113,18 +140,6 @@ Use production data to revisit the physical architecture. Criteria:
 3. Implement in small steps behind the pipeline, starting in non-production.
 4. Measure the effect (deploy frequency, lead time, change failure rate, time to restore, cost, error rate).
 5. Keep or revert; write down and share what was learned.
-
-## Red flags
-
-- Cloud access keys in code, Vagrantfiles, CI variables without scoping, or chat.
-- Security groups allowing SSH, RDP or database ports from anywhere.
-- Test environments left running with nobody owning the bill.
-- Hard-coded AMI or image IDs and IPs copied between regions or accounts.
-- Schema changes that break the currently running app version, or migrations run without a backup.
-- Environment-specific values baked into the artifact; rebuilding per environment.
-- Blue-green with no plan for shared database compatibility, or deleting blue before green is proven.
-- Manual production logins as the normal way to deploy or debug.
-- Monitoring that only says "down" while wrong results go unnoticed.
 
 ## Related
 

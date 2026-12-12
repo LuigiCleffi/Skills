@@ -7,6 +7,30 @@ description: "Pretraining a GPT-style model on unlabeled text: next-token cross-
 
 Pretraining minimizes next-token cross-entropy on raw text; track it on a held-out split, look at generated samples as you go, and checkpoint both model and optimizer. For anything beyond learning, load open pretrained weights instead of paying for pretraining.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Split raw text into train and validation before windowing**, and confirm each split holds at least one full context-length window.
+- **Compute loss as cross-entropy on flattened logits and shifted targets**, expecting about the log of the vocabulary size before training.
+- **Overfit a single batch to near-zero loss first** to prove the loop works before a real run.
+- **Train with AdamW and evaluate periodically under eval mode and no-grad**, tracking tokens seen and printing a short generated sample.
+- **Read train and validation curves together**: stop or regularize when validation flattens or rises, and lower the learning rate on spikes.
+- **Choose temperature and top-k on validation prompts**, switching to argmax when temperature is zero and stopping at the end-of-sequence token.
+- **Save optimizer state with the model** when training will resume, and load checkpoints you did not create with `weights_only=True`.
+- **Prefer loading pretrained weights for real use**, matching the architecture exactly and copying each tensor through a helper that fails on shape mismatch.
+
+### Red flags
+
+- Loss computed on unflattened tensors or with targets not shifted.
+- Evaluation without `eval()`/`no_grad()`; validation reused for hyperparameter tuning and reported as final.
+- Judging success only by training loss; samples that are verbatim training passages.
+- Sampling with `temperature=0` through softmax (division by zero) instead of switching to argmax.
+- Checkpoints without optimizer state when training will resume; loading untrusted pickles.
+- Pretrained weights assigned without shape checks, or with config mismatches (bias, context length, tying).
+
 ## Loss and perplexity
 
 - Logits are `(b, T, vocab)`, targets `(b, T)`. Flatten to `(b*T, vocab)` and `(b*T,)` and call `F.cross_entropy`: it applies log-softmax, picks the target token's log-probability, averages and negates.
@@ -117,15 +141,6 @@ def generate(model, idx, max_new_tokens, context_size, temperature=0.0, top_k=No
 4. Train with AdamW, periodic eval, sample generation and tokens-seen tracking; plot both curves.
 5. Pick decoding settings (temperature, top-k) on validation prompts, not training text.
 6. Checkpoint model and optimizer; for real use, load pretrained weights with shape-checked assignment.
-
-## Red flags
-
-- Loss computed on unflattened tensors or with targets not shifted.
-- Evaluation without `eval()`/`no_grad()`; validation reused for hyperparameter tuning and reported as final.
-- Judging success only by training loss; samples that are verbatim training passages.
-- Sampling with `temperature=0` through softmax (division by zero) instead of switching to argmax.
-- Checkpoints without optimizer state when training will resume; loading untrusted pickles.
-- Pretrained weights assigned without shape checks, or with config mismatches (bias, context length, tying).
 
 ## Testing notes
 

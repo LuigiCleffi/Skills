@@ -7,6 +7,32 @@ description: What DevOps and continuous delivery mean in practice and how to ass
 
 DevOps is a culture of shared responsibility between the people who change a system and the people who keep it running, made practical by automating every step from commit to production. The decision rule: when deploys hurt, deploy smaller and more often, and automate the step that hurts instead of adding another manual approval around it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **When deploys hurt, deploy smaller and more often** and automate the painful step rather than adding another manual approval around it.
+- **Map the current path from commit to production** with every step, hand-off, queue and manual action, then measure a baseline before changing anything.
+- **Move controls into the pipeline as automated gates** instead of deleting them: tests, approvals, audit trail and segregation of duties run on every change.
+- **Automate in order of pain**: version everything, one-command build, environments as code, the same deploy everywhere, then monitoring and security checks.
+- **Add monitoring and alerting before raising deploy frequency**, and separate deploy from release with feature flags to keep batches small.
+- **Build cross-functional teams that own a service end to end**, including on-call, and make operational requirements part of the definition of done.
+- **Track the four DORA keys from tool data** to find bottlenecks, never to rank individuals, and run blameless reviews that fix the system.
+- **Run new automation against non-production first**, confirm its target, get approval before the first production run, and keep a tested rollback.
+
+### Red flags
+
+- "We'll do DevOps" meaning only a new team named DevOps that sits between dev and ops as a new hand-off.
+- Releases bundling weeks of changes, code freezes, or release weekends treated as normal.
+- Deploys performed by hand from a wiki page or a document attached to a ticket.
+- Rollback that has never been rehearsed, or does not exist.
+- Developers with no visibility into production logs, metrics or incidents.
+- Automation added without tests, review or a non-production target.
+- Metrics used to compare or punish individuals.
+- Credentials for production pasted into pipeline variables in plain text or shared in chat.
+
 ## The problem it solves
 
 - **Opposed incentives.** Development is rewarded for change; operations is rewarded for stability. Left alone, each optimises its own goal and the two collide at deploy time.
@@ -103,17 +129,6 @@ Automation multiplies whatever it does, including mistakes. When an agent adds o
 5. Shrink batch size: smaller merges, more frequent deploys, feature flags for incomplete work.
 6. Add monitoring and alerting before increasing deploy frequency, so faster change is also observed change.
 7. Review metrics and incidents regularly and repeat from step 3.
-
-## Red flags
-
-- "We'll do DevOps" meaning only a new team named DevOps that sits between dev and ops as a new hand-off.
-- Releases bundling weeks of changes, code freezes, or release weekends treated as normal.
-- Deploys performed by hand from a wiki page or a document attached to a ticket.
-- Rollback that has never been rehearsed, or does not exist.
-- Developers with no visibility into production logs, metrics or incidents.
-- Automation added without tests, review or a non-production target.
-- Metrics used to compare or punish individuals.
-- Credentials for production pasted into pipeline variables in plain text or shared in chat.
 
 ## Related
 

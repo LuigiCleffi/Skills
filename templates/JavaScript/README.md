@@ -11,12 +11,17 @@ only when needed. Start with the **Language** skills; read **Browser** or
 design lessons of the book's worked programs and are best used when
 structuring state, a UI, an interpreter, or a server.
 
+Longer skills open with **Essentials**: the rules to apply, the red flags
+to check for, and any decisions to hand off. Read that first; it is usually
+enough. Read a later section only when the task turns on it, and read its
+heading list before the section.
+
 Each skill comes from one chapter of Marijn Haverbeke's *Eloquent
 JavaScript*, 4th edition (2024). When `actions/dev.md`, `actions/tdd.md`,
 `actions/bdd.md`, and `actions/review.md` are installed, they own the
 workflow; these skills define how the JavaScript itself is written. Every
-skill ends with "Red flags" for `dev` and `review` and "Testing notes" for
-`tdd` and `bdd`, and carries a short "Current note" where the language or
+skill has "Red flags" for `dev` and `review` (in Essentials, for the longer
+skills) and "Testing notes" for `tdd` and `bdd`, and carries a short "Current note" where the language or
 platform has moved on since the book.
 
 ### Language (Part I)

@@ -11,6 +11,31 @@ description: "Small-step refactorings for changing a design under green tests (R
 
 Change the design, even radically, in small steps that keep every passing test green. In TDD a refactoring only has to preserve the tests you already have, for example turning a constant into a variable. That puts an obligation on you: write enough tests that "safe with respect to the tests" means "safe". "All tests pass" is no excuse when you know there's a problem. Write more tests.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Start green and run the tests after every mechanical step**, adding a test or taking a smaller step when safety depends on reasoning the tests cannot check.
+- **Write enough tests that passing means safe**; if you know a case is uncovered, write the test rather than trusting the green bar.
+- **Bring similar code closer step by step and merge only when identical**, at any scale from loops to classes.
+- **Isolate the part that must change before changing it**, usually with Extract Method, Extract Object or Method Object.
+- **Change a representation by duplicating the data temporarily**: add the new format, set and read it everywhere, then delete the old one.
+- **Turn a method with many parameters and locals into a Method Object** instead of extracting methods with long signatures.
+- **Move logic to the object it keeps interrogating**, and name extracted interfaces after what the class really assumes, not after the test double.
+- **Prefer automated IDE refactorings, and finish by deleting the old format, parameter or duplicate** so both versions never remain.
+
+### Red flags
+
+- Merging two "almost identical" methods or classes in one jump.
+- Changing a representation in one big edit instead of duplicating it temporarily.
+- Extract Method producing five- or six-parameter signatures (use Method Object instead).
+- A method that mostly interrogates another object's getters (use Move Method).
+- Interfaces named `IThing` only because a test double was needed.
+- "Tests pass, so the refactoring is safe" while you know a case isn't covered.
+- Leftover old fields or parameters after a migration.
+
 ## Reconcile Differences
 
 **Problem:** two similar pieces of code should become one.
@@ -146,16 +171,6 @@ Reverse it when a field is used by only one method.
 4. Prefer automated IDE refactorings, and do the manual ones in the steps listed above.
 5. If a step depends on reasoning you can't check with tests, add a test or take a smaller step.
 6. Finish by deleting the old format, the old parameter or the duplicate. Don't leave both in place.
-
-## Red flags
-
-- Merging two "almost identical" methods or classes in one jump.
-- Changing a representation in one big edit instead of duplicating it temporarily.
-- Extract Method producing five- or six-parameter signatures (use Method Object instead).
-- A method that mostly interrogates another object's getters (use Move Method).
-- Interfaces named `IThing` only because a test double was needed.
-- "Tests pass, so the refactoring is safe" while you know a case isn't covered.
-- Leftover old fields or parameters after a migration.
 
 ## Related
 

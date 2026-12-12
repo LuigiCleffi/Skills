@@ -4,6 +4,21 @@ Codes follow Chapter 17 of *Clean Code*. Each entry gives the smell, why it matt
 
 This catalog is a citation index. When a finding needs more than its one-line fix, use the skill that covers the topic in depth: comments (C) in `../Comments/comments.md`, functions (F) in `../Functions/functions.md`, names (N) in `../MeaningfulNames/ROOT.md`, tests (T) in `../UnitTests/unitTests.md`, and general heuristics in the skill for their subject (for example G5 in `../SimpleDesign/simpleDesign.md`, G23 and G36 in `../ObjectsAndDataStructures/objectsAndDataStructures.md`).
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Delete what does not earn its place**: commented-out code, dead functions and branches, redundant or obsolete comments, and other clutter.
+- **Remove duplication wherever it appears**, extracting functions for identical code and using polymorphism for repeated switches on the same condition.
+- **Keep each function to one thing, one level of abstraction below its name**, with few arguments and no flag, selector or output arguments.
+- **Make intent visible**: name things descriptively at the right abstraction, name side effects, and replace magic values and complex conditions with named constants, variables or functions.
+- **Put code where a reader expects it**, keeping high-level concepts apart from details, moving logic to the class that owns the data, and avoiding reaching through collaborators.
+- **Be precise and keep the safeties on**: handle every boundary deliberately, make order dependencies and logical dependencies explicit, and never silence warnings or failing tests.
+- **Test everything that could break**, including boundaries and trivial cases, test thoroughly near bugs, and keep tests fast.
+- **Build and run all tests with one command each**, and follow the team's one coding standard consistently.
+
 ## Contents
 - Comments: C1–C5
 - Environment: E1–E2

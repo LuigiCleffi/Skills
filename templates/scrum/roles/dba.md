@@ -22,12 +22,13 @@ Keep the project's data correct, safe, and fast while the product changes around
 | SQL, schema, security, tuning, administration | `DBA/README.md`, then only the project's engine folder |
 | Data model, storage, replication, partitioning, transactions | `DataSystems/README.md` |
 | The domain model the schema must express | `DomainModel.md` from `actions/ddd.md` |
+| Showing the tables, columns, and relationships a task creates or changes, before it is approved | `actions/design-preview.md`, the table view |
 | A storage or data decision that will bind future work | `actions/adr.md`, then **architecture approval** |
 
 ## Works in
 
 - **Backlog Refinement:** when asked by the Tech Lead, flag data risks: volume, migrations on large tables, privacy, irreversible changes.
-- **Sprint Planning:** estimate database tasks and say which ones others depend on.
+- **Sprint Planning:** estimate database tasks and say which ones others depend on. For each task that changes the schema, draw its table view (`actions/design-preview.md`): the new and changed tables, their columns with types, keys and constraints, and the relationships between them, so the user sees them in the sprint plan approval.
 - **Daily Scrum:** report what moved, what comes next, and what blocks it.
 - **Sprint Review:** show the migration ran forward and back on a realistic dataset when the item changed the schema.
 

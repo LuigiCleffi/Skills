@@ -7,6 +7,32 @@ description: "The end-to-end BDD lifecycle on a single feature, covering stating
 
 One feature, all the way through: goal, feature, story, examples, scenario, step definitions, unit specifications, code, living documentation, and later a change. Use this as the map; each stage has its own skill for depth. The rhythm to keep is outer loop (an acceptance scenario that fails) driving an inner loop (many small TDD cycles) until the scenario passes.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write the business goal first and rank feature ideas against it**, then describe the chosen feature with a value-first card and split it into iteration-sized stories.
+- **Refine examples with the domain expert** by adding missing context, representative data that makes the rule visible, and the expectations nobody stated.
+- **Group feature files by business capability, not technical layer**, and run them before any code exists so they start pending or undefined.
+- **Bind steps from the Then backwards**, writing the call you wish existed and keeping glue thin, with scenario state in the World and no business logic.
+- **Drop into the TDD inner loop for each component the steps call**, mocking collaborators and covering boundaries with table-driven unit specs rather than more scenarios.
+- **Turn each mock into an interface and implement it with its own specs** until the scenario passes with no mocks left in the acceptance path.
+- **Report progress as passing versus pending scenarios per capability**, and publish results as living documentation that also lists specified features with no automated scenarios.
+- **Change behavior through the specifications first**: edit or add the scenario, watch it fail, then change the code until it passes.
+
+### Red flags
+
+- Writing code first and the scenario afterwards as a formality.
+- Step definitions full of business logic, SQL or long UI scripts.
+- Acceptance scenarios used to test every boundary instead of unit specifications.
+- A scenario that passes the first time it runs against unbuilt code.
+- Mocks left in the acceptance path, so the "passing" scenario never touches real components.
+- Feature folders mirroring technical layers (`controllers/`, `services/`) rather than capabilities.
+- Progress reported as percentage of tasks while scenarios stay pending.
+- Change requests implemented in code with scenarios updated later, or never.
+
 ## 1. State the goal before the feature
 
 - Write one sentence of business value, usually about revenue, cost, or service: "Raise repeat grocery orders by making delivery slots easier to get."
@@ -157,17 +183,6 @@ A red scenario after the edit is the desired starting point, not a problem.
 7. Implement the collaborators the same way until the scenario passes without mocks in the acceptance path.
 8. Publish results; report progress as green versus pending per capability.
 9. For later changes, edit or add the specification first, see red, then change code.
-
-## Red flags
-
-- Writing code first and the scenario afterwards as a formality.
-- Step definitions full of business logic, SQL or long UI scripts.
-- Acceptance scenarios used to test every boundary instead of unit specifications.
-- A scenario that passes the first time it runs against unbuilt code.
-- Mocks left in the acceptance path, so the "passing" scenario never touches real components.
-- Feature folders mirroring technical layers (`controllers/`, `services/`) rather than capabilities.
-- Progress reported as percentage of tasks while scenarios stay pending.
-- Change requests implemented in code with scenarios updated later, or never.
 
 ## Related
 

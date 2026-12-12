@@ -11,6 +11,11 @@ Do not read every skill file by default. Read only the skills whose
 "Use when" matches the task, and follow their references to other skills
 only when needed.
 
+Longer skills open with **Essentials**: the rules to apply, the red flags
+to check for, and any decisions to hand off. Read that first; it is usually
+enough. Read a later section only when the task turns on it, and read its
+heading list before the section.
+
 Each skill comes from one chapter of John Ferguson Smart's *BDD in Action:
 Behavior-Driven Development for the Whole Software Lifecycle* (Manning,
 2015). When `actions/bdd.md` is installed, it owns the workflow: it turns

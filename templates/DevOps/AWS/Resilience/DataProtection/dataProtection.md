@@ -7,6 +7,32 @@ description: "How to protect data at rest and in transit on AWS: KMS key types (
 
 Encrypt everything at rest with KMS and everything in transit with TLS, and make it the default rather than a per-resource choice: account- and bucket-level defaults, policies that deny unencrypted access, and Config rules that detect drift. The hard parts are key access control and key lifecycle, not the encryption itself: a deleted or locked-out key makes data unrecoverable. Confirm account, region and environment before touching keys, key policies, certificates or DNS, show the change first, and get explicit approval for anything in production or irreversible (key deletion, disabling a key, replacing a certificate on a live listener).
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Inventory what holds data and how it is encrypted today** before choosing a key type per data class.
+- **Create customer managed keys in IaC with a reviewed key policy** that keeps an account delegation path and separates key administrators from key users.
+- **Restrict key use with `kms:ViaService` and encryption context conditions**, and reference keys by alias so rotation-by-replacement is an alias update.
+- **Turn on encryption defaults** for S3 and EBS, enable automatic key rotation, and deny plaintext transport in bucket policies.
+- **Migrate existing unencrypted data with a tested rollback and approved window**, using snapshot-copy-restore or Batch Operations tried on a prefix first.
+- **Disable a key and watch for attempted use before deleting it**, because completed deletion makes everything under that key unrecoverable.
+- **Issue ACM certificates with DNS validation in the right Region and keep the record**, attaching them with a current TLS policy and an HTTP-to-HTTPS redirect.
+- **Verify by decrypting as an allowed and a denied principal**, and monitor with Config rules, certificate expiry events and CloudTrail KMS calls.
+
+### Red flags
+- Key policy with no working admin path, or one where admins can also decrypt everything.
+- `kms:*` or `kms:Decrypt` on `Resource: "*"` granted broadly in IAM.
+- Scheduling key deletion without checking what still uses the key.
+- Customer data under AWS managed keys when cross-account sharing or audit is required.
+- Certificates validated by email, or DNS validation records deleted (renewal fails silently until expiry).
+- CloudFront certificate requested outside us-east-1.
+- HTTP listeners that serve content instead of redirecting; TLS 1.0/1.1 policies.
+- Private keys, data keys or plaintext secrets in repos, AMIs, user data, logs or chat.
+- Public S3 origin behind CloudFront (bypassable) instead of OAC.
+
 ## KMS keys
 
 | Type | Who manages | Use |
@@ -120,17 +146,6 @@ Current note: CloudFront origin access identity (OAI) is legacy; use origin acce
 5. Issue ACM certificates with DNS validation in the right Region; attach with a current TLS policy and HTTP-to-HTTPS redirect.
 6. Verify: decrypt as an allowed and a denied principal, `curl -v` the endpoint for protocol and chain, check CloudTrail for KMS calls.
 7. Monitor: Config rules (encrypted volumes, S3 SSE and SSL-only), ACM expiry events, alarms on KMS use of keys pending deletion.
-
-## Red flags
-- Key policy with no working admin path, or one where admins can also decrypt everything.
-- `kms:*` or `kms:Decrypt` on `Resource: "*"` granted broadly in IAM.
-- Scheduling key deletion without checking what still uses the key.
-- Customer data under AWS managed keys when cross-account sharing or audit is required.
-- Certificates validated by email, or DNS validation records deleted (renewal fails silently until expiry).
-- CloudFront certificate requested outside us-east-1.
-- HTTP listeners that serve content instead of redirecting; TLS 1.0/1.1 policies.
-- Private keys, data keys or plaintext secrets in repos, AMIs, user data, logs or chat.
-- Public S3 origin behind CloudFront (bypassable) instead of OAC.
 
 ## Related
 - `../../Fundamentals/IamAndSecrets/iamAndSecrets.md` — IAM policies, Secrets Manager and Parameter Store, which use KMS.

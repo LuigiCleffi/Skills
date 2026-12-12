@@ -7,6 +7,32 @@ description: How to design a CI/CD process on AWS across the software delivery s
 
 Decide three things before touching any service: how far automation goes (integration only, delivery to a releasable artifact with a human gate, or deployment straight to production), which tests must pass at each stage to justify that, and which deployment strategy gives the rollback you need. Then map each stage to a tool the team already runs well; AWS-native services and third-party tools mix freely.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **State whether production needs human approval**, distinguishing continuous delivery from continuous deployment, and adopt the latter only with trustworthy tests, monitoring, and automatic rollback.
+- **Build one versioned, immutable artifact and promote it unchanged** through every environment instead of rebuilding per environment.
+- **Gate each stage with tests ordered fast to slow**, from unit and integration tests to security and infrastructure scanning before any deploy stage.
+- **Pull dependencies through a private registry** reached over private endpoints, so builds do not depend on public registries and use only approved versions.
+- **Give pipelines least-privilege roles per environment**, federating external CI with OIDC restricted to repository and environment, and never storing long-lived keys.
+- **Choose the deployment strategy per environment**, using canary, linear, or blue/green with alarms for production, and keep API and schema changes compatible with the previous release.
+- **Separate duties** so that merging to protected branches and approving production deployments need a second person.
+- **Preview infrastructure changes and get explicit approval** before creating or changing production pipelines or roles, then notify on failures and track deployment frequency, failure rate, and restore time.
+
+### Red flags
+- "CD" used without saying whether production deploys need a human approval.
+- Rebuilding the artifact per environment instead of promoting one immutable artifact.
+- Access keys stored as CI secrets when OIDC or role assumption is available.
+- No automated tests before the deploy stage; manual regression testing as the main gate.
+- All-at-once deployments to production with no alarms and no tested rollback.
+- Database migrations that break the previous application version during rolling or canary releases.
+- Builds pulling straight from public registries at scale-out time.
+- One person able to write code, merge it and approve its production deployment unchecked.
+- Blue/green switched via DNS with long TTLs, then surprise when traffic keeps hitting blue.
+
 ## The stages and what each must produce
 
 | Stage | Output that gates the next stage | AWS-native option | Common alternative |
@@ -112,17 +138,6 @@ Ask: how fast must it be, what does a failure cost users, how fast must rollback
 6. Set up roles: pipeline roles per environment with least privilege, OIDC for external CI, secrets from Secrets Manager or Parameter Store.
 7. Confirm account, region and environment, preview infrastructure changes (change sets), and get explicit approval before creating or changing production pipelines or roles.
 8. Add notifications (SNS, chat via Amazon Q Developer in chat applications, formerly AWS Chatbot, or a Lambda function) for failures and approvals, and dashboards showing deployment frequency, failure rate and time to restore.
-
-## Red flags
-- "CD" used without saying whether production deploys need a human approval.
-- Rebuilding the artifact per environment instead of promoting one immutable artifact.
-- Access keys stored as CI secrets when OIDC or role assumption is available.
-- No automated tests before the deploy stage; manual regression testing as the main gate.
-- All-at-once deployments to production with no alarms and no tested rollback.
-- Database migrations that break the previous application version during rolling or canary releases.
-- Builds pulling straight from public registries at scale-out time.
-- One person able to write code, merge it and approve its production deployment unchecked.
-- Blue/green switched via DNS with long TTLs, then surprise when traffic keeps hitting blue.
 
 ## Related
 - `../CodeCommitAndCodeBuild/codeCommitAndCodeBuild.md` — source control, buildspec, test reports.

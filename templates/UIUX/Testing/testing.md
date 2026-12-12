@@ -7,6 +7,47 @@ description: How to choose and run UI/UX tests so every UI/UX decision has evide
 
 Pick the cheapest test that can answer the question the decision depends on: expert review and automated checks catch known problems early, observing real users finds the problems nobody predicted, and controlled experiments measure which option performs better. Every UI/UX decision handed to dev should name the test that proves it, and every test with real users needs consent, privacy protection and an ethical goal.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Pick the cheapest credible method for each question a decision leaves open**, and name in the hand-off the test that proves each decision.
+- **Shift checks left**: expert review and automated accessibility, localization, performance and visual checks run on designs and in CI before user studies.
+- **Run task-based user tests with realistic goals and matching participants**, including assistive-technology users, without leading them, and report findings by severity.
+- **Design A/B tests up front**: a hypothesis tied to a spec goal, one primary metric, guardrails, and a computed sample size, without stopping early on a promising result.
+- **Gate analytics, heatmaps and session replay on consent**, mask form inputs and personal data, and never test deceptive variants.
+- **Keep E2E tests to critical journeys and locate elements by role, label and visible text**, deriving acceptance tests from the spec's functional and non-functional criteria.
+- **Back automated accessibility scans with keyboard-only and screen reader passes** against WCAG 2.2 AA, plus sessions with users with disabilities.
+- **Test localization with pseudo-locales, RTL and per-locale formats, and benchmark only under recorded, comparable conditions** with budgets enforced in CI.
+
+### Red flags
+
+- Shipping a redesign with no task-based testing.
+- A/B test without a hypothesis, sample size or guardrails; stopping when it looks good.
+- Experimenting with deceptive variants or without consent.
+- Heatmaps or session replay recording form inputs or loading before consent.
+- "Accessible" claimed from an automated score alone; no keyboard or screen reader pass.
+- E2E tests selecting by CSS class, flaky timing waits, or covering every detail.
+- Localization tested only in English or only by translators who never see the UI.
+- Benchmarks from one fast laptop presented as user experience.
+
+### Decisions to hand off
+
+| Decide | dev implements | tdd / acceptance verifies |
+|---|---|---|
+| Test level per UI requirement | Testable hooks: roles, labels, stable copy keys | tdd maps each requirement to unit, component, E2E or acceptance test |
+| Critical journeys for E2E | Deterministic test data and stubs for external services | E2E suite covers each journey including the main error path |
+| Accessibility target and checks | Semantic markup; axe in CI; keyboard support | Automated scan clean; manual keyboard and screen reader checklist signed off |
+| Supported locales and pseudo-localization | i18n catalog; pseudo-locale build | Pseudo-locale run shows no truncation or hard-coded strings; RTL screenshots |
+| Performance budgets and device matrix | Budgets in CI config | CI fails on budget breach; matrix run before release |
+| Experiment design (if any) | Flagged variants, consistent assignment, event tracking | Pre-registered metric, sample size and guardrails met before deciding |
+| Analytics and heatmap scope | Consent gating, input masking, retention settings | Test no tracking fires before consent; masked fields never captured |
+| Usability study plan | Prototype or staging build with seeded data | Task success and severity-rated findings recorded; fixes tracked |
+
+Metric definitions, experiment goals, supported locales, browser matrix and the accessibility conformance target come from product/spec; if missing, return them as open questions instead of choosing them.
+
 ## Choose the method by question
 
 | Question | Method | When |
@@ -110,21 +151,6 @@ await expect(page.getByRole("status")).toHaveText("Check your inbox to confirm."
 
 Move checks to the earliest point that can catch them: accessibility and copy review on designs, accessibility lint and component tests with every commit, pseudo-localization and visual regression in CI, acceptance tests written by tdd before dev implements.
 
-## Decisions to hand off
-
-| Decide | dev implements | tdd / acceptance verifies |
-|---|---|---|
-| Test level per UI requirement | Testable hooks: roles, labels, stable copy keys | tdd maps each requirement to unit, component, E2E or acceptance test |
-| Critical journeys for E2E | Deterministic test data and stubs for external services | E2E suite covers each journey including the main error path |
-| Accessibility target and checks | Semantic markup; axe in CI; keyboard support | Automated scan clean; manual keyboard and screen reader checklist signed off |
-| Supported locales and pseudo-localization | i18n catalog; pseudo-locale build | Pseudo-locale run shows no truncation or hard-coded strings; RTL screenshots |
-| Performance budgets and device matrix | Budgets in CI config | CI fails on budget breach; matrix run before release |
-| Experiment design (if any) | Flagged variants, consistent assignment, event tracking | Pre-registered metric, sample size and guardrails met before deciding |
-| Analytics and heatmap scope | Consent gating, input masking, retention settings | Test no tracking fires before consent; masked fields never captured |
-| Usability study plan | Prototype or staging build with seeded data | Task success and severity-rated findings recorded; fixes tracked |
-
-Metric definitions, experiment goals, supported locales, browser matrix and the accessibility conformance target come from product/spec; if missing, return them as open questions instead of choosing them.
-
 ## Workflow
 
 1. List the UI/UX decisions in the spec and the question each one leaves open.
@@ -134,17 +160,6 @@ Metric definitions, experiment goals, supported locales, browser matrix and the 
 5. Write acceptance criteria and E2E scenarios with tdd before implementation.
 6. Run, record evidence, rate severity, and feed results back into design decisions.
 7. Re-test after fixes; keep the automated checks as regression guards.
-
-## Red flags
-
-- Shipping a redesign with no task-based testing.
-- A/B test without a hypothesis, sample size or guardrails; stopping when it looks good.
-- Experimenting with deceptive variants or without consent.
-- Heatmaps or session replay recording form inputs or loading before consent.
-- "Accessible" claimed from an automated score alone; no keyboard or screen reader pass.
-- E2E tests selecting by CSS class, flaky timing waits, or covering every detail.
-- Localization tested only in English or only by translators who never see the UI.
-- Benchmarks from one fast laptop presented as user experience.
 
 ## Related
 

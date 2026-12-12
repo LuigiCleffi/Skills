@@ -7,6 +7,48 @@ description: How to make every interactive element announce what it does and how
 
 An element's appearance, name and behavior must tell the user what it is, what it does and how to operate it, for every user: mouse, touch, keyboard and assistive technology. Choose the most conventional pattern that fits the task the spec describes, build it from native semantics first, and state each choice as a testable rule (role, name, state, keys, contrast, target size).
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Pick the most conventional pattern that fits each task in the spec**, and justify any custom widget against the accordion, drawer, toolbar, tree, wizard and progress options.
+- **Use native elements before ARIA**, and give every control a role, an accessible name and a current state kept in sync by script.
+- **Make every interactive element look interactive and give feedback**: a pressed state within about 100 ms and a progress cue for waits over about 1 s.
+- **Make everything mouse-operable also keyboard-operable**, with logical focus order, visible focus, and shortcuts or gestures never the only path.
+- **Treat WCAG 2.2 AA as the baseline requirement**, covering contrast, reflow, target size, text errors with fixes, and accessible sign-in.
+- **Pair every color meaning with a second cue** such as an icon, text, pattern or underline, and check palettes for color blindness in light and dark themes.
+- **Write alt text by the image's role**: what it conveys, the action it triggers, or empty for decoration.
+- **Reject dark patterns outright**, replacing them with the honest equivalent and sending any spec that requires one back to product as a blocking issue.
+
+### Red flags
+
+- `div` or `span` with a click handler and no role, tab stop or key handling.
+- Icon-only buttons with no accessible name; `placeholder` used as the only label.
+- `outline: none` with no replacement focus style.
+- Status, validation or chart meaning expressed only by color.
+- A gesture, hover or shortcut as the only way to reach a function.
+- Drawer or modal that does not trap focus, close on `Esc` or return focus.
+- Spinners with no text alternative, or that never time out into an error.
+- Accessibility deferred to "after launch" or verified only by an automated score.
+- Pre-checked opt-ins, hidden fees, fake countdowns, or cancel flows longer than signup.
+
+### Decisions to hand off
+
+| Decide | Dev implements | tdd / acceptance verifies |
+|---|---|---|
+| Pattern per interaction (accordion, drawer, wizard, tree, …) tied to the spec's task | Component from the design system or native element, following the APG keyboard model | Gherkin per pattern: open/close, keys, focus return |
+| Accessibility target (default WCAG 2.2 AA) and supported AT/browser matrix | Semantics, labels, states, landmarks | Automated axe/Lighthouse in CI with zero serious violations, plus a manual screen reader script |
+| Accessible name and visible label per control | `<label>`, `aria-label` for icon-only | Query by role and name (`getByRole('button', { name: 'Save' })`) |
+| Keyboard map and shortcuts | Handlers, focus management, shortcut help panel, opt-out for single keys | Keyboard-only E2E of the main flow; no traps; focus visible |
+| Feedback and loading states with thresholds | Pressed state, `<progress>` or spinner after ~1 s, live region messages | Tests for loading, success, error and empty states and their announcements |
+| Color tokens meeting contrast; non-color cues for status | Design tokens, icons plus text | Contrast check on tokens; status readable in a grayscale snapshot |
+| Alt text policy per image type | `alt` content or `alt=""` | Lint rule (jsx-a11y) and review of informative images |
+| Honest-design checks on pricing, consent, cancel and opt-ins | Equal-weight choices, no pre-checked boxes, full price up front | Acceptance: cancel in no more steps than signup; totals equal at every step |
+
+Open questions go back to product/spec rather than being guessed: unclear target users or assistive technology needs, whether a flow is frequent or rare (form vs wizard), legal accessibility obligations (for example EAA, ADA, Section 508), and any requirement that reads as a dark pattern.
+
 ## Perceptible and hidden affordances
 
 | Kind | Example | Risk | Rule |
@@ -119,21 +161,6 @@ Deceptive design is rejected outright, even when requested, even when "only an e
 
 If a spec requires one of these, send it back to product as a blocking issue with the honest alternative; do not implement it.
 
-## Decisions to hand off
-
-| Decide | Dev implements | tdd / acceptance verifies |
-|---|---|---|
-| Pattern per interaction (accordion, drawer, wizard, tree, …) tied to the spec's task | Component from the design system or native element, following the APG keyboard model | Gherkin per pattern: open/close, keys, focus return |
-| Accessibility target (default WCAG 2.2 AA) and supported AT/browser matrix | Semantics, labels, states, landmarks | Automated axe/Lighthouse in CI with zero serious violations, plus a manual screen reader script |
-| Accessible name and visible label per control | `<label>`, `aria-label` for icon-only | Query by role and name (`getByRole('button', { name: 'Save' })`) |
-| Keyboard map and shortcuts | Handlers, focus management, shortcut help panel, opt-out for single keys | Keyboard-only E2E of the main flow; no traps; focus visible |
-| Feedback and loading states with thresholds | Pressed state, `<progress>` or spinner after ~1 s, live region messages | Tests for loading, success, error and empty states and their announcements |
-| Color tokens meeting contrast; non-color cues for status | Design tokens, icons plus text | Contrast check on tokens; status readable in a grayscale snapshot |
-| Alt text policy per image type | `alt` content or `alt=""` | Lint rule (jsx-a11y) and review of informative images |
-| Honest-design checks on pricing, consent, cancel and opt-ins | Equal-weight choices, no pre-checked boxes, full price up front | Acceptance: cancel in no more steps than signup; totals equal at every step |
-
-Open questions go back to product/spec rather than being guessed: unclear target users or assistive technology needs, whether a flow is frequent or rare (form vs wizard), legal accessibility obligations (for example EAA, ADA, Section 508), and any requirement that reads as a dark pattern.
-
 ## Workflow
 
 1. Read the approved spec and list each user task and the information or action it needs.
@@ -143,18 +170,6 @@ Open questions go back to product/spec rather than being guessed: unclear target
 5. Review the flow for false or hidden affordances, color-only meaning and paper cuts.
 6. Screen every persuasive element (pricing, consent, cancel, upsell) against the dark pattern table; reject or send back.
 7. Write the decisions table into the UI/UX decisions record for dev and tdd, with open questions flagged.
-
-## Red flags
-
-- `div` or `span` with a click handler and no role, tab stop or key handling.
-- Icon-only buttons with no accessible name; `placeholder` used as the only label.
-- `outline: none` with no replacement focus style.
-- Status, validation or chart meaning expressed only by color.
-- A gesture, hover or shortcut as the only way to reach a function.
-- Drawer or modal that does not trap focus, close on `Esc` or return focus.
-- Spinners with no text alternative, or that never time out into an error.
-- Accessibility deferred to "after launch" or verified only by an automated score.
-- Pre-checked opt-ins, hidden fees, fake countdowns, or cancel flows longer than signup.
 
 ## Related
 

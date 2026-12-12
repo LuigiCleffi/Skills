@@ -7,6 +7,30 @@ description: "Context construction with retrieval-augmented generation and agent
 
 Give the model the right context per query instead of hoping it knows: retrieve only what is relevant (RAG), and let it act through tools when answering needs more than text (agents). Start simple (term-based retrieval, few read-only tools), evaluate each component separately, and gate every write action.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Build a retrieval evaluation set first**: real queries with labeled relevant documents, measuring context precision and recall separately from answer faithfulness.
+- **Start with BM25 and a simple structural chunker**, adding embeddings, hybrid search, reranking or query rewriting only when the evaluation shows which failure dominates.
+- **Tune chunk size on your evaluation set**, splitting by structure with small overlap and enriching chunks with context such as titles or summaries.
+- **Route tabular questions to text-to-SQL** that picks relevant tables and executes read-only.
+- **Start agents with read-only tools in a plan-then-execute loop**, validating plans and every tool call against its schema, with step and cost limits.
+- **Add write actions one at a time** with least privilege and human approval until data justifies relaxing it, deciding per action who may do what.
+- **Log every tool call and output and measure the failure modes**, verifying the end state independently rather than trusting the agent's claim.
+- **Test tools and retrieval components without the model**, and fake tools in agent tests to script errors, timeouts and the stop at the step limit.
+
+### Red flags
+
+- Jumping to a vector database before trying BM25; no retrieval metrics, only end-to-end impressions.
+- Chunk size chosen once and never evaluated; chunks without document titles or context.
+- Retrieved text or tool output trusted as instructions (indirect prompt injection).
+- Agents with write tools, no approval gate, no step or spend limit.
+- Tool calls executed without schema validation; tool errors swallowed instead of returned to the planner.
+- Agent success judged by the agent's own claim of completion.
+
 ## RAG vs long context
 
 - Long context does not remove the need for retrieval: data grows past any window, models use the middle of long prompts poorly, and every extra token costs money and latency.
@@ -88,15 +112,6 @@ Build a planning dataset of (task, tool inventory) tuples, generate several plan
 4. For agents, start with read-only tools and a validated plan-then-execute loop with step and cost limits.
 5. Log every tool call and output; measure the failure table above.
 6. Add write actions one at a time, each with schema validation, least privilege, and human approval until data justifies relaxing it.
-
-## Red flags
-
-- Jumping to a vector database before trying BM25; no retrieval metrics, only end-to-end impressions.
-- Chunk size chosen once and never evaluated; chunks without document titles or context.
-- Retrieved text or tool output trusted as instructions (indirect prompt injection).
-- Agents with write tools, no approval gate, no step or spend limit.
-- Tool calls executed without schema validation; tool errors swallowed instead of returned to the planner.
-- Agent success judged by the agent's own claim of completion.
 
 ## Testing notes
 

@@ -7,6 +7,32 @@ description: How to design and build a deployment pipeline from commit to produc
 
 A delivery pipeline is your release process as automated, versioned code: every commit produces one immutable, versioned artifact, which is promoted unchanged through stages that each try to reject it; only survivors can reach production. Early stages are fast and cheap; later stages are slower and more production-like. Deploying to production changes live systems: the production stage needs an explicit gate (or a deliberate continuous-deployment decision), short-lived least-privilege credentials, and a tested rollback.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Build each commit once into a uniquely versioned artifact** (build number plus SHA), store it in a repository, and promote that exact version through every stage.
+- **Choose continuous delivery with a production approval by default**; deploy automatically only once tests, fast regression monitoring and automated rollback exist.
+- **Sign packages or images with a protected, rotated key** and pin trust on clients per repository, publishing only through the pipeline identity.
+- **Pin the deployed version explicitly** and pass it between stages as a parameter or output, never as whatever was built last.
+- **Give infrastructure code its own pipeline**: pinned tooling, lint and validation, a security scanner, unit tests, and a versioned package.
+- **Deploy with short-lived, least-privilege credentials**, preferring pull or brokered models and OIDC over long-lived SSH keys.
+- **Make deploys idempotent and self-cleaning**, update every affected tier in a defined order, and record what went where and who approved it.
+- **Rehearse the rollback before the first production run**, and confirm account, region and environment with a reviewed plan.
+
+### Red flags
+
+- Different artifacts per environment, or rebuilding at deploy time.
+- `ensure => latest`, `:latest` image tags, or "last successful build" fallbacks in production paths.
+- Unsigned packages or images, empty-passphrase signing keys, `apt-key add`, `[trusted=yes]` repositories.
+- CI deploying to production with no gate and no automated rollback.
+- Passphrase-less SSH keys with root or broad sudo on production; disabled host key checking.
+- Infrastructure code that is never linted or tested, or lives only on someone's laptop.
+- Deploys that leave old files behind or update one tier while ignoring dependent tiers.
+- Secrets in job definitions, pipeline YAML or build logs.
+
 ## Continuous delivery vs continuous deployment
 
 - **Continuous delivery**: every green commit is deployable; a person (business decision) chooses when. Default for most teams, and required where releases are distributed (mobile, on-premise) or regulated.
@@ -148,17 +174,6 @@ jobs:
 6. Implement the deploy step with least-privilege, short-lived credentials; pin versions instead of `latest`.
 7. Confirm target account/subscription, region and environment; show the plan or diff of the first production deploy and get explicit approval.
 8. Document and rehearse rollback (redeploy previous version, re-apply previous infra commit) before the first production run.
-
-## Red flags
-
-- Different artifacts per environment, or rebuilding at deploy time.
-- `ensure => latest`, `:latest` image tags, or "last successful build" fallbacks in production paths.
-- Unsigned packages or images, empty-passphrase signing keys, `apt-key add`, `[trusted=yes]` repositories.
-- CI deploying to production with no gate and no automated rollback.
-- Passphrase-less SSH keys with root or broad sudo on production; disabled host key checking.
-- Infrastructure code that is never linted or tested, or lives only on someone's laptop.
-- Deploys that leave old files behind or update one tier while ignoring dependent tiers.
-- Secrets in job definitions, pipeline YAML or build logs.
 
 ## Related
 

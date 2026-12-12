@@ -7,6 +7,31 @@ description: "Strategy as design rather than decision: premeditation, anticipati
 
 Many effective strategies are **designs rather than decisions**: constructed, not picked from a menu of options. A master strategist designs a configuration of resources and actions that fit one another and the target customer, anticipates how others will behave, and coordinates actions across functions and over time. The harder the challenge, the tighter that integration must be.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Gauge the challenge against your resources**: tighten integration when the challenge is high and resources are few, and loosen it when breadth and flexibility matter more.
+- **Identify the target buyer and the influencers, users, or status groups** who shape the decision.
+- **Define the competitive sweet spot**: the mix of product, price, experience, and brand that beats alternatives on value per dollar, in a market where you hold a differential advantage.
+- **Build a design fit matrix across functions** and remove conflicting elements and generic best practices not specialized to the others.
+- **Separate strategic resources from commodity inputs**, and check whether results rest on a fading resource rather than on current actions.
+- **Anticipate rivals as organizations** with doctrine, incentives, and leaders' biases, and plan how to use their predictable reactions.
+- **Keep the design focused and consistent over time**, resisting proliferating product lines and bolt-on acquisitions.
+- **List the structural changes that would undermine the design's logic** and monitor them.
+
+### Red flags
+
+- Each function adopts its own 'best practice' with no reference to the others.
+- Premium price with a generic product, mass channel or discount-driven promotions.
+- Assuming the rival will respond 'rationally' rather than as its organization habitually does.
+- A strategy chosen from consultant-provided options without designing how parts fit.
+- An incumbent crediting current tactics for profits that come from an old resource.
+- Bolt-on acquisitions and proliferating product lines diluting a once-tight design.
+- Ignoring the users or influencers who sway the economic buyer.
+
 ## Business is not war, but some lessons transfer
 
 - Firms compete by putting offers in front of buyers, more like a dance contest than a battle. Size is usually the result of being preferred, not its cause. Borrow from military history only at the right level of abstraction.
@@ -91,16 +116,6 @@ Then ask: Which element is generic 'best practice' rather than specialized to th
 6. Inventory strategic resources versus commodity inputs; check whether the plan leans on a fading resource.
 7. Anticipate rivals as organizations (doctrine, incentives, leaders' biases) and how their predictable reactions could be used.
 8. List structural changes that would undermine the design's logic and set up monitoring.
-
-## Red flags
-
-- Each function adopts its own 'best practice' with no reference to the others.
-- Premium price with a generic product, mass channel or discount-driven promotions.
-- Assuming the rival will respond 'rationally' rather than as its organization habitually does.
-- A strategy chosen from consultant-provided options without designing how parts fit.
-- An incumbent crediting current tactics for profits that come from an old resource.
-- Bolt-on acquisitions and proliferating product lines diluting a once-tight design.
-- Ignoring the users or influencers who sway the economic buyer.
 
 ## Related
 

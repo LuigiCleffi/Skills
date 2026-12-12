@@ -7,6 +7,36 @@ description: "How to build, measure and manage strong brands: strategic brand ma
 
 A brand is a name, term, sign, symbol or design (or a combination) that identifies one seller's offering and differentiates it from competitors, creating value beyond the product and service themselves. Brands live in customers' minds, so build them by creating strong, favorable and unique associations through every contact, organize them into a deliberate hierarchy, extend and reposition them with care, and protect them when crises hit. Treat marketing spend as an investment in customer brand knowledge: its quality matters more than its quantity.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write a three-to-five-word internal brand mantra** that communicates what is unique, stays simple and inspires employees, then fill the bull's-eye with POPs, PODs, substantiators, personality and visual identity.
+- **Choose brand elements that are memorable, meaningful and likable, yet transferable, adaptable and protectable**, and keep a working slogan or character with clear usage rules.
+- **Borrow secondary associations only where they fit the brand personality**, weighing the risk that trouble with an endorser, partner or cause rubs off.
+- **Structure the portfolio to maximize coverage and minimize overlap**: pick house of brands, branded house or sub-brands deliberately, name the flagship, and prune weak brands.
+- **Test every extension for parent power, fit across the whole brand image, and its effect back on the parent**, using sub-brands for upward or downward stretches.
+- **Cobrand or brand an ingredient only when both sides have equity and a logical, complementary fit**, and customers believe the ingredient matters, signaled by a distinctive seal.
+- **Measure brand health with an audit and ongoing tracking**, and use the brand value chain to find where marketing investment fails to become customer mind-set or performance.
+- **Reposition from the lost sources of equity, and keep a crisis plan** for a swift, sincere response with a visible fix and no shifting story.
+
+### Red flags
+
+- No brand mantra, or a mantra that is really an ad slogan and fits any competitor.
+- A name that describes today's product so narrowly that it blocks future growth, or that cannot be trademarked.
+- A beloved slogan, logo or pack replaced because the team was bored of it.
+- An extension justified by one shared association while the rest of the brand image clashes.
+- A downscale version under the master brand with no sub-brand; an upscale version without credibility.
+- Many brands targeting the same segment and cannibalizing each other.
+- Co-branding with a partner whose equity is weak or whose values conflict; the brand co-branded so often it means nothing.
+- An ingredient claim customers do not believe matters, with no seal or explanation.
+- Brand spend measured only by volume of impressions, with no audit or tracking of associations.
+- A crisis response that is slow, defensive or keeps changing its story.
+- A luxury brand discounted, over-distributed or with an online experience far below its stores.
+- Brand personality copy or imagery that contradicts what customers actually experience (inauthentic brand).
+
 ## Strategic brand management
 
 Four steps:
@@ -279,21 +309,6 @@ Brand architecture decision for a new payroll product: the master brand carries 
 8. Measure: run a brand audit, set up tracking on awareness, associations, attitudes, attachment and activity; use the brand value chain to locate leaks.
 9. If the brand is tired, diagnose the lost sources of equity and pick a point on the back-to-basics to reinvention continuum.
 10. Keep a crisis plan ready: who speaks, how fast, what the visible fix would be; apply the empathy, value, strategy, innovation guidelines in external crises.
-
-## Red flags
-
-- No brand mantra, or a mantra that is really an ad slogan and fits any competitor.
-- A name that describes today's product so narrowly that it blocks future growth, or that cannot be trademarked.
-- A beloved slogan, logo or pack replaced because the team was bored of it.
-- An extension justified by one shared association while the rest of the brand image clashes.
-- A downscale version under the master brand with no sub-brand; an upscale version without credibility.
-- Many brands targeting the same segment and cannibalizing each other.
-- Co-branding with a partner whose equity is weak or whose values conflict; the brand co-branded so often it means nothing.
-- An ingredient claim customers do not believe matters, with no seal or explanation.
-- Brand spend measured only by volume of impressions, with no audit or tracking of associations.
-- A crisis response that is slow, defensive or keeps changing its story.
-- A luxury brand discounted, over-distributed or with an online experience far below its stores.
-- Brand personality copy or imagery that contradicts what customers actually experience (inauthentic brand).
 
 ## Related
 

@@ -7,6 +7,31 @@ description: "Fine-tuning generative LLMs: the pretraining, supervised fine-tuni
 
 A useful chat model comes from three stages: pretraining (a base model), supervised fine-tuning on instruction data (follows directions), and preference tuning (prefers better answers). Most teams only do the last two, cheaply, with LoRA or QLoRA, and must evaluate against their own use case because no single metric captures generation quality.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write the target behavior and evaluation set before training**, and baseline the best prompt and retrieval setup on it; fine-tune only when they cannot close the gap.
+- **Use fine-tuning to teach behavior and format**, not fresh or frequently changing facts.
+- **Format every training example with the exact chat template used at inference**, set the pad token and padding side, deduplicate, and hold out evaluation items.
+- **Prefer LoRA or QLoRA over full fine-tuning** on limited hardware, choosing rank, alpha, and target modules deliberately.
+- **Start SFT from conservative settings** such as a single epoch, treating published hyperparameters as starting points and checking the installed library version's argument names.
+- **Move to DPO or ORPO only when answers are correct but not preferred**, filtering preference pairs for ties, weak chosen answers, and overlap with evaluation sets.
+- **Evaluate with several methods matched to the use case**: your own question set, task metrics, a judge validated against humans, safety prompts, and capability-retention checks.
+- **Merge adapters into a base reloaded in 16-bit**, and version base model, adapters, data snapshot, and evaluation results together.
+
+### Red flags
+
+- Fine-tuning to inject frequently changing facts that retrieval would handle.
+- Training data formatted with a different template than inference.
+- Multiple epochs on small SFT data without checking overfitting or loss of general ability.
+- Reporting only perplexity or a public benchmark the training data may contain.
+- Preference pairs where chosen and rejected are near-identical or mislabeled; eval prompts leaking into training.
+- Merging adapters into a quantized base instead of reloading the base in higher precision.
+- No safety or refusal checks after fine-tuning (alignment can regress).
+
 ## The three stages
 
 | Stage | Data | Result |
@@ -92,16 +117,6 @@ model.print_trainable_parameters()
 5. If answers are correct but not preferred, collect chosen/rejected pairs and run DPO (or ORPO).
 6. Merge adapters, re-evaluate (task metrics, judge, human spot checks, safety prompts).
 7. Version base model, adapters, data snapshot and evaluation results together.
-
-## Red flags
-
-- Fine-tuning to inject frequently changing facts that retrieval would handle.
-- Training data formatted with a different template than inference.
-- Multiple epochs on small SFT data without checking overfitting or loss of general ability.
-- Reporting only perplexity or a public benchmark the training data may contain.
-- Preference pairs where chosen and rejected are near-identical or mislabeled; eval prompts leaking into training.
-- Merging adapters into a quantized base instead of reloading the base in higher precision.
-- No safety or refusal checks after fine-tuning (alignment can regress).
 
 ## Testing notes
 

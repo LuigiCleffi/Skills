@@ -7,6 +7,32 @@ description: How to manage servers and environments as version-controlled, idemp
 
 Describe the desired state of every server and environment in code, keep it in version control, and let an idempotent tool converge reality to it. Test the code on a disposable copy, review the plan, then apply through automation; if you cannot destroy a server and rebuild it from the repository, it is not yet infrastructure as code.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Split the work into provisioning, configuration and deployment**, pick a tool for each, and keep the application version out of the server's base configuration.
+- **Declare outcomes, not steps**, with explicit dependencies and refresh triggers, so the tool converges reality to the declared state.
+- **Guard every command resource with `unless`, `onlyif` or `creates`**, or replace it with a proper resource type.
+- **Apply twice on a throwaway instance and expect zero changes on the second run**, then verify behaviour, not just a clean run.
+- **Pull secrets from a secret store at apply or run time**, mark them sensitive, and keep remote state locked, encrypted and access-restricted.
+- **Confirm account, region, inventory and environment, then review the plan or dry run** for destroys and replacements before any apply.
+- **Get approval for production or destructive changes**, apply through CI with short-lived least-privilege credentials, and keep a rollback path.
+- **Prove the code by rebuilding the real server from scratch**, then forbid manual changes and detect drift with scheduled plans or no-op runs.
+
+### Red flags
+
+- "I'll just SSH in and fix it" on a server that is managed by code.
+- A setup script that only works on a fresh machine.
+- `exec` or `shell` tasks without guards that run every time.
+- Passwords, keys or keystores committed with the manifests, or state files in the repository.
+- Applying straight to production without a plan, check or noop run.
+- Code that has never rebuilt a server from scratch.
+- Relying on declaration order instead of explicit dependencies.
+- One giant manifest per server instead of reusable modules or roles.
+
 ## Provisioning, configuration, deployment
 
 Name the stages, because they change at different rates and often belong to different tools:
@@ -130,17 +156,6 @@ Current note: Terraform moved to the BUSL licence in 2023; OpenTofu is the open-
 6. Lint, validate and apply to a throwaway instance; apply twice and confirm the second run changes nothing.
 7. Show the plan for the real environment, get approval, apply through CI, and verify with monitoring.
 8. Forbid further manual changes; detect drift with scheduled plans or no-op runs.
-
-## Red flags
-
-- "I'll just SSH in and fix it" on a server that is managed by code.
-- A setup script that only works on a fresh machine.
-- `exec` or `shell` tasks without guards that run every time.
-- Passwords, keys or keystores committed with the manifests, or state files in the repository.
-- Applying straight to production without a plan, check or noop run.
-- Code that has never rebuilt a server from scratch.
-- Relying on declaration order instead of explicit dependencies.
-- One giant manifest per server instead of reusable modules or roles.
 
 ## Related
 

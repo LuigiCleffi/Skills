@@ -7,6 +7,33 @@ description: "How to combine BOUNDED CONTEXTS, distillation and large-scale stru
 
 Strategic design has three complementary tools: BOUNDED CONTEXTS (what must be consistent where), distillation (what matters most), and large-scale structure (how the parts relate). Start with an honest assessment of the current situation, decide together with the people who write the application code, keep every rule minimal and revisable, and let order grow piece by piece rather than from a master plan.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Start with the six-question strategic assessment** with developers and domain experts, recording it in `DomainModel.md` and refining it as you learn.
+- **Draw the context map as it really is**, including legacy and external systems, before choosing a structure or framework.
+- **Identify the core domain and write or refresh its vision statement**, then pick first actions from the findings, preferring those that touch the core.
+- **Place legacy systems honestly within any large-scale structure** behind a facade or anticorruption layer whose services each fit one layer.
+- **Decide strategy with the people who write application code**, keeping architects hands-on and strong designers on application teams.
+- **Keep every strategic rule minimal and revisable**, encoding shared principles in the glossary, context map, import rules and review checklist rather than a master plan.
+- **Build frameworks that hide technical detail but leave the domain expressive**, never prepackaging domain design for developers.
+- **Change the model rather than silently breaking the link** when performance or deadlines push code away from it, and revisit the assessment at each milestone.
+
+### Red flags
+
+- A strategy document produced by a group that does not write application code, ignored by those who do.
+- All the strongest designers moved to platform or architecture teams; application teams staffed with whoever remains.
+- A strategy group without anyone who deeply knows the domain.
+- An internal framework built to keep developers from making design decisions.
+- Starting with a large-scale structure or framework before the context map and CORE are understood.
+- Each context inventing its own structure, so there is no shared big picture.
+- Legacy declared "outside the architecture" instead of placed in it behind a translator.
+- Late first release; performance fixes that quietly disconnect code from the model.
+- "We do DDD" meaning only the tactical patterns, with no language, map, or CORE.
+
 ## How the three principles fit
 
 ```mermaid
@@ -130,18 +157,6 @@ Success is not longevity. A design that a later team transforms through new insi
 5. Pick the first actions from the findings table; prefer the ones that touch the CORE.
 6. Agree who arbitrates strategic decisions and how changes are proposed, reviewed and announced; keep architects hands-on.
 7. Revisit the assessment at each milestone; prune any rule, layer or framework feature that no longer pays its way.
-
-## Red flags
-
-- A strategy document produced by a group that does not write application code, ignored by those who do.
-- All the strongest designers moved to platform or architecture teams; application teams staffed with whoever remains.
-- A strategy group without anyone who deeply knows the domain.
-- An internal framework built to keep developers from making design decisions.
-- Starting with a large-scale structure or framework before the context map and CORE are understood.
-- Each context inventing its own structure, so there is no shared big picture.
-- Legacy declared "outside the architecture" instead of placed in it behind a translator.
-- Late first release; performance fixes that quietly disconnect code from the model.
-- "We do DDD" meaning only the tactical patterns, with no language, map, or CORE.
 
 ## Related
 

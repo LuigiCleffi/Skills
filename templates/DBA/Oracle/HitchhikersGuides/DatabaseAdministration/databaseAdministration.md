@@ -7,6 +7,32 @@ description: "Core production DBA tasks in Oracle: creating, starting and stoppi
 
 Production control is about predictability: start and stop cleanly, size memory deliberately, standardize space so it manages itself, keep undo and temp healthy, and make sure every database can be recovered to the point the business needs. Almost every command here affects all users of the database; confirm the target environment and get explicit approval before running it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Confirm instance, host and environment before any change**, and get explicit approval, because almost every command here affects all users of the database.
+- **Shut down with `immediate` by default**, keeping `abort` for emergencies only.
+- **Save a pfile copy and note current values before changing parameters**, change in the smallest scope first, and verify the result in the relevant V$ or DBA_ view.
+- **Standardize space**: locally managed tablespaces with a small set of uniform extent tiers that are multiples of each other, the same in every database, with autoextend limits.
+- **Size memory deliberately**, creating a nondefault block-size cache before its tablespace and resizing caches only into free memory.
+- **Keep undo retention longer than the longest query** and watch undo statistics, adding space or retention when errors appear.
+- **Run production in ARCHIVELOG mode with RMAN backups matching the recovery-point objective**, and monitor archive destination space so it never fills.
+- **Rehearse restore and recovery regularly on a non-production copy**, and keep archived logs until they are backed up and the restore is verified.
+
+### Red flags
+
+- Running startup/shutdown, `alter system`, `drop diskgroup`, `purge` or `noarchivelog` without confirming the target and getting approval.
+- `shutdown abort` as routine practice.
+- Production in NOARCHIVELOG mode, or archive destinations with no space monitoring.
+- Deleting archived logs that were never backed up or test-restored.
+- File-system copies of an open database outside backup mode.
+- Hand-tuned storage clauses per object instead of standard uniform extent tiers.
+- `UNDO_RETENTION` shorter than the longest query; ignoring `NOSPACEERRCNT`.
+- Creating a nondefault-block tablespace before its cache exists.
+
 ## Creating, starting and stopping
 
 - Create databases with DBCA (from OUI or later); manually, `startup nomount` as SYSDBA, then `create database ...`.
@@ -150,17 +176,6 @@ archive log list
 4. For space, apply the standard extent tiers and autoextend limits; watch growth with `DBMS_SPACE`.
 5. Ensure ARCHIVELOG and RMAN backups match the recovery-point objective; monitor the archive destination.
 6. Rehearse restore and recovery on a non-production copy.
-
-## Red flags
-
-- Running startup/shutdown, `alter system`, `drop diskgroup`, `purge` or `noarchivelog` without confirming the target and getting approval.
-- `shutdown abort` as routine practice.
-- Production in NOARCHIVELOG mode, or archive destinations with no space monitoring.
-- Deleting archived logs that were never backed up or test-restored.
-- File-system copies of an open database outside backup mode.
-- Hand-tuned storage clauses per object instead of standard uniform extent tiers.
-- `UNDO_RETENTION` shorter than the longest query; ignoring `NOSPACEERRCNT`.
-- Creating a nondefault-block tablespace before its cache exists.
 
 ## Related
 
