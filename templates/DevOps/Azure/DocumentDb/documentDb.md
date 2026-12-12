@@ -9,6 +9,33 @@ Model each document as an aggregate that is read and written together, choose a 
 
 Current note: DocumentDB became Azure Cosmos DB in 2017. Collections are now containers, a partition key is mandatory, and the `Microsoft.Azure.DocumentDB` SDK is retired; use `Microsoft.Azure.Cosmos` (v3+) or the current SDK for your language. The DocumentDB SQL dialect lives on as the API for NoSQL. Other products reuse the "DocumentDB" name (for example Amazon DocumentDB and Microsoft's open-source MongoDB-compatible DocumentDB engine); they are different services.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Model each document as a bounded aggregate read and written together**, referencing anything that grows without bound or changes independently.
+- **Choose the partition key before loading data**: high cardinality, even writes, present in most queries, and tested against the logical partition size limit.
+- **Size throughput from measured `RequestCharge`**, picking manual, autoscale or serverless by load shape and Session consistency unless a need justifies another.
+- **Reuse one `CosmosClient` per process**, pass parameters through `QueryDefinition`, and read by id plus partition key when both are known.
+- **Use ETags for optimistic concurrency and transactional batch for atomic writes** within one partition, keeping must-run logic out of triggers.
+- **Treat persistent 429s as a signal** to fix hot partitions or expensive queries before raising RU/s, and tune the indexing policy to cut write cost.
+- **Grant applications Entra ID data-plane roles through managed identity**, then disable key auth and public access after confirming clients are ready.
+- **Choose the backup mode up front and alert on RU use, 429s and partition storage**, requiring approval and a verified restore path for deletions.
+
+### Red flags
+
+- No partition key strategy, or keys like `/type` or a date; cross-partition queries on hot paths.
+- Unbounded arrays inside a document.
+- A new `CosmosClient` per request.
+- String-concatenated SQL in code or stored procedures.
+- Relying on triggers to enforce invariants.
+- Primary keys in source, logs or chat; local auth left enabled with Entra ID available.
+- Ignoring 429s, or "fixing" them only by raising RU/s without looking at query cost.
+- Strong consistency chosen by default without a need.
+- Retired `Microsoft.Azure.DocumentDB` SDK still in use.
+
 ## Choose the API and the store
 
 | Need | Choice |
@@ -101,18 +128,6 @@ while (it.HasMoreResults) { var page = await it.ReadNextAsync(); log(page.Reques
 6. Load data with Azure Data Factory, the Cosmos DB desktop data migration tool, or the Spark connector, not ad hoc scripts on production keys.
 7. Set Azure Monitor alerts on normalized RU consumption, 429 rate, storage per partition and availability.
 8. Deleting databases, containers or accounts, or lowering consistency, requires explicit approval and a verified restore path.
-
-## Red flags
-
-- No partition key strategy, or keys like `/type` or a date; cross-partition queries on hot paths.
-- Unbounded arrays inside a document.
-- A new `CosmosClient` per request.
-- String-concatenated SQL in code or stored procedures.
-- Relying on triggers to enforce invariants.
-- Primary keys in source, logs or chat; local auth left enabled with Entra ID available.
-- Ignoring 429s, or "fixing" them only by raising RU/s without looking at query cost.
-- Strong consistency chosen by default without a need.
-- Retired `Microsoft.Azure.DocumentDB` SDK still in use.
 
 ## Related
 

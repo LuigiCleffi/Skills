@@ -7,6 +7,32 @@ description: "How to enable, secure and query the AWS logs that application logs
 
 Pick the log by the question: CloudTrail says who called which AWS API, when and from where; load balancer access logs say which client asked for which path and how long the target took; VPC Flow Logs say which IP talked to which IP on which port and whether it was accepted. Enable all three before an incident, not during one. Trails, bucket policies and flow logs change account-wide audit and network configuration, so confirm the account, region and environment, show the planned change, and get approval for production; never weaken or stop an existing trail without explicit sign-off.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Pick the log by the question**: CloudTrail for who called which API, load balancer access logs for client requests and latency, flow logs for IP traffic.
+- **Enable all three sources before an incident**, after checking whether an organization trail or central log archive already exists.
+- **Run one multi-region or organization trail into a locked-down bucket in a log archive account**, with log file validation and only a break-glass role able to stop it.
+- **Scope every log delivery bucket policy to the source** with `aws:SourceArn` or `aws:SourceAccount`, taking the exact policy from current service documentation.
+- **React to critical CloudTrail events through EventBridge or CloudWatch Logs alarms**, since S3 delivery arrives in batches minutes later.
+- **Give every log bucket and group a lifecycle or retention**, and enable data events and `ALL` flow logs selectively because volume drives cost.
+- **Read flow logs knowing security groups are stateful and NACLs are not**, and use Resolver query logs for DNS, which flow logs omit.
+- **Confirm each new source by generating a known event and seeing it arrive**, and roll back by disabling the new logging, never deleting audit data.
+
+### Red flags
+- No trail at all, or a single-region trail in a multi-region account.
+- The trail's bucket in the same account the trail audits, writable or deletable by workload admins.
+- Bucket policies without `aws:SourceArn` or `aws:SourceAccount`, or with public access.
+- Anyone besides a break-glass role able to stop or delete the trail.
+- Load balancer access logs disabled on production, or kept forever with no lifecycle.
+- Flow logs only on `REJECT`, hiding successful exfiltration; or on `ALL` into CloudWatch Logs with no retention, costing more than the workload.
+- Expecting flow logs to show DNS queries, metadata calls or packet contents.
+- Credentials, tokens or PII in URL query strings, now copied into access logs.
+- Treating CloudTrail S3 delivery as real time for alerting.
+
 ## Which log answers what
 
 | Question | Log |
@@ -102,17 +128,6 @@ aws ec2 create-flow-logs --resource-type VPC --resource-ids vpc-0abc1234 \
 5. Start logging (`start-logging` for trails) and generate a known event; confirm it arrives in S3 or CloudWatch Logs.
 6. Add alarms on critical CloudTrail events, Athena tables or Insights saved queries for investigations.
 7. Rollback is disabling the new logging resource; never roll back by deleting existing audit data.
-
-## Red flags
-- No trail at all, or a single-region trail in a multi-region account.
-- The trail's bucket in the same account the trail audits, writable or deletable by workload admins.
-- Bucket policies without `aws:SourceArn` or `aws:SourceAccount`, or with public access.
-- Anyone besides a break-glass role able to stop or delete the trail.
-- Load balancer access logs disabled on production, or kept forever with no lifecycle.
-- Flow logs only on `REJECT`, hiding successful exfiltration; or on `ALL` into CloudWatch Logs with no retention, costing more than the workload.
-- Expecting flow logs to show DNS queries, metadata calls or packet contents.
-- Credentials, tokens or PII in URL query strings, now copied into access logs.
-- Treating CloudTrail S3 delivery as real time for alerting.
 
 ## Related
 - `../CloudWatchAndXRay/cloudWatchAndXRay.md` — log groups, metric filters, alarms, Logs Insights.

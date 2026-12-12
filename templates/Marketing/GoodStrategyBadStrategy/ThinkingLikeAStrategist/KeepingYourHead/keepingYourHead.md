@@ -7,6 +7,30 @@ description: "How to keep independent judgment when everyone else is losing thei
 
 Good strategy grows out of an **independent, careful assessment** of the situation. Bad strategy follows the crowd and substitutes popular slogans for insight. The hard balance is to be independent without being eccentric, and doubting without being a curmudgeon: assess fundamentals yourself, use the lessons of other times and places, and do not let market enthusiasm, peer behaviour or 'this time is different' replace judgment.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **State the prevailing belief and its sources**, then do your own industry-structure analysis instead of treating valuations or funding as proof.
+- **Identify sunk capacity and the relevant marginal cost** of each choice, since undifferentiated capacity prices toward marginal cost.
+- **Take the outside view**: choose a reference class of comparable launches or entries and use its base rates.
+- **Break closed-circle metrics** by adding external measures such as paid revenue, retention, and margin.
+- **Look for design flaws not visible in recent data** and for participants paid on volume who profit from risk without bearing losses.
+- **Write down a dated, independent judgment** and the evidence that would change it, and revisit it as data arrive.
+- **Recommend actions that hold up if the crowd is wrong** and profit if you are right.
+
+### Red flags
+
+- 'The market (or investors) is telling us this is huge' used instead of analysis.
+- Forecasts that assume current growth rates continue indefinitely.
+- 'Our launch is different' with no base rate considered.
+- Success measured by capacity, activity or spend rather than paid outcomes.
+- No incidents so far treated as proof of safety.
+- Partners or teams paid on volume with no downside for bad outcomes.
+- Copying the most-funded or highest-valued competitor during a boom.
+
 ## Assess the fundamentals yourself
 
 Rumelt's account of a privately built transatlantic fibre cable around 1998–2001:
@@ -84,16 +108,6 @@ A media company plans to launch an AI video-editing app because three startups i
 5. Look for design flaws not visible in recent data and for risk-seeking incentives among participants.
 6. Write an independent judgment and the evidence that would change it; revisit as data arrive.
 7. Recommend actions that hold up if the crowd is wrong, and that profit if you are right.
-
-## Red flags
-
-- 'The market (or investors) is telling us this is huge' used instead of analysis.
-- Forecasts that assume current growth rates continue indefinitely.
-- 'Our launch is different' with no base rate considered.
-- Success measured by capacity, activity or spend rather than paid outcomes.
-- No incidents so far treated as proof of safety.
-- Partners or teams paid on volume with no downside for bad outcomes.
-- Copying the most-funded or highest-valued competitor during a boom.
 
 ## Related
 

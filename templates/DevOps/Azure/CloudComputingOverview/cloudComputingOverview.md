@@ -7,6 +7,30 @@ description: "How to decide whether and how to run a workload in the cloud — p
 
 Choose the highest-level service model that still meets the workload's control requirements: SaaS before PaaS, PaaS (or serverless) before containers, containers before raw VMs. Every step down buys control and costs operational work you then own (patching, scaling, backups, hardening). Then pick the elasticity pattern the load actually follows and design scaling for that pattern, not for a guessed peak.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Describe the workload first**: traffic shape, state, data sensitivity and residency, OS dependencies, availability target and budget.
+- **Pick the highest service model that meets the control requirements**, and write down why each lower level was rejected.
+- **List what you own under that model and assign an owner to each**, remembering data, identity and access configuration are always yours.
+- **Match the load to an elasticity pattern**, scheduling scale for known peaks, autoscaling for surprises, and ephemeral compute for on-and-off batches.
+- **Make the app stateless before relying on scale-out**, and check that the data store can keep up with the scaled front end.
+- **Cap autoscale with a maximum instance count and a budget alert**, and tag every resource with owner, environment and cost center.
+- **Estimate cost including egress before go-live**, using reservations for steady baselines and autoscale or consumption plans for bursts.
+- **Meet availability targets with redundancy and tested failover**, treating an SLA as a billing credit and designing hybrid links to degrade gracefully.
+
+### Red flags
+- Choosing VMs by default for a standard web app "to keep control" without an owner for patching.
+- Assuming the provider backs up or secures your data and access configuration in PaaS or SaaS.
+- Autoscale configured on an app that keeps sessions in memory or writes to local disk.
+- No maximum instance count, no budget, no cost alerts.
+- Sizing permanently for the yearly peak instead of scheduling scale for it.
+- Hybrid designs that fail hard when the VPN link drops.
+- Batch servers left running after the job finishes.
+
 ## Deployment models
 
 | Model | What it is | Choose when |
@@ -90,15 +114,6 @@ az monitor autoscale profile create \
 5. Match the load to an elasticity pattern and choose the scaling mechanism; make the app stateless where scale-out is planned.
 6. Estimate cost with the pricing calculator, including egress; set budgets and alerts before go-live.
 7. Before creating anything, confirm tenant, subscription, region and environment, and get approval for production spend.
-
-## Red flags
-- Choosing VMs by default for a standard web app "to keep control" without an owner for patching.
-- Assuming the provider backs up or secures your data and access configuration in PaaS or SaaS.
-- Autoscale configured on an app that keeps sessions in memory or writes to local disk.
-- No maximum instance count, no budget, no cost alerts.
-- Sizing permanently for the yearly peak instead of scheduling scale for it.
-- Hybrid designs that fail hard when the VPN link drops.
-- Batch servers left running after the job finishes.
 
 ## Related
 - `../AzurePlatform/azurePlatform.md` — the Azure service landscape and how to pick services and regions.

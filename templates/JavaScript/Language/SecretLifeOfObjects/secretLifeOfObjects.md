@@ -7,6 +7,32 @@ description: "Objects as abstract data types: methods and this, prototypes, clas
 
 Treat every object type as an appliance: a small public interface over hidden internals. Keep state private, share behavior through the prototype, write code against interfaces rather than concrete types, and reach for inheritance last.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write down the public interface first** and create a class only when it owns invariants or state; otherwise use a function over plain data.
+- **Keep all state in `#private` fields** and expose read-only views through cheap, side-effect-free getters.
+- **Keep `this` bound when passing methods around**, using arrow wrappers, `bind`, or arrow class fields, and arrow functions for callbacks inside methods.
+- **Put shared behavior in methods and per-instance data in fields**, and add `static` factories for alternative construction paths.
+- **Use `Map` for dynamic or user-controlled keys** and `Set` for membership; if you must use an object, check keys with `Object.hasOwn`.
+- **Implement standard protocols such as `Symbol.iterator` as a generator**, plus `toString` or `toJSON`, instead of bespoke methods.
+- **Code against interfaces rather than `instanceof` checks**, and prefer composition, justifying each `extends` as a true specialization of a small parent.
+- **Test only through the public interface**, using any object with the right methods as a fake.
+
+### Red flags
+
+- `this` used inside a `function` callback, or a method passed as a callback without binding.
+- Plain `{}` used as a dictionary of user-controlled keys checked with `in` or `obj[key]` truthiness (`"__proto__"`, `"constructor"`, `"toString"` collide).
+- Public mutable fields that callers set directly to drive internal state.
+- `_private` naming instead of `#private` in new code.
+- Deep class hierarchies, or subclasses overriding many parent methods.
+- Type switches on `instanceof`/`constructor.name` where polymorphism would do.
+- Patching built-in prototypes or adding methods via `Class.prototype.x = ...` in application code.
+- Getters with side effects; iterators that return the wrapped array's iterator while claiming custom behavior.
+
 ## Interfaces and encapsulation
 
 - Decide the interface first: the few methods and properties callers may use. Everything else is an implementation detail you can rewrite freely.
@@ -102,17 +128,6 @@ class Group {
 5. Add `static` factories for alternative construction paths.
 6. Implement standard protocols (`Symbol.iterator`, `toString`, `toJSON`) instead of bespoke methods when callers expect them.
 7. Prefer composition; justify each `extends`.
-
-## Red flags
-
-- `this` used inside a `function` callback, or a method passed as a callback without binding.
-- Plain `{}` used as a dictionary of user-controlled keys checked with `in` or `obj[key]` truthiness (`"__proto__"`, `"constructor"`, `"toString"` collide).
-- Public mutable fields that callers set directly to drive internal state.
-- `_private` naming instead of `#private` in new code.
-- Deep class hierarchies, or subclasses overriding many parent methods.
-- Type switches on `instanceof`/`constructor.name` where polymorphism would do.
-- Patching built-in prototypes or adding methods via `Class.prototype.x = ...` in application code.
-- Getters with side effects; iterators that return the wrapped array's iterator while claiming custom behavior.
 
 ## Testing notes
 

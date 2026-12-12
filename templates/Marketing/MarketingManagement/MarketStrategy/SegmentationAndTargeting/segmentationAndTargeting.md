@@ -7,6 +7,35 @@ description: "How to split a market into segments and choose which customers to 
 
 Targeting is a deliberate choice of which customers you will optimize your offering for and which you will ignore. Choose segments strategically, by whether you can create superior value for them (compatibility) and whether they can create value for you (attractiveness, both monetary and strategic), then find tactical, observable profile traits that let you reach exactly those customers effectively and efficiently. Segment on differences that matter for the offering, ignore differences that do not, and tailor a distinct offering to each segment you choose.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Define candidate segments by the need or occasion the offering serves**, not by demographics alone, and segment only on differences that matter for the offering.
+- **Score each segment on compatibility and attractiveness separately**: can you beat the best competitor with your resources, and does the segment bring monetary value net of cost to serve plus strategic value?
+- **Count strategic value explicitly**, keeping influential customers, lead users and segments that build scale or network effects even when they spend little.
+- **Write down which segments you will not serve and why**, and target only segments high on both compatibility and attractiveness.
+- **Choose the targeting level and pattern deliberately**, from mass to one-to-one and single segment to specialization, giving each chosen segment its own distinct offering.
+- **Map each target's unobservable value to observable traits** (demographic or firmographic, geographic, behavioral, psychographic) so you can find them.
+- **Pick channels that reach all targets and only targets**, keeping targeting lawful, consented and fair.
+- **Build one research-based persona per target segment**, check every item in the line maps to a distinct segment need, then hand the segments to positioning.
+
+### Red flags
+
+- "Our target market is everyone" or a target defined only by age and gender.
+- No list of customers the company has chosen not to serve.
+- Segments chosen because they are big, not because the company can win there.
+- Ignoring cost to serve, so large accounts look attractive but destroy margin.
+- Overlooking strategic value: dropping influential or lead-user customers because they spend little.
+- Personas invented in a meeting rather than drawn from research, or a single persona standing in for a varied market.
+- Several products in the line aimed at the same segment while other segments go unserved; customers cannot tell the variants apart.
+- Ad targeting that reaches far beyond the strategic target (waste) or misses part of it (lost demand).
+- Mass customization or one-to-one programs whose data and system costs exceed what customers will pay.
+- Multicultural or identity-based marketing added as a translation or a seasonal campaign rather than built into strategy, or used without genuine commitment.
+- Micro-targeting on sensitive traits (health, religion, sexual orientation, financial distress) or exploiting vulnerable groups; keep targeting lawful, consented and fair.
+
 ## Segmentation, targeting, positioning
 
 1. **Segmentation**: identify distinct groups of buyers with different needs and wants.
@@ -190,20 +219,6 @@ A startup has built onboarding software. Founders want to sell to "any company t
 6. Choose channels and media that satisfy effectiveness (reach all targets) and cost efficiency (reach only targets).
 7. Create one persona per target segment from research, and check every offering in the line maps to a distinct segment need.
 8. Hand the chosen segments to positioning to design the value proposition for each.
-
-## Red flags
-
-- "Our target market is everyone" or a target defined only by age and gender.
-- No list of customers the company has chosen not to serve.
-- Segments chosen because they are big, not because the company can win there.
-- Ignoring cost to serve, so large accounts look attractive but destroy margin.
-- Overlooking strategic value: dropping influential or lead-user customers because they spend little.
-- Personas invented in a meeting rather than drawn from research, or a single persona standing in for a varied market.
-- Several products in the line aimed at the same segment while other segments go unserved; customers cannot tell the variants apart.
-- Ad targeting that reaches far beyond the strategic target (waste) or misses part of it (lost demand).
-- Mass customization or one-to-one programs whose data and system costs exceed what customers will pay.
-- Multicultural or identity-based marketing added as a translation or a seasonal campaign rather than built into strategy, or used without genuine commitment.
-- Micro-targeting on sensitive traits (health, religion, sexual orientation, financial distress) or exploiting vulnerable groups; keep targeting lawful, consented and fair.
 
 ## Related
 

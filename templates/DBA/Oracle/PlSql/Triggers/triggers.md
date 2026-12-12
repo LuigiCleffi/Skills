@@ -7,6 +7,31 @@ description: "Designing, writing and managing Oracle triggers (row vs statement 
 
 A trigger is PL/SQL the database runs automatically on DML, DDL or database events. It is invisible to the user, and the triggering statement fails if it fails. Use declarative constraints first. Use triggers only for rules that constraints cannot express, and keep them short.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Use a constraint, default or virtual column first**, and write a trigger only for rules declarative features cannot express.
+- **Pick timing and level by need**: BEFORE row to set values, AFTER row to audit, statement level for once-per-statement checks, and INSTEAD OF for views.
+- **Narrow firing with `update of` and a `WHEN` clause**, and combine events for one table in one trigger, branching on the operation.
+- **Keep trigger bodies small**, moving logic into a package procedure and raising domain errors with `RAISE_APPLICATION_ERROR`.
+- **Use a compound trigger to act on the table once per statement** when row-level logic would need its own table.
+- **Grant every object the body touches directly to the trigger owner**, not through a role.
+- **Test single-row and multi-row statements, failing cases and rollback behavior**, then check trigger status and compile errors.
+- **Document disable and enable steps for loads**, reapply by hand what disabled triggers would have done, and get approval before disabling shared or database-level triggers.
+
+### Red flags
+- Triggers replacing foreign keys or check constraints.
+- A row-level trigger querying or modifying its own table, which raises ORA-04091. Use a compound trigger or redesign.
+- Long or remote operations in a row trigger, so that every row of a bulk statement pays for them and remote failures block local DML.
+- `when others then null` in a trigger, which silently skips audit or validation.
+- Relying on role-granted privileges inside the body.
+- Assuming a defined firing order among several triggers on the same event.
+- Triggers left disabled after a load, or disabled without reapplying their effects.
+- Database-wide logon or DDL triggers created without approval or an escape plan (a failing logon trigger can block connections).
+
 ## Picking the trigger type
 
 | Need | Trigger |
@@ -134,16 +159,6 @@ select trigger_name, status from user_triggers where table_name = 'ORDERS';
 4. Keep the body small and move logic into a package procedure. Raise domain errors with `RAISE_APPLICATION_ERROR`.
 5. Test single-row and multi-row statements, failing cases and the rollback behavior. Check `user_triggers.status` and `user_errors`.
 6. Document disable and enable steps for load procedures.
-
-## Red flags
-- Triggers replacing foreign keys or check constraints.
-- A row-level trigger querying or modifying its own table, which raises ORA-04091. Use a compound trigger or redesign.
-- Long or remote operations in a row trigger, so that every row of a bulk statement pays for them and remote failures block local DML.
-- `when others then null` in a trigger, which silently skips audit or validation.
-- Relying on role-granted privileges inside the body.
-- Assuming a defined firing order among several triggers on the same event.
-- Triggers left disabled after a load, or disabled without reapplying their effects.
-- Database-wide logon or DDL triggers created without approval or an escape plan (a failing logon trigger can block connections).
 
 ## Related
 - `../IntroductionToPlSql/introductionToPlSql.md`: block, exception and loop syntax used in trigger bodies.

@@ -7,6 +7,32 @@ description: "How a team turns scattered domain knowledge into a useful domain m
 
 A domain model is a deliberately selective, organized abstraction of what the experts know, chosen because it helps solve this problem, not because it is realistic. Build it by crunching knowledge with domain experts: walk concrete scenarios, sketch, name concepts, bind them to running code early, keep what carries the scenarios and drop what does not, and make every important rule an explicit, named part of the model.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Focus each session on one feature or scenario with real domain experts**, recording assumptions as open questions when no expert is reachable.
+- **Sketch a few named boxes while talking and let experts correct them**, asking for concrete and edge cases at every step.
+- **Settle synonyms and conflicting terms on the spot**, recording each decision in the glossary and `DomainModel.md`.
+- **List business rules separately from the nouns**, and mark each policy, threshold or constraint as in scope, out of scope or open.
+- **Make important rules explicit, named domain concepts** that an expert can review, saving that effort for rules that matter to the business.
+- **Bind the model early to an infrastructure-free prototype driven by tests**, then review it with an expert and feed corrections back.
+- **Prune concepts no scenario needs and split tangled ones**, since a model is a purposeful simplification, not a realistic copy.
+- **Treat a requirement that does not fit as a chance to deepen the model**, rather than adding a special case.
+
+### Red flags
+
+- Requirements gathered as "what screens and reports do you want" with no conversation about the underlying concepts.
+- Domain objects that are only data holders while all rules live in controllers, services, SQL or UI handlers.
+- An important business rule appearing as a magic number or compound `if` in an application method.
+- A model diagram nobody on the business side has seen or could explain.
+- Concepts kept "because the real world has them" though no scenario uses them.
+- Developers who cannot explain a rule's reason, only its implementation.
+- One person acting as translator between experts and developers.
+- Infrastructure (persistence, messaging, framework setup) built for weeks before any domain behavior runs.
+
 ## What a model is (and is not)
 
 - A model is the idea a diagram, a sentence or the code conveys; none of those artifacts is the model by itself.
@@ -106,17 +132,6 @@ async function submitClaim(claim: Claim, policyholder: Policyholder) {
 6. Review the prototype and tests with an expert; feed corrections back into the model, glossary and code.
 7. Prune: delete concepts that no scenario needs; split tangled ones.
 8. Repeat per feature. When a new requirement does not fit, treat it as a chance to deepen the model rather than to add a special case.
-
-## Red flags
-
-- Requirements gathered as "what screens and reports do you want" with no conversation about the underlying concepts.
-- Domain objects that are only data holders while all rules live in controllers, services, SQL or UI handlers.
-- An important business rule appearing as a magic number or compound `if` in an application method.
-- A model diagram nobody on the business side has seen or could explain.
-- Concepts kept "because the real world has them" though no scenario uses them.
-- Developers who cannot explain a rule's reason, only its implementation.
-- One person acting as translator between experts and developers.
-- Infrastructure (persistence, messaging, framework setup) built for weeks before any domain behavior runs.
 
 ## Related
 

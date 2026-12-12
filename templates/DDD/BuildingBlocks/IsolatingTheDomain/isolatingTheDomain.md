@@ -7,6 +7,32 @@ description: "How to isolate domain logic from UI, application coordination and 
 
 Put all code that expresses the domain model in one layer that depends on nothing above it and on no technical detail, so the model can be read, tested and evolved on its own. Around it, keep a thin application layer that coordinates use cases, a user interface that translates requests and results, and infrastructure that supplies technical capabilities through interfaces. If the project is simple data entry with few rules, consciously choose a SMART UI instead, and accept that domain-driven design no longer applies.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Classify each piece of logic before placing it**: presentation or transport, use-case coordination, business rule or state, or technical capability, each in its own layer.
+- **Keep dependencies pointing one way**, so the domain imports nothing from outer layers or technical packages, and enforce it with a dependency check in CI.
+- **Keep application services thin**: load, delegate to domain objects, persist and dispatch events, moving any rule-bearing conditional into the domain.
+- **Define repository and gateway interfaces inward and implement them in infrastructure**, which decides how while the application decides when.
+- **Communicate upward through callbacks, observers or domain events**, dispatched by the application layer after the transaction commits.
+- **Use frameworks only for the technical problems they solve**, mapping ORM and framework types in infrastructure so they do not shape domain classes.
+- **Decide per bounded context between a domain model and simple CRUD**, choosing smart UI or transaction script consciously and recording the choice.
+- **Test domain rules with plain unit tests**, application services with in-memory repositories, and infrastructure with integration tests.
+
+### Red flags
+
+- Business rules in controllers, UI components, route handlers, SQL views, triggers or ORM lifecycle hooks.
+- Domain classes importing HTTP, ORM, queue or framework packages, or extending framework base classes for convenience.
+- Fat application services full of rule-bearing conditionals while entities are bags of getters and setters (anemic domain model).
+- A business rule duplicated in the frontend and backend because neither owns it.
+- Infrastructure code that knows domain specifics (an email adapter that decides who should be notified).
+- Unit tests for a business rule that need a database, web server or message broker.
+- A SMART UI drifting into a complex domain, or a heavy layered architecture imposed on a trivial CRUD screen.
+- No enforced dependency direction; `domain/` quietly importing `infrastructure/`.
+
 ## Why isolate
 
 - Domain logic is a small part of the code but carries most of the value. Mixed into UI handlers, queries and framework callbacks, it becomes impossible to see or reason about.
@@ -153,17 +179,6 @@ When it is the right call: simple functionality dominated by data entry and disp
 5. Keep framework and ORM types out of domain classes; map in infrastructure.
 6. Add or update a dependency rule check so `domain/` imports nothing from outer layers or technical packages.
 7. Test domain rules with plain unit tests; test application services with in-memory repositories; test infrastructure with integration tests.
-
-## Red flags
-
-- Business rules in controllers, UI components, route handlers, SQL views, triggers or ORM lifecycle hooks.
-- Domain classes importing HTTP, ORM, queue or framework packages, or extending framework base classes for convenience.
-- Fat application services full of rule-bearing conditionals while entities are bags of getters and setters (anemic domain model).
-- A business rule duplicated in the frontend and backend because neither owns it.
-- Infrastructure code that knows domain specifics (an email adapter that decides who should be notified).
-- Unit tests for a business rule that need a database, web server or message broker.
-- A SMART UI drifting into a complex domain, or a heavy layered architecture imposed on a trivial CRUD screen.
-- No enforced dependency direction; `domain/` quietly importing `infrastructure/`.
 
 ## Related
 

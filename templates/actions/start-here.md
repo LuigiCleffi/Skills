@@ -28,7 +28,7 @@ In plain words, no jargon, in this order:
 4. How to undo something they do not like ("go back to how it was").
 5. How work is shared with others (a pull request, a deploy), and that nothing is shared without their OK.
 
-Do not explain folders, frameworks, or tools unless they ask. None of that is their decision yet.
+Do not explain folders, frameworks, or tools unless they ask. None of that is their decision yet. When the project needs a database and they are not technical, it uses a local test database in the project folder (`actions/architecture.md`, *When the person is not technical*, when installed): never ask them to install or sign up for one.
 
 ### 3. Pull the first request
 

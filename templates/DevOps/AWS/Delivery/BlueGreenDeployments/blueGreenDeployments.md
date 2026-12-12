@@ -7,6 +7,32 @@ description: "How to plan and run blue/green and canary releases on AWS (blue an
 
 Run the new version (green) beside the current one (blue), test green without user traffic, shift traffic with a switch you can reverse in seconds, and keep blue intact until green has proven itself. Pick the switch point closest to the application that your team controls (alias, target group, environment URL) before reaching for DNS, and solve the data tier first: two application versions will share the same data during the overlap. Traffic shifts affect production users, so confirm account, region and environment and get explicit approval before each shift.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Duplicate the smallest unit that contains the change**, and make everything shared outside it, such as the load balancer, DNS, and database, tolerate both versions.
+- **Prefer a load balancer switch such as weighted target groups over DNS**, since DNS caching delays both the cutover and the rollback.
+- **Provision green from reviewed infrastructure code and test it without user traffic**, through its own endpoint or a test listener, before shifting any traffic.
+- **Define success metrics before shifting**, compare blue and green on them, and wire alarms to automatic rollback or a single documented rollback command.
+- **Shift traffic in small approved steps**, rolling back immediately on alarm, and keep blue running for an agreed window, longer when DNS is the switch.
+- **Decouple schema changes from code with expand and contract**, so green never runs a destructive migration on a database blue still uses.
+- **Snapshot data before any release that changes it** and test the restore, treating restore as a last resort rather than the rollback plan.
+- **Confirm the account, region, and exact resources the switch touches**, and reference secrets from a secrets store rather than copying them into green.
+
+### Red flags
+- No written rollback command, or blue torn down at the moment of cutover.
+- Destructive or breaking schema changes deployed together with the code.
+- DNS switch with a long TTL, then deleting blue minutes later.
+- Green tested only after receiving production traffic.
+- Both environments writing to separate databases with no reconciliation plan.
+- Route 53 weights of 0/0, or stickiness left on so traffic never fully moves.
+- Doubling capacity without checking EC2, IP address and service quotas.
+- Treating Elastic Beanstalk URL swaps, Route 53 changes and ALB weights as interchangeable: they differ in speed, caching and rollback behavior.
+- Secrets copied into green's templates or user data instead of referenced from Secrets Manager or Parameter Store.
+
 ## Decide the boundary and the switch
 
 The environment is whatever you duplicate: one function, one service, a tier, a whole stack, or a region. Duplicate the smallest unit that contains the change; everything outside the boundary (load balancer, DNS, database) is shared and must tolerate both versions.
@@ -121,17 +147,6 @@ Current note: Amazon RDS Blue/Green Deployments (MySQL, MariaDB, PostgreSQL, Aur
 5. With explicit approval, shift a small percentage; watch the agreed alarms and compare blue vs green.
 6. Increase in steps to 100%, keeping the rollback command ready; roll back immediately on alarm.
 7. Keep blue for an agreed window (longer when DNS is the switch), then, with approval, decommission it and run any contract migrations.
-
-## Red flags
-- No written rollback command, or blue torn down at the moment of cutover.
-- Destructive or breaking schema changes deployed together with the code.
-- DNS switch with a long TTL, then deleting blue minutes later.
-- Green tested only after receiving production traffic.
-- Both environments writing to separate databases with no reconciliation plan.
-- Route 53 weights of 0/0, or stickiness left on so traffic never fully moves.
-- Doubling capacity without checking EC2, IP address and service quotas.
-- Treating Elastic Beanstalk URL swaps, Route 53 changes and ALB weights as interchangeable: they differ in speed, caching and rollback behavior.
-- Secrets copied into green's templates or user data instead of referenced from Secrets Manager or Parameter Store.
 
 ## Related
 - `../CodeDeployAndCodePipeline/codeDeployAndCodePipeline.md` — CodeDeploy blue/green deployment groups and pipeline gates.

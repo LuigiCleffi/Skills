@@ -7,6 +7,31 @@ description: "How to host, deploy, scale and operate web apps and APIs on Azure 
 
 App Service is the default Azure home for a standard web app or API: you deploy code or a container to an App Service plan and the platform handles OS patching, load balancing and scaling. Pick the plan tier by features you need (slots, autoscale, zone redundancy, VNet integration), deploy through a pipeline into a staging slot, verify, then swap. Every plan change, swap, scale rule and setting change on production needs a confirmed target and explicit approval.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Confirm tenant, subscription, region, resource group and environment** before any plan, swap, scale or setting change, and get approval for production.
+- **Choose the tier by the features you need**, such as slots, autoscale or zone redundancy, and split noisy or critical apps into their own plans.
+- **Describe plan, app, identity, settings, health check and slots in Bicep or Terraform**, and review what-if before applying.
+- **Build once in CI and deploy with OIDC to a staging slot**, smoke test, swap with approval, and swap back on regression.
+- **Mark environment-specific settings as slot settings** and keep schema changes backward compatible, because a swap back does not roll back data.
+- **Keep secrets in Key Vault or replace them with managed identity**, never in config files, logs or chat.
+- **Externalize state before scaling out**, pair every scale-out rule with a scale-in rule, and keep at least two production instances under a budgeted maximum.
+- **Alert on 5xx rate, latency, health-check failures, plan CPU and memory, and instances at max** to an action group on-call watches.
+
+### Red flags
+- Production on Free or Shared tier, or a single instance.
+- Publish profile or FTP credentials committed, emailed or pasted into chat.
+- Deploying straight to the production slot from a developer machine.
+- Environment-specific settings not marked as slot settings.
+- Scale-out rules with no scale-in rule or no maximum.
+- In-memory session state with autoscale and ARR affinity masking it.
+- Connection strings with passwords in `web.config` or `appsettings.json` in the repository.
+- Heavy background jobs sharing a plan with a latency-sensitive web app.
+
 ## Plans and tiers
 
 The plan is the set of VMs; every app in a plan shares its CPU and memory and scales together.
@@ -159,16 +184,6 @@ Current note: the book's alternatives (Cloud Services web roles) are retired, an
 5. Build once in CI; deploy to the staging slot with OIDC; smoke test.
 6. Swap to production with approval; watch Application Insights; swap back on regression.
 7. Configure autoscale (out and in), alerts, custom domain and TLS; record rollback steps.
-
-## Red flags
-- Production on Free or Shared tier, or a single instance.
-- Publish profile or FTP credentials committed, emailed or pasted into chat.
-- Deploying straight to the production slot from a developer machine.
-- Environment-specific settings not marked as slot settings.
-- Scale-out rules with no scale-in rule or no maximum.
-- In-memory session state with autoscale and ARR affinity masking it.
-- Connection strings with passwords in `web.config` or `appsettings.json` in the repository.
-- Heavy background jobs sharing a plan with a latency-sensitive web app.
 
 ## Related
 - `../WebJobs/webJobs.md` — background jobs running inside the app's plan.

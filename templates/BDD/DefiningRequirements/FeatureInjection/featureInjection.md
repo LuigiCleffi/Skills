@@ -7,6 +7,32 @@ description: "How to find the business value behind a project and the minimum fe
 
 Before writing a single scenario, know why the software is being built and how each feature is supposed to produce value. Feature Injection works backwards from the value to the smallest set of features that can produce it, then uses examples to fill in their scope; features that cannot be traced to a goal are waste until proven otherwise.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Hunt the value before listing features**: clarify how the system will produce business value so low-value stories never enter the backlog.
+- **Keep a short, visible vision statement** about objectives rather than technology or deadlines, so the team can make scope calls without escalating.
+- **Write business goals value-first and SMART**, and name which category each falls into: increase revenue, protect revenue, reduce costs or avoid future costs.
+- **Ask why repeatedly for every request** until it reaches a goal, then discuss alternative solutions on evidence and record the goal.
+- **Build an impact map per main goal** (why, who, how, what) with a metric for each assumption, and revise it with real results after each release.
+- **Identify all stakeholders**, including gatekeepers who can block the system and groups affected negatively, not just one generic user.
+- **Express needs as implementation-neutral capabilities**, including cross-cutting ones, then inject the minimum features that deliver the most valuable outputs.
+- **Size the effort per feature by whether it is mission critical and differentiating**, investing richly in differentiators and only matching the market on parity features.
+
+### Red flags
+
+- A backlog of hundreds of stories with no goal attached to any of them.
+- Goals like "modernize the platform" with no measure, date or value category.
+- Requirements copied from a competitor's manual or an old system screen by screen.
+- "The user asked for it" as the only justification for a feature.
+- Stakeholders reduced to one generic "user" role; regulators and operations discovered at go-live.
+- Impact maps drawn once at kickoff and never checked against real metrics.
+- Parity features gold-plated while the differentiating feature is starved.
+- Scenarios written for features whose goal nobody can name.
+
 ## The traceability chain
 
 ```text
@@ -142,17 +168,6 @@ The Purpose-Based Alignment Model sorts features on two questions: is it mission
 7. Inject the minimum features that deliver the most valuable outputs; place each in the Purpose-Based Alignment quadrant to size the effort.
 8. Spot examples for the first features and hand them to feature definition and formulation.
 9. After each release, check the metrics, update the map and re-rank the backlog.
-
-## Red flags
-
-- A backlog of hundreds of stories with no goal attached to any of them.
-- Goals like "modernize the platform" with no measure, date or value category.
-- Requirements copied from a competitor's manual or an old system screen by screen.
-- "The user asked for it" as the only justification for a feature.
-- Stakeholders reduced to one generic "user" role; regulators and operations discovered at go-live.
-- Impact maps drawn once at kickoff and never checked against real metrics.
-- Parity features gold-plated while the differentiating feature is starved.
-- Scenarios written for features whose goal nobody can name.
 
 ## Related
 

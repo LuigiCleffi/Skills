@@ -7,6 +7,44 @@ description: How to generate and then narrow UI/UX solution options for an appro
 
 Ideation produces several genuinely different ways to satisfy what the spec already decided, then narrows them with explicit criteria. Generate wide first (no judging), converge second (judge against the spec, constraints and users' mental models), and record both the chosen option and why the others lost; anything that changes scope or product intent goes back to product as an open question.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Diverge before converging and never mix the two**: generate many options without judgment, cluster them into families, then choose.
+- **Frame one "how might we" prompt per problem the spec leaves to design**, with a quantity target, a timebox and silent individual generation first.
+- **Produce at least three options that differ in structure, not styling**, each labelled with its main trade-off, keeping the unusual one.
+- **Converge by scoring against spec criteria, accessibility and design-system fit**, using taste only as a tiebreaker, and record why the losers lost.
+- **Storyboard the leading concepts panel by panel**, covering error and empty branches, so each panel becomes an acceptance scenario.
+- **Run a pre-mortem on the leading concept** and turn each risk into a requirement, a UI decision with a check, or an open question.
+- **Match users' mental models and vocabulary**, using card sorts for groupings and treating personas, journeys and diagrams as hypotheses to validate.
+- **Send ideas that add features, roles or metrics back to product** as open questions instead of designing them in.
+
+### Red flags
+
+- The first idea is the only idea; alternatives were never generated.
+- Criticism during divergence, or the most senior person always speaking first.
+- Choosing by taste with no criteria tied to the spec.
+- New features or user roles invented during ideation and designed in without product approval.
+- Labels in internal jargon that users never used.
+- Personas or journey maps treated as facts with no validation.
+- A storyboard that only covers the happy path.
+- Mood board colors adopted without contrast checks.
+- Ideas that manipulate users (dark patterns) kept "because they convert".
+
+### Decisions to hand off
+
+| Decide | Dev implements | tdd / acceptance verifies |
+|---|---|---|
+| Chosen concept for the screen or flow, with rejected alternatives and reasons | Builds the chosen layout and interaction only | Acceptance scenarios from the storyboard pass |
+| Flow steps and branches (storyboard) | Routes, screens and transitions per panel | One scenario per panel path, including error and empty branches |
+| UI vocabulary from users' mental model | Labels, headings and messages use the agreed terms (via i18n keys) | Copy assertions on labels; terms match the glossary |
+| Navigation grouping from card sort / dendrogram | Menu and IA structure | Items exist under the agreed groups; tree-test success target only if the spec defines one |
+| Risks from the pre-mortem turned into requirements | Handles each (empty state, slow network, keyboard path) | One test per mitigated risk |
+| Ideas that change scope | Nothing | Listed as open questions for product/spec |
+
 ## Diverge, then converge
 
 | Phase | Goal | Rules | Output |
@@ -89,17 +127,6 @@ Scenario: Returning user reorders a past purchase
 
 A mood board (images, typography, color, reference products) aligns visual direction before high-fidelity work. It is input to visual design, not a spec: any chosen colors still have to pass contrast checks and live as design tokens. Personal-practice methods (vision boards for personal goals, presence and focus exercises) can help facilitators but produce nothing to hand off.
 
-## Decisions to hand off
-
-| Decide | Dev implements | tdd / acceptance verifies |
-|---|---|---|
-| Chosen concept for the screen or flow, with rejected alternatives and reasons | Builds the chosen layout and interaction only | Acceptance scenarios from the storyboard pass |
-| Flow steps and branches (storyboard) | Routes, screens and transitions per panel | One scenario per panel path, including error and empty branches |
-| UI vocabulary from users' mental model | Labels, headings and messages use the agreed terms (via i18n keys) | Copy assertions on labels; terms match the glossary |
-| Navigation grouping from card sort / dendrogram | Menu and IA structure | Items exist under the agreed groups; tree-test success target only if the spec defines one |
-| Risks from the pre-mortem turned into requirements | Handles each (empty state, slow network, keyboard path) | One test per mitigated risk |
-| Ideas that change scope | Nothing | Listed as open questions for product/spec |
-
 ## Workflow
 
 1. Read the approved spec: users, goals, requirements, success criteria, constraints.
@@ -110,18 +137,6 @@ A mood board (images, typography, color, reference products) aligns visual direc
 6. Converge by scoring against spec criteria, accessibility and design-system fit; record the winner and why the others lost.
 7. Validate key assumptions (mental model, groupings, wording) with users or data where the spec allows; send scope changes back to product.
 8. Write the decisions above into the UI/UX decisions record for dev and tdd.
-
-## Red flags
-
-- The first idea is the only idea; alternatives were never generated.
-- Criticism during divergence, or the most senior person always speaking first.
-- Choosing by taste with no criteria tied to the spec.
-- New features or user roles invented during ideation and designed in without product approval.
-- Labels in internal jargon that users never used.
-- Personas or journey maps treated as facts with no validation.
-- A storyboard that only covers the happy path.
-- Mood board colors adopted without contrast checks.
-- Ideas that manipulate users (dark patterns) kept "because they convert".
 
 ## Related
 

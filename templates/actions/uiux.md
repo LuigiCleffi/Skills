@@ -1,6 +1,6 @@
 ---
 name: uiux
-description: Turn an approved specification into explicit UI/UX decisions and hand dev and tdd the approach to follow — flows, screens and states, the surface each step uses (page, panel, dialog, toast), components assembled from the design system with an inventory before any markup, honest controls, interaction and feedback rules, copy, accessibility target, responsive and internationalization strategy, implementation mode and slice order, and the UI acceptance checks to test. Use after spec-checklist and before dev or tdd whenever a change adds or alters a user-facing surface.
+description: Turn an approved specification into explicit UI/UX decisions and hand dev and tdd the approach to follow — flows, screens and states, the surface each step uses (page, panel, dialog, toast), components assembled from the design system with an inventory before any markup, honest controls, interaction and feedback rules, app-wide pattern standards offered as options with a recommendation (pagination or infinite loading, saving, removing, feedback), with technical needs such as caching handed to dev, a state spec per new interactive component (rest, hover, focus, pressed, loading, disabled, motion), asked as a designer would ask it, a behavior preview per screen (a Mermaid state diagram and action table showing what the user sees after each action the spec names, and a clickable local prototype for a new screen) shown to the user before approval, copy, accessibility target, responsive and internationalization strategy, implementation mode and slice order, and the UI acceptance checks to test. Use after spec-checklist and before dev or tdd whenever a change adds or alters a user-facing surface.
 ---
 
 # uiux — UI/UX Decisions and Design Handoff
@@ -73,6 +73,7 @@ When `UIUX/README.md` is installed, it routes to one skill per section of the *U
 | Exploring options when the approach is unclear | `UIUX/DesignThinking/designThinking.md`, `UIUX/Ideation/ideation.md`, `UIUX/NorthStar/northStar.md` |
 | Screens, prototypes, priorities, cognitive load | `UIUX/ProductDesign/productDesign.md` |
 | Reusing the design system and platform guidelines | `UIUX/DesignManagement/designManagement.md` |
+| Component levels (atoms to pages), the design system package, where a new component goes | `UIUX/AtomicDesign/atomicDesign.md` |
 | UI patterns, accessibility, ARIA, WCAG, dark patterns | `UIUX/Affordance/affordance.md` |
 | Typography, copy, grids, responsive, progressive enhancement | `UIUX/Implementation/implementation.md` |
 | Locales, formatting, right-to-left text | `UIUX/Internationalization/internationalization.md` |
@@ -134,7 +135,7 @@ Save the flows to section 2.
 For every screen or component in scope, decide:
 
 - Information architecture: what appears, in what order, and what is primary.
-- Components: which existing component is used, or what new one is needed.
+- Components: which existing component is used, or what new one is needed, and its level in the project's component structure (atom, molecule, organism, template, page, under atomic design, the default; `UIUX/AtomicDesign/atomicDesign.md`), and whether it belongs in the design system package or stays in the app.
 - States: default, loading, empty, partial, success, validation error, system error, disabled, permission denied, and offline or slow network where relevant. Every specified failure scenario needs a visible state.
 - Interaction rules: what triggers what, when validation runs, how feedback appears, focus movement, confirmation for destructive actions, and undo where it is cheaper than confirmation.
 - Content: labels, help text, empty-state text, error messages that say what happened and how to fix it, in the product's voice. Use translation keys when the project is localized.
@@ -170,9 +171,15 @@ Ties: if it needs scrolling, it is not a modal; a modal is a gesture (seconds), 
 
 State time on the reader's clock ("2 days late", "due today"), not the database's ("Pending", "In progress"). A list of tasks is a list component, never squeezed into an assistant's message.
 
+**Show how each screen behaves.** The user approves behavior they can see, not a list of rules. For every screen or component in scope, section 4 gets a behavior preview drawn from the actions the plan and the specification settled: a Mermaid state diagram whose arrows are the spec's actions and events, an action table with one row per arrow, a sequence diagram where the backend changes what the user sees, and a clickable local prototype when the screen is new or redesigned. An action the spec does not name is an open question, not an invention. Read `actions/uiux/behavior-preview.md` before writing the first preview of a run.
+
+**Design each component like a designer would.** For every interactive component that is new, a new variant, or used in a way the design system does not specify, go through its states (rest, hover, focus visible, pressed, loading, selected, disabled, error, motion, touch), ask each choice the rules and design system leave open the way a designer would, with a recommendation, and record a state spec in section 3. Read `actions/uiux/component-states.md` for the questions and how to ask them. A component whose states the design system already defines is reused as is.
+
 Save sections 3, 4, and 5 before moving on.
 
 ### 5. Decide cross-cutting qualities
+
+**Standardize the patterns the whole app repeats.** Long lists and tables, filters and search, saving, removing, feedback after an action, dates, and bulk actions are decided once for the whole app, not per screen. When this change needs one, follow the app's standard (`docs/design/RULES.md`, earlier decisions logs, the screens already built). When there is none, read `actions/uiux/app-standards.md`: offer the options with a recommendation, describe the experience, and hand its technical needs, caching first, to dev under **Needs from dev** in section 10.
 
 - **Accessibility target.** Use the level the product or spec set. If none is set, record WCAG 2.2 AA as *proposed*, add the confirmation to the open questions, and design to it meanwhile; do not settle it silently. Record per-component requirements: keyboard operation, visible focus, accessible names, roles and ARIA only where native HTML is not enough, contrast, text resizing, reduced motion, and screen reader announcements for dynamic changes.
 - **Devices and layout.** Use the target devices and platforms from the product plan to choose mobile-first or desktop-first, breakpoints, touch target sizes, and whether progressive enhancement is required (core task works without JavaScript or on poor networks).
@@ -210,9 +217,9 @@ Save sections 9, 10, and 11.
 
 ### 8. Close the run
 
-The record already holds every section. Finish it and say plainly how the run ended:
+The record already holds every section. When `tools/mermaid-check.mjs` is installed, run it on the record; a diagram that does not parse is fixed first. Then finish the record and say plainly how the run ended. Either way, the last message shows each screen's state diagram and action table in the chat, not only a link, and the prototype's path when there is one, so the user approves the behavior with it in front of them:
 
-- **Open questions remain.** Leave **Status: Draft** (or **Blocked on Clarification** when a product question blocks a P1 flow) and keep section 12's numbered list. End with one message: "UI/UX is a draft with N open questions", the record's path, the mockup's path when there is one, and every question in one numbered block with its recommendation and trade-off. The stage is not done; the user answers, then runs `uiux` again to finish.
+- **Open questions remain.** Leave **Status: Draft** (or **Blocked on Clarification** when a product question blocks a P1 flow) and keep section 12's numbered list. End with one message: "UI/UX is a draft with N open questions", the record's path, the behavior previews, the mockup's or prototype's path when there is one, and every question in one numbered block with its recommendation and trade-off. The stage is not done; the user answers, then runs `uiux` again to finish.
 - **No open questions.** Set **Status: Ready for Implementation**, write **Open Questions: None.** in section 12, run `node harness/gate.mjs validate uiux <record>` when the harness is installed, and give the handoff below. Say "UI/UX is done".
 
 ## Output format
@@ -235,8 +242,12 @@ One flow per user story (list or Mermaid), including failure paths.
 
 Inventory: one line per need, `need → component (path or package@version)`; candidates listed with who approves them.
 
+State spec, per interactive component designed in this run: rest, hover, focus visible, pressed, loading, selected, disabled, error, motion, and touch, each with how it looks and the tokens it uses.
+
 ## 4. Interaction and Feedback Rules
 UX-01 ... each a testable rule: trigger, response, feedback, focus.
+
+Behavior preview, per screen or component: the state diagram (Mermaid `stateDiagram-v2`), the action table (action or event, source, from, the user sees, to, UX ID), a sequence diagram where the backend changes what the user sees, and the prototype's path when there is one.
 
 ## 5. Content and Microcopy
 Labels, messages, empty and error text, or the translation keys that hold them.
@@ -255,6 +266,8 @@ New or changed tokens and components, and who must approve them.
 
 ## 10. Implementation Approach for Dev
 Mode and reason, slice order, constraints, must-not-do.
+
+Needs from dev: the technical needs the experience depends on (keep loaded data in a client cache, keep the scroll position, debounce search, prefetch the next page), each with the UX ID it serves. `dev` decides how.
 
 ## 11. UI Acceptance Checks for TDD
 | ID | Given / When / Then | Requirement / UX ID | Test level |
@@ -290,6 +303,7 @@ Use a compact handoff. Point to the record instead of copying it:
 - **Slice order:** the first slice to build and what follows.
 - **Must-follow decisions:** the few UX IDs whose violation would most change the outcome.
 - **Acceptance checks:** the IDs `tdd` should turn into tests first.
+- **Needs from dev:** the technical needs from section 10 (caching first), each with its UX ID.
 - **Deferred or out of scope:** anything consciously left out.
 
 `dev` then:
@@ -315,4 +329,4 @@ Use a compact handoff. Point to the record instead of copying it:
 
 A run is finished when the record holds every section and its last message says which of the two states it ended in. A draft with open questions is a finished run but not a finished stage: the record existing is not enough.
 
-The UI/UX stage is done when every in-scope requirement with a user-facing effect has recorded decisions, every specified failure has a visible state, the accessibility target is agreed, the implementation approach and slice order are set, every acceptance check is traceable and testable, the record says **Ready for Implementation** and **Open Questions: None.**, and `dev` has a concise handoff.
+The UI/UX stage is done when every in-scope requirement with a user-facing effect has recorded decisions, every specified failure has a visible state, every screen in scope has a behavior preview in which every action the spec names leads to a state and the user has seen it, every new interactive component has a state spec the user approved or accepted as recommended, the accessibility target is agreed, the implementation approach and slice order are set, every acceptance check is traceable and testable, the record says **Ready for Implementation** and **Open Questions: None.**, and `dev` has a concise handoff.

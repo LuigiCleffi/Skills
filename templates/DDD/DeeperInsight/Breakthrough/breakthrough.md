@@ -7,6 +7,30 @@ description: "Refactoring toward deeper insight and handling a modeling breakthr
 
 Most model improvement is a steady stream of small refactorings driven by domain learning; occasionally that stream exposes a much simpler, deeper model that changes a large part of the design at once. Keep doing the small refactorings, watch for the symptoms that the current model is fighting the domain, and when a deeper model appears, decide deliberately (cost, risk, timing) whether to switch now, then execute the switch behind tests.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Keep refactoring continuously at all three levels**, letting domain insight rather than code smell give the deep-model changes their direction.
+- **Track the symptoms of a wrong model per area**, and schedule a modeling session with experts where several accumulate.
+- **Model what experts actually care about**, letting visible physical things become infrastructure details when they are incidental to the software's purpose.
+- **Walk concrete scenarios through a candidate model** on a whiteboard or in a scratch test before touching production code.
+- **Record new terms and the classes they replace** in the glossary and `DomainModel.md`, so newcomers do not restore the naive model.
+- **Present a big model change as an estimated decision to the schedule owner**: time to parity, alternatives, cost of waiting, and team agreement.
+- **Switch behind characterization tests and a parallel implementation**, cutting over one use case at a time and reconciling migrated data with a rollback path.
+- **Focus on the basics you control instead of waiting for a breakthrough**, and after one lands, look for the next missing concept.
+
+### Red flags
+
+- Waiting for a breakthrough instead of making small improvements.
+- Adding "adjustment", "override", "fix" or "special" classes for each new rule.
+- A class name in the code that domain experts say they do not understand or never use.
+- Ever more elaborate rounding or reconciliation code instead of questioning the model.
+- Rejecting a clearly better model only because it is big, without estimating it; or rewriting the core without tests, a migration plan or approval.
+- Restoring naive "obvious" classes that a deeper model deliberately removed.
+
 ## Three levels of refactoring
 
 | Level | Motivation | Example |
@@ -140,15 +164,6 @@ Current note: the payoff of deep remodeling is highest in the core subdomain; fo
 5. Estimate and present the decision (the four questions) to the person who owns the schedule.
 6. If approved: characterization tests, parallel implementation, use case by use case cutover, data migration with reconciliation, removal of the old model.
 7. After landing, look again for the next missing concept.
-
-## Red flags
-
-- Waiting for a breakthrough instead of making small improvements.
-- Adding "adjustment", "override", "fix" or "special" classes for each new rule.
-- A class name in the code that domain experts say they do not understand or never use.
-- Ever more elaborate rounding or reconciliation code instead of questioning the model.
-- Rejecting a clearly better model only because it is big, without estimating it; or rewriting the core without tests, a migration plan or approval.
-- Restoring naive "obvious" classes that a deeper model deliberately removed.
 
 ## Related
 

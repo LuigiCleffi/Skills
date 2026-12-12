@@ -7,6 +7,32 @@ description: "Choosing and using PostgreSQL data types and their functions and o
 
 Pick the type that encodes the rule you need, then use the operators built for it: ranges for periods, `timestamptz` for real moments, `jsonb` for documents you query, arrays for small ordered lists, `tsvector` for keyword search. A well-chosen type gives you validation, operators and indexability for free; a generic `text` column gives you none.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **State the rule the column must enforce, then pick the type that encodes it**: instant, wall clock, period, document, list or searchable text.
+- **Use `timestamptz` for anything that happened**, full zone names when the region matters, and ISO literals so input does not depend on `DateStyle`.
+- **Model periods as range types with `[)` bounds**, index them with GiST, and forbid overlaps with an exclusion constraint.
+- **Default to `jsonb` and add an expression index for a hot key** read with `->>`, since plain GIN serves containment and key-existence operators only.
+- **Keep arrays for small owned lists**, and move to a child table when you need foreign keys or per-element updates.
+- **Store full text as an indexed `tsvector` kept current automatically**, naming the same text search configuration on both the vector and the query.
+- **Match each operator to its index type**: B-tree for scalars, GIN for jsonb, arrays and tsvector, GiST for ranges.
+- **Prove behavior on edge values and confirm index use with `EXPLAIN`**: DST boundaries, empty and NULL, unbounded ranges, missing or duplicate JSON keys.
+
+### Red flags
+
+- `timestamp` (without zone) for event times in a multi-region or DST-observing system.
+- Start and end columns where a range plus an exclusion constraint would enforce the rule.
+- `json` chosen for data you filter on, or jsonb queried with `->>` equality but indexed only with plain GIN.
+- `char(n)` for variable-length text; comparisons broken by padding.
+- Delimited strings stored in text and parsed in every query instead of arrays or a child table.
+- Full text queries without an explicit configuration, or with a different one than the vector.
+- `LIKE '%word%'` scans where full text search or trigram indexes fit.
+- `DROP ... CASCADE` on a table or type used as a column type elsewhere.
+
 ## Oracle habits that mislead here
 
 - Empty string `''` is not NULL in PostgreSQL. `NULL` checks need `IS NULL`.
@@ -139,17 +165,6 @@ WHERE fts @@ q ORDER BY rank DESC LIMIT 20;
 3. Choose operators and the matching index type (B-tree for scalars, GIN for jsonb/arrays/tsvector, GiST for ranges).
 4. Write a small query that proves the behavior on edge values: DST boundaries, empty and NULL, unbounded ranges, missing JSON keys, duplicate keys.
 5. Verify the plan uses the index with `EXPLAIN` on realistic data volume, and check types with `\d table` and `pg_typeof(expr)`.
-
-## Red flags
-
-- `timestamp` (without zone) for event times in a multi-region or DST-observing system.
-- Start and end columns where a range plus an exclusion constraint would enforce the rule.
-- `json` chosen for data you filter on, or jsonb queried with `->>` equality but indexed only with plain GIN.
-- `char(n)` for variable-length text; comparisons broken by padding.
-- Delimited strings stored in text and parsed in every query instead of arrays or a child table.
-- Full text queries without an explicit configuration, or with a different one than the vector.
-- `LIKE '%word%'` scans where full text search or trigram indexes fit.
-- `DROP ... CASCADE` on a table or type used as a column type elsewhere.
 
 ## Related
 

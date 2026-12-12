@@ -7,6 +7,33 @@ description: "How storage engines store and find data and how to choose and tune
 
 Pick the storage engine for the access pattern, not by habit: OLTP serves many small keyed reads and writes, so it needs indexes; analytics scans and aggregates huge numbers of rows, so it needs compact columnar layout. Every index speeds some reads and slows every write, so add only the indexes real queries need, and benchmark candidate engines on your own workload.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Characterize the workload first**: read/write ratio, point lookups versus scans versus aggregations, data size against memory, latency targets, and acceptable loss on crash.
+- **Keep analytics off the primary transactional database**, feeding a separate analytical store by extract-and-load or change capture when measured impact warrants it.
+- **Choose B-trees for read-heavy, predictable-latency work and LSM engines for write-heavy large datasets**, confirming with a benchmark on your own realistic data.
+- **Derive every index from actual queries**, putting equality columns first and the range column last in composite indexes, and drop indexes nothing uses.
+- **Use specialized indexes for specialized searches**: spatial indexes for multi-dimensional ranges, and a search engine or trigram index for fuzzy text.
+- **For analytics, model facts and dimensions in columnar storage**, sorting by the dominant filter column and keeping raw facts beside any cubes or materialized views.
+- **Decide durability and recovery settings explicitly**, including in-memory stores, and monitor compaction backlog or vacuum so they never fall behind.
+- **Build indexes on large live tables online** and get approval with a rollback plan before changing engines or rebuilding production data.
+
+### Red flags
+- Indexing every column, or never reviewing which indexes are used.
+- A composite index whose leading column is not in the query's filter.
+- Hash-only storage chosen for data that needs range queries.
+- LSM engine in production with no monitoring of compaction backlog or write stalls.
+- Custom append-only storage without checksums, tombstones, or crash recovery.
+- Analysts or BI dashboards querying the primary OLTP database at peak.
+- `SELECT *` over wide fact tables; row-oriented storage for multi-terabyte scans.
+- In-memory store treated as durable without checking its persistence settings.
+- Data cubes or materialized views replacing raw facts entirely.
+- Choosing an engine from a blog benchmark instead of your own workload.
+
 ## The core trade-off: indexes
 
 - An index is derived data kept beside the primary data; adding or dropping it changes performance, never content.
@@ -138,18 +165,6 @@ Current note: the 2017 warehouse landscape (Shark, Stinger, early SQL-on-Hadoop)
 5. For analytics, model facts and dimensions, pick a columnar store or Parquet, and choose sort keys from the dominant filters.
 6. Decide durability and recovery (WAL settings, fsync, snapshots, replicas) and how compaction or vacuum is monitored.
 7. Before adding indexes to large live tables, changing storage engines, or rebuilding or backfilling data, confirm the environment, get approval, use online builds (for example `CREATE INDEX CONCURRENTLY`), and have a rollback plan.
-
-## Red flags
-- Indexing every column, or never reviewing which indexes are used.
-- A composite index whose leading column is not in the query's filter.
-- Hash-only storage chosen for data that needs range queries.
-- LSM engine in production with no monitoring of compaction backlog or write stalls.
-- Custom append-only storage without checksums, tombstones, or crash recovery.
-- Analysts or BI dashboards querying the primary OLTP database at peak.
-- `SELECT *` over wide fact tables; row-oriented storage for multi-terabyte scans.
-- In-memory store treated as durable without checking its persistence settings.
-- Data cubes or materialized views replacing raw facts entirely.
-- Choosing an engine from a blog benchmark instead of your own workload.
 
 ## Related
 - `../ReliableScalableMaintainable/reliableScalableMaintainable.md` — load parameters and percentiles used to judge engine choices.

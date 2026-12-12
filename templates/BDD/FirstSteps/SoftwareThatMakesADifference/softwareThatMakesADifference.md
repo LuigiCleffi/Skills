@@ -7,6 +7,32 @@ description: "What Behavior-Driven Development is for and how its parts fit toge
 
 BDD exists to fix two different failures at once: shipping the wrong features, and shipping the right features badly. Treat every piece of work as a chain, business goal to feature to concrete examples to executable specifications to code, and refuse to add a link that does not trace back to the one above it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Diagnose which failure hurts first**: building the wrong thing needs discovery work, building it badly needs automation and design discipline; plan for both.
+- **Accept a feature only when you can name the business goal it serves**, and ask for the need behind requirements that arrive as solutions.
+- **Reduce uncertainty by delivering the slices that teach the most**, rather than locking a full specification up front, and update the plan when reality contradicts it.
+- **Specify together with business, development and testing perspectives**, illustrating each feature with concrete examples, including edge cases.
+- **Turn the key examples into executable specifications in the build** that decide when a feature is done and then guard it against regression.
+- **Work outside-in with behavior-named unit specifications**, naming each test as a sentence about what the code should do.
+- **Classify every red scenario as a changed requirement or a regression** before touching code, and never edit an expected outcome without confirming the requirement changed.
+- **Check that business people can join example conversations before recommending full BDD**; if not, keep behavior-named specs and outside-in TDD and say what is lost.
+
+### Red flags
+
+- Features accepted into the backlog with no stated business goal.
+- Requirements arriving as screen designs or field lists with no "why".
+- Gherkin written by one person after the code is done, used only as test scripts.
+- Scenarios phrased in UI mechanics (clicks, field ids) instead of business behavior.
+- Unit tests named after methods (`testApply`, `testSave`) with no behavior described.
+- Expected outcomes edited to make a red scenario green without asking whether the requirement changed.
+- Specifications frozen up front and change treated as failure.
+- BDD sold as a replacement for the team's process, or adopted with no business participation at all.
+
 ## Two ways a project fails
 
 | Axis | Symptom | BDD lever |
@@ -123,17 +149,6 @@ If only the coding level is reachable, still use behavior-named specifications a
 6. Implement outside-in, designing each unit through behavior-named specifications (`tdd` inner loop).
 7. Publish the specification results as living documentation and use them for progress and release decisions.
 8. On every later change, update or add scenarios first and classify any failure as changed requirement or regression.
-
-## Red flags
-
-- Features accepted into the backlog with no stated business goal.
-- Requirements arriving as screen designs or field lists with no "why".
-- Gherkin written by one person after the code is done, used only as test scripts.
-- Scenarios phrased in UI mechanics (clicks, field ids) instead of business behavior.
-- Unit tests named after methods (`testApply`, `testSave`) with no behavior described.
-- Expected outcomes edited to make a red scenario green without asking whether the requirement changed.
-- Specifications frozen up front and change treated as failure.
-- BDD sold as a replacement for the team's process, or adopted with no business participation at all.
 
 ## Related
 

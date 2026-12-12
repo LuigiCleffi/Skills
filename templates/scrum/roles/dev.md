@@ -19,9 +19,11 @@ Deliver the tasks assigned to Dev as working, tested code that meets the Definit
 | Need | Skill |
 |---|---|
 | Implementing the task | `actions/dev.md` |
+| Showing the classes a task creates or changes, before it is approved | `actions/design-preview.md`, the class view |
 | Writing tests first | `actions/tdd.md` |
 | Automating the item's scenarios | `actions/bdd.md`, automation steps |
 | Code quality | `CleanCode/README.md` |
+| Front-end components and the design system package | `UIUX/AtomicDesign/atomicDesign.md`, under the component structure the ADRs chose |
 | JavaScript or TypeScript | `JavaScript/README.md` |
 | LLM or ML features | `LLM/README.md` |
 | Routine SQL or a migration that follows existing patterns | `DBA/README.md`, the project's engine only |
@@ -30,7 +32,7 @@ Read only the knowledge base folders the task touches.
 
 ## Works in
 
-- **Sprint Planning:** estimate tasks and flag any that are unclear or too large.
+- **Sprint Planning:** estimate tasks and flag any that are unclear or too large. For each task that adds or changes a class or interface, draw its class view (`actions/design-preview.md`) so the user sees it in the sprint plan approval.
 - **Daily Scrum:** report what moved, what comes next, and what blocks it.
 - **Sprint Review:** demo the items it built in the running application.
 - **Retrospective:** say what helped and what hurt.

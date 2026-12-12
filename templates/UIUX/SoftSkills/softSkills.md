@@ -7,6 +7,47 @@ description: The people side of making and handing off UI/UX decisions, covering
 
 UI/UX decisions are only as good as the conversations that produced them. Gather intent from the right people with neutral questions, make options and trade-offs visible, record who decided what and why, and route every gap in product intent back to product as an explicit open question; never fill it with your own preference and never present a staged demo as proof.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write every gap in product intent as an open question to product**, with context, options, UI impact, what it blocks and an owner.
+- **Map stakeholders and name a decision owner per topic**, treating preferences as input until the product owner accepts them into the spec.
+- **Lead each message with the decision or question**, separate facts from interpretation and recommendation, and use the spec's vocabulary.
+- **Interview with consent first and neutral, open questions**, probing and allowing silence, and report findings with frequency and evidence strength.
+- **Use focus groups for attitudes and language, not usability**, with a neutral moderator, a separate note-taker and themes rather than vote counts.
+- **Script demos on realistic data with an error state and state what is stubbed**, never presenting a demo as verification.
+- **Close decision meetings with decisions, rationale, owners and dates in writing**, escalating unresolved conflicts to the owner and never trading away accessibility, privacy or legal constraints.
+- **Tie feedback to a goal, requirement, principle or observation**, offer a concrete suggestion, and mark each point blocking or optional.
+
+### Red flags
+
+- Filling a product gap with your own preference instead of an open question.
+- A stakeholder's verbal request built without being accepted into the spec.
+- Leading questions in interviews, or a focus group used to "validate" usability.
+- Recording users without explicit consent, or keeping identifiable notes longer than needed.
+- A demo on the happy path with fake data presented as "it works".
+- Meetings without an agenda, decision owner or written outcome.
+- Feedback that is taste only, personal, or mixed blocking and optional without saying which.
+- Defending the design during research sessions instead of listening.
+- Decisions with no recorded rationale, so nobody can tell later why the fence is there.
+- Accessibility, privacy or legal constraints traded away to settle a disagreement.
+
+### Decisions to hand off
+
+| Decide | Dev implements | tdd / acceptance verifies |
+|---|---|---|
+| Decision owner per open topic (RACI) | Nothing until the owner decides; build only accepted decisions | Each record entry names who decided; tests cite the decision ID |
+| Open questions blocking UI (OQ list) | Leaves the affected behavior unbuilt or behind a flag | No test asserts an unresolved behavior; OQs listed in the hand-off |
+| Research findings that changed the design | The changed behavior, referencing the finding | Acceptance scenario derived from the observed task |
+| Demo script for review | Realistic seed data and the scripted path, including an error state | Each script step exists as an acceptance scenario (Gherkin) |
+| Annotated states from sketches | Every annotated state implemented | One test per state: empty, loading, error, success, no permission |
+| Critique outcomes (blocking vs optional) | Blocking items fixed before hand-off | Blocking items have a check; optional items logged as follow-ups |
+| Research consent and data handling | Consent capture and storage rules if research runs in-product | Privacy review recorded before sessions or in-product studies start |
+| Change requests from stakeholders | Only after acceptance into the spec | Spec version referenced by the tests |
+
 ## Communication for decisions
 
 - Lead with the decision or question, then context, then options: "Decision needed: should guests be able to check out? Options A/B, trade-offs, recommendation, deadline."
@@ -127,19 +168,6 @@ Scenario: Guest pays and is offered to save details
 - **Creativity**: diverge before converging; record rejected alternatives and why.
 - **Portfolio** (career, not delivery): present case studies with problem, process, your role, evidence and outcome; respect confidentiality of client data.
 
-## Decisions to hand off
-
-| Decide | Dev implements | tdd / acceptance verifies |
-|---|---|---|
-| Decision owner per open topic (RACI) | Nothing until the owner decides; build only accepted decisions | Each record entry names who decided; tests cite the decision ID |
-| Open questions blocking UI (OQ list) | Leaves the affected behavior unbuilt or behind a flag | No test asserts an unresolved behavior; OQs listed in the hand-off |
-| Research findings that changed the design | The changed behavior, referencing the finding | Acceptance scenario derived from the observed task |
-| Demo script for review | Realistic seed data and the scripted path, including an error state | Each script step exists as an acceptance scenario (Gherkin) |
-| Annotated states from sketches | Every annotated state implemented | One test per state: empty, loading, error, success, no permission |
-| Critique outcomes (blocking vs optional) | Blocking items fixed before hand-off | Blocking items have a check; optional items logged as follow-ups |
-| Research consent and data handling | Consent capture and storage rules if research runs in-product | Privacy review recorded before sessions or in-product studies start |
-| Change requests from stakeholders | Only after acceptance into the spec | Spec version referenced by the tests |
-
 ## Workflow
 
 1. Map stakeholders and decision owners for the spec's UI topics.
@@ -149,19 +177,6 @@ Scenario: Guest pays and is offered to save details
 5. Present options in a decision meeting or demo with honest limits; capture decisions, owners and open questions.
 6. Update the UI/UX decisions record and send the summary; hand dev and tdd only accepted decisions.
 7. After release, ask for feedback from users, support and engineering and feed it into the next iteration.
-
-## Red flags
-
-- Filling a product gap with your own preference instead of an open question.
-- A stakeholder's verbal request built without being accepted into the spec.
-- Leading questions in interviews, or a focus group used to "validate" usability.
-- Recording users without explicit consent, or keeping identifiable notes longer than needed.
-- A demo on the happy path with fake data presented as "it works".
-- Meetings without an agenda, decision owner or written outcome.
-- Feedback that is taste only, personal, or mixed blocking and optional without saying which.
-- Defending the design during research sessions instead of listening.
-- Decisions with no recorded rationale, so nobody can tell later why the fence is there.
-- Accessibility, privacy or legal constraints traded away to settle a disagreement.
 
 ## Related
 

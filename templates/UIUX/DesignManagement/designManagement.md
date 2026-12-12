@@ -7,6 +7,48 @@ description: "How to keep UI work consistent and aligned with strategy by reusin
 
 Design work serves the product strategy and stays consistent by building on shared foundations: a design system, a style guide, and a pattern library. Before designing anything, find what the product already has and the platform conventions it follows; reuse first, extend deliberately, and create new patterns only when nothing fits, documenting them so the next feature can reuse them.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Inventory the repository's tokens, components, guidelines and conventions before proposing UI**, and record what exists, or that nothing does, as the baseline.
+- **Reuse an existing component first, extend it with a documented variant second**, and create a shared component only when nothing fits and the need will recur.
+- **Reference design tokens named by purpose, never raw colors, spacing or fonts**, with dark-mode and high-contrast values under the same names.
+- **Check that every text and background token pair meets WCAG contrast** before reusing a component or adopting a palette.
+- **Follow one set of copy conventions**: consistent capitalization and terminology, and button labels that are verbs naming what happens.
+- **Follow the platform's conventions for native apps**, such as the HIG or Material, and the project's system then WAI-ARIA practices on the web.
+- **Leave brand, voice and the choice of design system to product**; when unspecified, use neutral language and platform defaults and list them as open questions.
+- **Document every new or extended pattern in the library** with its problem, states, keyboard and screen-reader behavior, and a code example.
+
+### Red flags
+
+- New UI designed without first looking for existing components or tokens.
+- Hex colors, pixel values, or font names hard-coded in feature code.
+- A forked or copy-pasted variant of a shared component for one screen.
+- Two components for the same job (two date pickers, two modal styles).
+- Buttons labelled "OK", "Submit", or "Click here" instead of the action.
+- Mixed capitalization or terminology for the same thing across screens.
+- Brand personality, voice, or a whole design system invented without product input.
+- Android-style controls in an iOS app (or the reverse) with no reason in the spec.
+- A design-system component that fails contrast, focus, or keyboard checks being reused anyway.
+- New patterns left undocumented in a single feature.
+
+### Decisions to hand off
+
+| Decide | Dev implements | Tdd / acceptance verifies |
+|---|---|---|
+| Which design system, library, and platform conventions apply (or that none exist) | Imports from the named system; no parallel component set | Review/lint check that UI imports come from the shared library |
+| Components reused, extended (with which new variant), or created | Uses existing components; adds the documented variant or new shared component | Component tests for each new variant/state; story or example added |
+| Tokens for color, spacing, type, radius, motion | References tokens/CSS variables, no hard-coded values | Lint rule or grep for raw hex/px in new code; visual regression where available |
+| Contrast of every token pair used | Uses only compliant pairs; dark-mode values via same names | Automated contrast check (e.g. axe) on the rendered states |
+| Copy conventions: case, terminology, button verbs, error tone | Strings follow the agreed wording, kept in the strings/i18n file | Tests assert exact visible labels and messages |
+| Interaction pattern for the job (validation timing, confirm, pagination) | Uses the library pattern | Scenario tests match the pattern's documented behavior |
+| Platform-specific adaptations (native controls, Dynamic Type, Reduce Motion) | Uses platform controls; honors system text size and motion settings | UI tests at largest text size and with reduced motion enabled |
+| New pattern added to the library | Docs entry with states, keyboard behavior, example | Library tests and accessibility checks for the new pattern |
+| Open questions (brand, voice, design system choice) | Not decided by dev | Listed as blocked in the decisions record |
+
 ## Design management, applied to a feature
 
 The guide frames design management as running the design function in service of business strategy. For an agent working one spec at a time, that reduces to:
@@ -134,20 +176,6 @@ Useful as a decision checklist for any service:
 - On the web, follow the project's system first, then WAI-ARIA Authoring Practices for widget behavior.
 - Treat HIG and Material as references for conventions, not as a reason to copy another company's brand.
 
-## Decisions to hand off
-
-| Decide | Dev implements | Tdd / acceptance verifies |
-|---|---|---|
-| Which design system, library, and platform conventions apply (or that none exist) | Imports from the named system; no parallel component set | Review/lint check that UI imports come from the shared library |
-| Components reused, extended (with which new variant), or created | Uses existing components; adds the documented variant or new shared component | Component tests for each new variant/state; story or example added |
-| Tokens for color, spacing, type, radius, motion | References tokens/CSS variables, no hard-coded values | Lint rule or grep for raw hex/px in new code; visual regression where available |
-| Contrast of every token pair used | Uses only compliant pairs; dark-mode values via same names | Automated contrast check (e.g. axe) on the rendered states |
-| Copy conventions: case, terminology, button verbs, error tone | Strings follow the agreed wording, kept in the strings/i18n file | Tests assert exact visible labels and messages |
-| Interaction pattern for the job (validation timing, confirm, pagination) | Uses the library pattern | Scenario tests match the pattern's documented behavior |
-| Platform-specific adaptations (native controls, Dynamic Type, Reduce Motion) | Uses platform controls; honors system text size and motion settings | UI tests at largest text size and with reduced motion enabled |
-| New pattern added to the library | Docs entry with states, keyboard behavior, example | Library tests and accessibility checks for the new pattern |
-| Open questions (brand, voice, design system choice) | Not decided by dev | Listed as blocked in the decisions record |
-
 ## Workflow
 
 1. Read the plan and spec for strategy, platform, brand, and audience constraints; anything missing becomes an open question.
@@ -158,19 +186,6 @@ Useful as a decision checklist for any service:
 6. Check accessibility of the chosen components and token pairs.
 7. Document any new or extended component/pattern so it lands in the library.
 8. Write the decisions table and hand off to dev/tdd through `uiux`.
-
-## Red flags
-
-- New UI designed without first looking for existing components or tokens.
-- Hex colors, pixel values, or font names hard-coded in feature code.
-- A forked or copy-pasted variant of a shared component for one screen.
-- Two components for the same job (two date pickers, two modal styles).
-- Buttons labelled "OK", "Submit", or "Click here" instead of the action.
-- Mixed capitalization or terminology for the same thing across screens.
-- Brand personality, voice, or a whole design system invented without product input.
-- Android-style controls in an iOS app (or the reverse) with no reason in the spec.
-- A design-system component that fails contrast, focus, or keyboard checks being reused anyway.
-- New patterns left undocumented in a single feature.
 
 ## Related
 

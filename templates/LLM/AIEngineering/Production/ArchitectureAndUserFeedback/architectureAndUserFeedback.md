@@ -7,6 +7,31 @@ description: "Production architecture and feedback loops for foundation model ap
 
 Start with query in, model, response out, and add components only when a measured need appears: context, then guardrails, then routing and a gateway, then caches, then agentic logic and write actions. Make every step observable, and design feedback capture into the product, because production feedback is the data advantage competitors cannot copy.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Ship the simplest pipeline behind a gateway first**, with centralized keys, access control, budgets and fallbacks, and add components only for a measured need.
+- **Mask sensitive data before it leaves for an external API** and define a policy per output failure type, retrying probabilistic failures and escalating to humans on triggers.
+- **Add a cheap intent router when query types diverge** in cost or expertise, rejecting out-of-scope requests and asking about ambiguous ones.
+- **Key exact caches by everything that changes the answer**, including user, tenant and permissions, and measure semantic caching before enabling it.
+- **Design metrics from the failures you fear**, broken down by segment, release, prompt version and time, and correlated with the business metric.
+- **Log and trace everything needed to reproduce a response**, including rendered prompt, model version, sampling settings and tool calls, and pin or hash versions to detect drift.
+- **Add write actions last**, each with approval, least privilege and an audit log.
+- **Capture explicit and implicit feedback inside the workflow**, join it to the response's trace, and review its biases before using it for evaluation or training.
+
+### Red flags
+
+- Provider API keys embedded in applications instead of a gateway.
+- Cache keys that ignore user, tenant, or permissions.
+- No record of the final rendered prompt, model version, or sampling settings for a response.
+- Output guardrails assumed to work in streaming mode without retroactive removal.
+- Feedback buttons whose data is never joined to traces or reviewed.
+- Training directly on thumbs-up data without bias analysis.
+- Unpinned model aliases with no drift detection.
+
 ## Grow the architecture in steps
 
 1. **Enhance context:** retrieval and information-gathering tools (see RAG and agents). Compare provider-hosted file and tool support against a dedicated retrieval stack on limits and configurability.
@@ -79,16 +104,6 @@ Uses: evaluation (monitoring metrics), development (training data, prioritizatio
 5. Add write actions last, each with approval, least privilege, and audit.
 6. Design explicit and implicit feedback capture; log it with the trace ID of the response it refers to.
 7. Review feedback biases before using it for evaluation or training; feed confirmed failures into the eval sets.
-
-## Red flags
-
-- Provider API keys embedded in applications instead of a gateway.
-- Cache keys that ignore user, tenant, or permissions.
-- No record of the final rendered prompt, model version, or sampling settings for a response.
-- Output guardrails assumed to work in streaming mode without retroactive removal.
-- Feedback buttons whose data is never joined to traces or reviewed.
-- Training directly on thumbs-up data without bias analysis.
-- Unpinned model aliases with no drift detection.
 
 ## Testing notes
 

@@ -7,6 +7,35 @@ description: "How to transmit, store and process unbounded event streams: events
 
 A stream job is a batch job whose input never ends: it reads events read-only and writes derived output. Make one durable, ordered log the source of truth for each piece of state, derive every other system (caches, indexes, views) from it by consuming in order, window by event time, and make every side effect either atomic with the offset commit or idempotent.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Name one system of record for each piece of state** and make every derived store follow its change log, using change data capture or a transactional outbox instead of dual writes.
+- **Use a task queue for independent expensive jobs and a partitioned log for ordered, replayable data**, and decide up front whether overload drops, buffers, or blocks producers.
+- **Key partitions so events whose order matters share a partition**, and create enough partitions for the consumer parallelism you will need later.
+- **Validate commands before appending them as events**, record corrections as new compensating events, and plan true deletion for data the law or leaked secrets require removing.
+- **Window by event time, not processing time**, with an explicit watermark and late-event policy, and record device and server timestamps for client events.
+- **Enrich and join from local state fed by change capture**, not per-event remote lookups, and decide which version of a table each event should see.
+- **Give every external side effect an exactly-once mechanism**, committing output with offsets atomically or writing idempotently keyed by offset, and fence zombie instances.
+- **Monitor consumer lag against retention, replication slot lag, and dropped late events**, and get approval and record original offsets before any production replay or reset.
+
+### Red flags
+- Application code writing to the database and then to a cache, index or queue ("dual writes").
+- Processing-time windows feeding business metrics, or rate spikes after every deploy.
+- A load-balanced AMQP queue for events whose order matters per entity.
+- Offsets committed before the side effect completes (loss) or effects that are not idempotent (duplicates).
+- Consumer lag trending toward the retention limit with no alert.
+- More consumers in a group than partitions, expecting more throughput.
+- Per-event calls to a remote database for enrichment.
+- Consumers that "reject" events instead of validating commands before appending.
+- Event-sourced systems with no plan for legally required deletion.
+- Abandoned replication slots or CDC connectors on a production database.
+- Using wall-clock `now()` inside operators, or random order across streams, then expecting deterministic replays.
+- Offset resets or topic replays against production sinks without approval and recorded original offsets.
+
 ## Transport: answer two questions first
 
 1. **Producers faster than consumers?** Drop, buffer (how big, in memory or on disk?), or apply backpressure (block the producer).
@@ -167,20 +196,6 @@ isolation.level=read_committed
 8. Choose the exactly-once mechanism for every external side effect: transactional sink or idempotent write keyed by offset; add fencing.
 9. Monitor consumer lag vs retention, dropped late events, replication slot lag, and state store size.
 10. Before replays, offset resets or topic changes in production, confirm the environment, get approval, and keep a revert plan.
-
-## Red flags
-- Application code writing to the database and then to a cache, index or queue ("dual writes").
-- Processing-time windows feeding business metrics, or rate spikes after every deploy.
-- A load-balanced AMQP queue for events whose order matters per entity.
-- Offsets committed before the side effect completes (loss) or effects that are not idempotent (duplicates).
-- Consumer lag trending toward the retention limit with no alert.
-- More consumers in a group than partitions, expecting more throughput.
-- Per-event calls to a remote database for enrichment.
-- Consumers that "reject" events instead of validating commands before appending.
-- Event-sourced systems with no plan for legally required deletion.
-- Abandoned replication slots or CDC connectors on a production database.
-- Using wall-clock `now()` inside operators, or random order across streams, then expecting deterministic replays.
-- Offset resets or topic replays against production sinks without approval and recorded original offsets.
 
 ## Related
 - `../BatchProcessing/batchProcessing.md` — bounded counterpart: immutable inputs, joins, determinism and reprocessing.

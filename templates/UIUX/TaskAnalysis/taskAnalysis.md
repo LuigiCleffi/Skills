@@ -7,6 +7,46 @@ description: How to break a user task into goals, subtasks, steps and decisions 
 
 Task analysis turns "the user wants to do X" into an explicit tree of goals, subtasks, steps and decisions, with the order, conditions, actors and failure points for each. Build it from observation and the spec, review it with people who do the task, then design the UI so each step is visible, each decision has the information it needs, each likely error is prevented or recoverable, and every step and branch is something tdd can assert.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Fix the task boundary from the spec first**: the goal, trigger, end state and actor.
+- **Build the analysis from observation, interviews, logs and tickets**, and review it with people who actually do the task.
+- **Decompose into an HTA with a plan for every node**, down to leaves that map to one user action or system response.
+- **Put the cues experts rely on at each decision point**, so users recognize information instead of recalling it from earlier screens.
+- **Map multi-role tasks as swimlanes with timings and handoffs**, giving each handoff a status and notification and each rejection a reason.
+- **Rank error paths from critical incident data, not guesswork**, designing prevention or recovery for each likely error.
+- **Make defaults and predictions consented, visible, editable and reversible**, handling cold start and never auto-committing payments, messages or deletions.
+- **Turn every leaf, branch, handoff and error path into a decision and acceptance scenario**, sending unknown rules or thresholds to product.
+
+### Red flags
+
+- A flow designed from the database schema or API sequence instead of the user's task.
+- HTA without plans, so conditions and repeats are invisible and untested.
+- Steps that require remembering data from an earlier screen.
+- Decision points with no information to decide; experts' cues missing.
+- Handoffs with no status or notification; rejected items with no reason.
+- Edge cases chosen by guesswork when incident data exists.
+- Predictions or automation that act without consent, cannot be undone, or commit payments or messages silently.
+- Thresholds and rules invented in the UI because the spec was silent.
+
+### Decisions to hand off
+
+| Decide | Dev implements | TDD / acceptance verifies |
+|---|---|---|
+| Task boundary: goal, trigger, end state, actor | Entry point and completion screen | E2E from trigger to end state per actor |
+| HTA leaves and plans (order, conditions, repeats) | Steps, conditional sections, "add another" loops | One test per plan branch and per repeat case |
+| Step budget for the primary task | Flow within that many steps or screens | E2E asserts step count; regression if steps added |
+| Information needed at each decision point | Data shown on the same screen as the decision | Component test that the cue is visible at that step |
+| Error and recovery per risky step (from CIT and CTA) | Prevention, validation, messages, retry or undo | Tests for each listed error path |
+| Roles, handoffs and statuses across the workflow | Status model, notifications, permissions per role | Tests per transition and per role; notification sent on handoff |
+| Steps removed, defaulted or automated | Defaults, autofill, automation with visible explanation | Tests that defaults are applied, editable and reversible |
+| Anticipatory features: data used, consent, override, cold start | Opt-in setting, explanation, undo, fallback | Tests for opt-out, cold start, no auto-commit of consequential actions |
+| Unknown rules or thresholds (for example approval limits) | Nothing until product answers | Logged as open questions for product |
+
 ## General process
 
 1. **Pick the task** and its boundary: the goal, the start trigger, the end state, the actor (from the spec).
@@ -111,20 +151,6 @@ Predicting needs can remove steps, but it acts on the user's behalf, so it carri
 <small>Prefilled from your last claim. You can change it.</small>
 ```
 
-## Decisions to hand off
-
-| Decide | Dev implements | TDD / acceptance verifies |
-|---|---|---|
-| Task boundary: goal, trigger, end state, actor | Entry point and completion screen | E2E from trigger to end state per actor |
-| HTA leaves and plans (order, conditions, repeats) | Steps, conditional sections, "add another" loops | One test per plan branch and per repeat case |
-| Step budget for the primary task | Flow within that many steps or screens | E2E asserts step count; regression if steps added |
-| Information needed at each decision point | Data shown on the same screen as the decision | Component test that the cue is visible at that step |
-| Error and recovery per risky step (from CIT and CTA) | Prevention, validation, messages, retry or undo | Tests for each listed error path |
-| Roles, handoffs and statuses across the workflow | Status model, notifications, permissions per role | Tests per transition and per role; notification sent on handoff |
-| Steps removed, defaulted or automated | Defaults, autofill, automation with visible explanation | Tests that defaults are applied, editable and reversible |
-| Anticipatory features: data used, consent, override, cold start | Opt-in setting, explanation, undo, fallback | Tests for opt-out, cold start, no auto-commit of consequential actions |
-| Unknown rules or thresholds (for example approval limits) | Nothing until product answers | Logged as open questions for product |
-
 ## Workflow
 
 1. Take the primary task and actor from the approved spec; confirm the boundary.
@@ -134,17 +160,6 @@ Predicting needs can remove steps, but it acts on the user's behalf, so it carri
 5. Review the analysis with people who do the task; fix gaps.
 6. Improve: cut, merge, default or automate steps; place cues at decisions; design prevention and recovery for likely errors. Send scope or policy changes to product.
 7. Translate leaves, branches, handoffs and error paths into the decisions table and acceptance scenarios for dev and tdd.
-
-## Red flags
-
-- A flow designed from the database schema or API sequence instead of the user's task.
-- HTA without plans, so conditions and repeats are invisible and untested.
-- Steps that require remembering data from an earlier screen.
-- Decision points with no information to decide; experts' cues missing.
-- Handoffs with no status or notification; rejected items with no reason.
-- Edge cases chosen by guesswork when incident data exists.
-- Predictions or automation that act without consent, cannot be undone, or commit payments or messages silently.
-- Thresholds and rules invented in the UI because the spec was silent.
 
 ## Related
 

@@ -7,6 +7,34 @@ description: How to choose and operate a replication scheme (single-leader, mult
 
 Replicate for one of four reasons (availability, read throughput, latency to users, offline operation) and pick the simplest scheme that meets it: single-leader unless you have a concrete need for writes in several places at once. Then decide explicitly what the application promises users while replicas lag, because every scheme except fully synchronous single-leader will serve stale reads sometimes.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Default to single-leader replication**, and choose multi-leader or leaderless only for a requirement it cannot meet, such as multi-region writes or offline clients.
+- **Choose synchronous, semi-synchronous, or asynchronous per follower** from durability versus write availability, and write down the data-loss window on failover.
+- **Name the guarantee each user-facing read path needs**, such as read-your-writes or monotonic reads, and implement it with leader reads, log-position tracking, or per-user replica pinning.
+- **Seed new followers from a consistent snapshot tied to a log position**, and keep enough retained log for followers to catch up.
+- **Use a proven election mechanism with fencing for failover**, plan for unshipped writes and IDs already used by external systems, and rehearse it outside production.
+- **For multi-leader or leaderless designs, enumerate conflicting operations first**, then avoid conflicts by routing to a home leader, merge with mergeable types, or keep versions to resolve.
+- **Treat quorums as probability tuning, not strong consistency**, setting replica and quorum counts per datacenter and confirming sloppy-quorum and anti-entropy settings.
+- **Alert on replication lag and repair backlog with a defined threshold** before relying on replicas, and get approval with a revert plan before changing production replication.
+
+### Red flags
+
+- Reading from async replicas everywhere with no stated staleness policy, and "save then redirect" flows that read back from a replica.
+- All followers synchronous, or a single synchronous follower with no replacement plan (one slow node stops all writes).
+- Automatic failover with no fencing, a very short timeout, or no plan for writes the old leader had not shipped.
+- Autoincrement IDs shared with caches, search or other stores across a failover.
+- Statement-based replication with non-deterministic functions.
+- Multi-leader adopted for a single datacenter, or without a written conflict-resolution rule.
+- LWW (or Cassandra default timestamps) on data where silently losing an acknowledged write is unacceptable.
+- Treating `w + r > n` as strong consistency, or enabling sloppy quorums and still assuming reads see the latest write.
+- Hand-written sibling merges without tombstones (deleted items return).
+- No alert on replication lag, retained WAL, or abandoned replication slots.
+
 ## Choose the scheme
 
 | Scheme | Writes go to | Strengths | Costs |
@@ -156,19 +184,6 @@ SELECT application_name, state, sync_state, replay_lag FROM pg_stat_replication;
 7. Plan failover: detection timeout, election mechanism, fencing, client repointing, ID collision with external systems; rehearse it in a non-production environment.
 8. Add lag and repair monitoring with alert thresholds before relying on replicas for reads.
 9. Before changing replication or failover settings on production, confirm the environment, get approval, record the current configuration and positions, and have a revert plan.
-
-## Red flags
-
-- Reading from async replicas everywhere with no stated staleness policy, and "save then redirect" flows that read back from a replica.
-- All followers synchronous, or a single synchronous follower with no replacement plan (one slow node stops all writes).
-- Automatic failover with no fencing, a very short timeout, or no plan for writes the old leader had not shipped.
-- Autoincrement IDs shared with caches, search or other stores across a failover.
-- Statement-based replication with non-deterministic functions.
-- Multi-leader adopted for a single datacenter, or without a written conflict-resolution rule.
-- LWW (or Cassandra default timestamps) on data where silently losing an acknowledged write is unacceptable.
-- Treating `w + r > n` as strong consistency, or enabling sloppy quorums and still assuming reads see the latest write.
-- Hand-written sibling merges without tombstones (deleted items return).
-- No alert on replication lag, retained WAL, or abandoned replication slots.
 
 ## Related
 

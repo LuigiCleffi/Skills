@@ -7,6 +7,32 @@ description: "How to give a large system a shared organizing principle without a
 
 When a model is too big to understand from its modules alone, adopt a small set of system-wide rules or roles that tells anyone where a part fits without reading it. Let that structure emerge and change with understanding; keep it minimal, put its terms into the UBIQUITOUS LANGUAGE, flag exceptions, and drop or replace it when it starts forcing awkward designs.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Adopt a large-scale structure only for a confusion you can name**, such as not knowing where code belongs; if modules plus distillation suffice, use none.
+- **Start with the loosest structure that solves the problem**, such as a metaphor or a few layers, and refine or replace it as coding experience grows.
+- **Name responsibility layers for domain responsibilities**, keep to four or five, and let upper layers use lower ones while lower layers never know upper ones.
+- **Place every object, aggregate, and module in exactly one layer**, and let lower layers announce changes through events that upper layers react to.
+- **Make the structure checkable** with import-lint rules or architecture tests, flag each documented exception, and revise the structure when exceptions pile up.
+- **Introduce a knowledge level only where runtime customization is essential**, building it from specialized domain objects that configure operational ones, not from reflection or a general rule engine.
+- **Defer a pluggable component framework** until several specialized applications exist and the model is mature, since it freezes the core protocol.
+- **Write the structure's terms and rules into the domain model and glossary**, and use them constantly in review so the structure does not decay.
+
+### Red flags
+
+- An architecture defined before the domain was understood, now worked around by every team.
+- Layers named for technical artifacts ("entities", "helpers", "managers") instead of domain responsibilities.
+- More than five layers, or a layer nobody can explain in one sentence.
+- Operational objects importing policy or decision-support classes; policy flags living on capability objects.
+- Undocumented exceptions everywhere; the structure exists only in one architect's head.
+- A metaphor whose implications are steering design even where the domain disagrees.
+- Users repurposing free-text fields to encode types or rules (missing knowledge level); or a knowledge level so general that configuring it is programming.
+- A pluggable framework built for the first application.
+
 ## EVOLVING ORDER
 
 Two failure modes: a free-for-all where every module is designed differently and nobody sees the whole, and an up-front architecture that freezes domain decisions before anyone understands the domain. The problem is not rules but rigid, ill-fitting rules imposed from outside.
@@ -156,17 +182,6 @@ Current note: in EV charging, OCPP plays exactly this role as a published protoc
 4. Assign each existing module and AGGREGATE to a layer or level; refactor offenders (move responsibilities, introduce policies, invert dependencies with events).
 5. Encode the rules where possible (lint import rules, architecture tests) and flag documented exceptions.
 6. In review, check new code against the structure; when exceptions pile up or designs get awkward, revise or discard it.
-
-## Red flags
-
-- An architecture defined before the domain was understood, now worked around by every team.
-- Layers named for technical artifacts ("entities", "helpers", "managers") instead of domain responsibilities.
-- More than five layers, or a layer nobody can explain in one sentence.
-- Operational objects importing policy or decision-support classes; policy flags living on capability objects.
-- Undocumented exceptions everywhere; the structure exists only in one architect's head.
-- A metaphor whose implications are steering design even where the domain disagrees.
-- Users repurposing free-text fields to encode types or rules (missing knowledge level); or a knowledge level so general that configuring it is programming.
-- A pluggable framework built for the first application.
 
 ## Related
 

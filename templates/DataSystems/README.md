@@ -10,6 +10,11 @@ Do not read every skill file by default. Read only the skills whose
 "Use when" matches the task, and follow their references to other skills
 only when needed.
 
+Longer skills open with **Essentials**: the rules to apply, the red flags
+to check for, and any decisions to hand off. Read that first; it is usually
+enough. Read a later section only when the task turns on it, and read its
+heading list before the section.
+
 Each skill comes from one chapter of Martin Kleppmann's *Designing
 Data-Intensive Applications* (O'Reilly, 2017). The skills are
 engine-neutral: they decide *what* the system needs (ordering, isolation,

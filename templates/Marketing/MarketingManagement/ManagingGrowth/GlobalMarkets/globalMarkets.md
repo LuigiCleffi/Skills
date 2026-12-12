@@ -7,6 +7,35 @@ description: "How to take an offering into international markets: reasons to go 
 
 Going abroad multiplies both opportunity and risk. Decide deliberately, in sequence: whether to go, which markets, how to enter, how much to adapt the marketing program, and how to organize. Prefer fewer markets entered deeply where attractiveness is high, risk is low and you hold an advantage; choose an entry mode whose commitment and control match what you know about the market; and adapt every element that adds more revenue than it costs, while keeping the brand's core consistent. The guiding phrase is "think global, act local".
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **State why the company should go abroad and its target international share**, and confirm the home business will not be starved of attention.
+- **Score candidate countries on attractiveness, risk, competitive advantage, growth, proximity, cultural distance and partners**, and prefer depth in a few markets over spreading thin.
+- **Pick the pace (waterfall, sprinkler or born global) and an entry mode per market** whose commitment and control match your knowledge and risk tolerance, with a planned evolution path.
+- **Keep core positioning and identity global and adapt any element locally** where the change adds more revenue than it costs.
+- **Check names, slogans, numbers and colors with native speakers and local culture**, and never imply a foreign origin the product does not have.
+- **Model landed cost and price escalation**, choose uniform or market-based prices, set defensible transfer prices, and design controls against gray markets.
+- **Verify advertising law and norms in each country**, frame benefits for local habits, and match language and selling style to the market.
+- **Choose distributors carefully, invest in them with shared performance goals, monitor for counterfeits, and validate cultural assumptions with local research** before scaling.
+
+### Red flags
+
+- Expansion justified only by 'the market is huge', with no assessment of risk or advantage.
+- Entering many markets at once without the resources to adapt to any.
+- Straight extension of a product whose usage depends on local habits, appliances or space.
+- Brand names or slogans never checked by native speakers.
+- Prices set by converting the home price, ignoring escalation and local willingness to pay.
+- Large cross-border price gaps with no gray-market controls.
+- Transfer prices set purely for tax advantage.
+- Comparative or child-directed ads reused in countries that restrict them.
+- A local distributor appointed with no performance goals or support plan.
+- Implying a foreign origin the product does not have.
+- International growth while home-market service and assortment slip.
+
 ## Deciding whether to go abroad
 
 Reasons to go:
@@ -205,20 +234,6 @@ These describe countries, not individuals; use them as starting hypotheses and v
 9. Select and invest in distributors with shared goals; map channel length and retail structure.
 10. Set up counterfeit monitoring and enforcement.
 11. Validate cultural assumptions with local research before scaling.
-
-## Red flags
-
-- Expansion justified only by 'the market is huge', with no assessment of risk or advantage.
-- Entering many markets at once without the resources to adapt to any.
-- Straight extension of a product whose usage depends on local habits, appliances or space.
-- Brand names or slogans never checked by native speakers.
-- Prices set by converting the home price, ignoring escalation and local willingness to pay.
-- Large cross-border price gaps with no gray-market controls.
-- Transfer prices set purely for tax advantage.
-- Comparative or child-directed ads reused in countries that restrict them.
-- A local distributor appointed with no performance goals or support plan.
-- Implying a foreign origin the product does not have.
-- International growth while home-market service and assortment slip.
 
 ## Related
 

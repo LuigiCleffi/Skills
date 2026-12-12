@@ -7,6 +7,42 @@ description: "How to give a screen real visual quality: set a visual direction, 
 
 The rest of the UI/UX library decides what a screen holds, which states it has, and how it behaves. This skill decides how it looks: a visual direction, a target to build toward, and a check that the built screen matches it. Everything here runs locally with the project's own files and tools. Never sign up for, connect, or pay for a design service, and never ask for an API key to design a screen.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Recommend one visual direction with its trade-off and get the user's approval** for a new screen or redesign, recording it in `UIUXDecisions.md`.
+- **Take the visual target from the first source that exists**: a user-approved target, an existing screen doing the same job, a mockup, or written visual decisions.
+- **Build from the component inventory and tokens, never from the mockup's pixels**, proposing a candidate component for any uncovered part.
+- **Replace every mockup placeholder with real data, product copy and glossary terms**, and tell the user which placeholders remain.
+- **Give each screen one focal point and set hierarchy with size, weight, spacing and position** before using color.
+- **Design with the longest, biggest and empty real content**, keeping the established brand unless an approved redesign replaces it.
+- **Render the built screen at the target's viewport and compare**, fixing differences in batches for at most three passes, then report what still differs.
+- **Keep everything local and free**: no design service, account or API key, and say plainly when rendering was not possible.
+
+### Red flags
+
+- A new visual direction chosen without asking the user.
+- The build looks like the target but uses new components the design system already has.
+- Lorem ipsum, a fake testimonial, or an invented logo from a mockup reached the build.
+- A tab bar or header duplicated inside each screen's code.
+- A paid design service, account, MCP server, or API key brought into the work.
+- "Matches the design" claimed with no capture of the built screen.
+- An endless polish loop that keeps inventing changes after the screen matched.
+- Decorative motion added to an ordinary screen nobody asked to make exceptional.
+
+### Decisions to hand off
+
+| Decide | Dev implements | Tdd / acceptance verifies |
+|---|---|---|
+| The visual direction for a new screen or redesign, and who approved it | Builds toward the recorded direction; no new direction mid-build | Decisions log shows the user's approval |
+| The visual target: location, viewport, source, placeholders | Builds the target from inventory components and tokens; replaces placeholders with real data | Side-by-side capture at the target viewport; no placeholder text in the build |
+| Parts of the target with no existing component | A candidate component proposed for design review | Review checks no one-off component shipped |
+| Mobile navigation structure derived from the screens | One navigator owns the chrome; screens render content only | Navigation tests for back, tab switch, and dismissal |
+| The evidence to keep for visual verification | Saves captures with their states and commit | Evidence present in the QA report |
+
 ## Playbooks
 
 Read this file first, then only the playbook for the job:
@@ -62,27 +98,6 @@ These hold whatever made the target, and they are what every craft pass checks.
 5. Keep the evidence next to the QA report: the captures, the states and sizes they show, and the commit they were taken from.
 
 A build that compiles, a passing test run, or an AI's opinion is not visual verification. When rendering is unavailable, say so, and separate what was checked in code from what was not seen.
-
-## Decisions to hand off
-
-| Decide | Dev implements | Tdd / acceptance verifies |
-|---|---|---|
-| The visual direction for a new screen or redesign, and who approved it | Builds toward the recorded direction; no new direction mid-build | Decisions log shows the user's approval |
-| The visual target: location, viewport, source, placeholders | Builds the target from inventory components and tokens; replaces placeholders with real data | Side-by-side capture at the target viewport; no placeholder text in the build |
-| Parts of the target with no existing component | A candidate component proposed for design review | Review checks no one-off component shipped |
-| Mobile navigation structure derived from the screens | One navigator owns the chrome; screens render content only | Navigation tests for back, tab switch, and dismissal |
-| The evidence to keep for visual verification | Saves captures with their states and commit | Evidence present in the QA report |
-
-## Red flags
-
-- A new visual direction chosen without asking the user.
-- The build looks like the target but uses new components the design system already has.
-- Lorem ipsum, a fake testimonial, or an invented logo from a mockup reached the build.
-- A tab bar or header duplicated inside each screen's code.
-- A paid design service, account, MCP server, or API key brought into the work.
-- "Matches the design" claimed with no capture of the built screen.
-- An endless polish loop that keeps inventing changes after the screen matched.
-- Decorative motion added to an ordinary screen nobody asked to make exceptional.
 
 ## Related
 

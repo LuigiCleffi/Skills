@@ -7,6 +7,35 @@ description: How to create, secure, organize and automate Amazon S3 buckets - ob
 
 Every bucket is private, encrypted, versioned where data matters, owned by a named team, and governed by IAM and bucket policies (not ACLs). Pick the storage class from the access pattern and let lifecycle rules move and expire data automatically; route private traffic through VPC endpoints; and treat bucket policy, replication, lifecycle expiration and deletion changes as production changes that need a reviewed plan, approval and a way back.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Create every bucket through IaC with the naming convention and owner tags**, Block Public Access on, ACLs disabled, default encryption, versioning and access logs to a separate bucket.
+- **Control access with policies only**, using one primary model per bucket, and serve public content through CloudFront with origin access control.
+- **Pick the storage class from the access pattern** and let lifecycle rules transition and expire data, aggregating tiny objects before tiering them.
+- **Fetch and merge the current configuration before putting lifecycle or notification rules**, because each put replaces the whole set.
+- **Agree retention with the data owner before any expiration rule**, and dry-run `sync --delete` or recursive deletes before approval.
+- **Reach S3 from private subnets through a gateway endpoint**, pinned with `aws:SourceVpce` and an endpoint policy.
+- **Use SSE-KMS with Bucket Keys when compliance needs a customer key**, and deny uploads that use the wrong key.
+- **Make event handlers idempotent and never write to their trigger prefix**; for replication, enable versioning on both sides and replicate into a separate account for protection.
+
+### Red flags
+
+- Public bucket or `"Principal": "*"` allow without a restricting condition.
+- ACLs used for access control on new buckets.
+- No versioning on buckets holding data you cannot regenerate.
+- Lifecycle expiration added without owner sign-off, or an existing rule set overwritten by a partial put.
+- Many small objects moved to IA or Glacier, paying more in minimums than they save.
+- Private workloads reaching S3 through NAT gateways.
+- SSE-KMS on a hot bucket without Bucket Keys, hitting KMS throttling.
+- Access logs written to the same bucket they describe.
+- Event handlers that are not idempotent or that write into their own trigger prefix.
+- `aws s3 sync --delete` or `rm --recursive` run without a dry run.
+- Replication assumed to copy existing objects or to protect against deletes in the same account.
+
 ## Concepts
 
 - S3 is object storage: each object is a key, data and metadata in a flat namespace. "Folders" are just key prefixes. Not a file system (use EFS or FSx) and not a block device (use EBS).
@@ -158,20 +187,6 @@ Current note: the book calls SRR "Single Region Replication"; AWS names it Same-
 5. Configure events, replication or Object Lock as required; check the target policies.
 6. For changes to existing buckets (policy, lifecycle, replication, notifications, deletes): fetch current config, show the diff or dry run, get approval for production, and keep the previous config to restore.
 7. Verify with Inventory, Storage Lens, CloudTrail and a test upload; set budget alerts on storage and request costs.
-
-## Red flags
-
-- Public bucket or `"Principal": "*"` allow without a restricting condition.
-- ACLs used for access control on new buckets.
-- No versioning on buckets holding data you cannot regenerate.
-- Lifecycle expiration added without owner sign-off, or an existing rule set overwritten by a partial put.
-- Many small objects moved to IA or Glacier, paying more in minimums than they save.
-- Private workloads reaching S3 through NAT gateways.
-- SSE-KMS on a hot bucket without Bucket Keys, hitting KMS throttling.
-- Access logs written to the same bucket they describe.
-- Event handlers that are not idempotent or that write into their own trigger prefix.
-- `aws s3 sync --delete` or `rm --recursive` run without a dry run.
-- Replication assumed to copy existing objects or to protect against deletes in the same account.
 
 ## Related
 

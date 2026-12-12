@@ -7,6 +7,31 @@ description: "What strategy is and is not: strategy as a coherent response to an
 
 Treat strategy as problem solving: find the critical obstacle in the situation and design a focused, coordinated way of overcoming it. Ambition, vision, values and targets matter, but none of them is a strategy. Because most organizations spread effort across many unconnected goals, a strategy that actually concentrates resources is rare, and that rarity is itself an advantage.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Sort the current strategy into goals, slogans or vision, activities, and genuine choices** before judging it.
+- **Name the critical challenge first**, and flag its absence as the first gap.
+- **Find the one or two pivot points** where concentrated effort multiplies results (a segment, channel, buying moment, or constraint), and put resources there.
+- **Draft a kernel** of diagnosis, guiding policy, and three to five coherent actions.
+- **Write an explicit not-doing list** of segments, channels, products, and campaigns to pause or cut, accepting that some teams' ambitions will be suppressed.
+- **Treat near-term actions as part of the strategy**, checking each is feasible now, coordinated with the others, and resourced; replace any that is only a target.
+- **Note what rivals expect from you** and whether the focused plan would surprise them.
+- **Consider patience when no window of opportunity is open**: stay lean and ready rather than forcing a move.
+
+### Red flags
+
+- The 'strategy' is a set of numbers: ARR, share, MQLs, NPS targets with no 'how'.
+- Vision, mission and values slides with no named challenge.
+- Every segment, region and channel gets a share of budget; nothing is cut.
+- Leaders say 'we have a great strategy, we just have an execution problem'.
+- Every initiative is labelled 'strategic'; activity names are prefixed with 'strategy'.
+- The plan needs a 60-slide deck to explain and still has no single critical issue.
+- Initiatives that signal progress (rebrand, new dashboards, reorganization) without addressing the obstacle.
+
 ## What strategy is not
 
 Keep the word from meaning everything. Strategy is not:
@@ -83,16 +108,6 @@ Situation: a project-management SaaS vendor has seven product editions, four ICP
 5. Write an explicit 'not doing' list: segments, channels, products, campaigns that will be paused or cut.
 6. Check that the actions are feasible now, coordinated with each other, and resourced; replace any action that is only a target.
 7. Note what rivals expect from you and whether the focused plan would surprise them.
-
-## Red flags
-
-- The 'strategy' is a set of numbers: ARR, share, MQLs, NPS targets with no 'how'.
-- Vision, mission and values slides with no named challenge.
-- Every segment, region and channel gets a share of budget; nothing is cut.
-- Leaders say 'we have a great strategy, we just have an execution problem'.
-- Every initiative is labelled 'strategic'; activity names are prefixed with 'strategy'.
-- The plan needs a 60-slide deck to explain and still has no single critical issue.
-- Initiatives that signal progress (rebrand, new dashboards, reorganization) without addressing the obstacle.
 
 ## Related
 

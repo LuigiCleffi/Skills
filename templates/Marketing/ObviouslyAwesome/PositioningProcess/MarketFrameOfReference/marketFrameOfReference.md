@@ -7,6 +7,33 @@ description: "How to choose a market frame of reference that puts a product's st
 
 Pick the market category that makes your unique value obvious to the customers who care most about it, then pick a style for winning there. A market must already exist in customers' minds (unless you deliberately take on the rare, expensive job of creating one), because the point of naming it is to trigger assumptions about competitors, features and price that work for you. The original "default" market, set aside in Step 3, is only one candidate.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Start from the segment, value themes and alternatives** settled in the earlier steps, and treat the original default market as only one candidate.
+- **Generate candidate markets three ways**: ask which categories usually have your features and value, look at adjacent growing markets, and ask customers while treating answers as clues.
+- **List the assumptions each candidate triggers** (competitors, table-stakes features, price and model) and check them against the product and your best customers' minds.
+- **Drop any market that makes key strengths look odd** or demands basics you lack; choose a frame because it centers your value, not because it is popular.
+- **Go head to head only as the leader, with the field tilting, or where buyers know the category but no leader exists**, and then prove superiority on its established criteria.
+- **Play big fish, small pond against a strong leader** only in a listable subsegment with specific, important unmet needs you meet much better, large enough for this year's deals.
+- **In a subsegment, prove you are good enough on category basics**, speak the segment's language, and plan expansion to adjacent segments and defenses the leader cannot easily copy.
+- **Create a new category only after documenting why every existing one fails**, with a demonstrably new product, a why-now, long-term funding, and a plan against "just a feature" and fast followers.
+
+### Red flags
+
+- Every prospect's first question is "how are you better than [category giant]?".
+- A startup positioned head to head against an entrenched leader with no shifting ground.
+- A new category name invented in a meeting with no evidence buyers lack an existing frame for the product.
+- Category creation without a why-now, without funding for long-term education, or without a plan against "just a feature".
+- A niche defined by a cosmetic difference rather than a real, important unmet need.
+- A niche you cannot build a list for.
+- A growing, trendy adjacent market chosen because it is hot, though it hides the product's strengths.
+- Choosing a category solely because customers said so.
+- Subsegment play that never proves "good enough" on category basics.
+
 ## What the category does
 
 - Naming a market answers the buyer's question "what are you?" and tells them what to compare you with, which features to expect, what you will cost and what benefits to look for.
@@ -118,18 +145,6 @@ HVAC dispatch SaaS, value themes "win every emergency call" and "fix it the firs
 5. Choose the style using the decision rules; confirm segment size against this year's deal count for a subsegment play.
 6. Write the style's work plan: proof to gather, education needed, category criteria to meet, defensive risks.
 7. Only consider category creation after documenting why every existing category fails and how the why-now, budget and leadership defense will be handled.
-
-## Red flags
-
-- Every prospect's first question is "how are you better than [category giant]?".
-- A startup positioned head to head against an entrenched leader with no shifting ground.
-- A new category name invented in a meeting with no evidence buyers lack an existing frame for the product.
-- Category creation without a why-now, without funding for long-term education, or without a plan against "just a feature".
-- A niche defined by a cosmetic difference rather than a real, important unmet need.
-- A niche you cannot build a list for.
-- A growing, trendy adjacent market chosen because it is hot, though it hides the product's strengths.
-- Choosing a category solely because customers said so.
-- Subsegment play that never proves "good enough" on category basics.
 
 ## Related
 

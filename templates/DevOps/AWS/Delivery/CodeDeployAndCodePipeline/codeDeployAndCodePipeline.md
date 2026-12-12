@@ -7,6 +7,32 @@ description: How to orchestrate releases with AWS CodePipeline (stages, actions 
 
 CodePipeline orchestrates; CodeDeploy (or CloudFormation, ECS, Elastic Beanstalk) performs the deployment. Design the pipeline so one immutable artifact flows from source to production, every production stage is gated by tests or an explicit approval, and every deployment has alarms that stop it and an automatic rollback path that has been exercised.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Define pipelines in infrastructure code, never only in the console**, and give developers read access to them but not edit rights.
+- **Structure stages as source, build and test, staging deploy with automated checks, approval, then production**, promoting the same artifact throughout.
+- **Run pipelines from a tooling account into workload accounts**, encrypting artifacts with a customer-managed key and assuming a target-account role per action.
+- **Choose the deployment type and speed per environment**, using canary, linear, or blue/green with alarms in production rather than all at once.
+- **Make hook scripts idempotent, time-bounded, and genuinely validating**, and read secrets at runtime through the instance or task role.
+- **Attach alarms and automatic rollback to production deployment groups**, and add notifications for failures and pending approvals.
+- **Restrict approval permission to an approver group**, separate pipeline, action, and deployment roles, and get approval before changing production pipelines or roles.
+- **Prove the rollback path by triggering a deliberate failure in staging** before relying on it in production.
+
+### Red flags
+- Production deploy with no approval or automated quality gate before it.
+- Different artifacts built for staging and production.
+- Cross-account pipelines using the default AWS-managed S3 key (artifacts unreadable in the target account) or overly broad bucket policies.
+- `ValidateService` or `AfterAllowTestTraffic` hooks that always succeed.
+- No alarms on production deployment groups; automatic rollback disabled.
+- `AllAtOnce` in production for user-facing services.
+- Agents installed by hand, never updated; instance profiles with wide S3 access.
+- Pipelines edited in the console and diverging from the code that defines them.
+- Approvers who are also the authors of every change they approve.
+
 ## CodePipeline structure
 
 - A **pipeline** is a sequence of **stages**; each stage holds **actions** that run sequentially or in parallel (`runOrder`).
@@ -174,17 +200,6 @@ aws deploy update-deployment-group --application-name orders --current-deploymen
 6. Deploy the pipeline itself from code; review the change set and get approval before changing production pipelines, roles or deployment groups.
 7. Attach alarms and automatic rollback to production deployment groups; add failure and approval notifications.
 8. Run the pipeline end to end, trigger a deliberate failure in staging to confirm stop and rollback, then report what ran where.
-
-## Red flags
-- Production deploy with no approval or automated quality gate before it.
-- Different artifacts built for staging and production.
-- Cross-account pipelines using the default AWS-managed S3 key (artifacts unreadable in the target account) or overly broad bucket policies.
-- `ValidateService` or `AfterAllowTestTraffic` hooks that always succeed.
-- No alarms on production deployment groups; automatic rollback disabled.
-- `AllAtOnce` in production for user-facing services.
-- Agents installed by hand, never updated; instance profiles with wide S3 access.
-- Pipelines edited in the console and diverging from the code that defines them.
-- Approvers who are also the authors of every change they approve.
 
 ## Related
 - `../CiCdAndSdlc/ciCdAndSdlc.md` — choosing delivery vs deployment and the deployment strategy.

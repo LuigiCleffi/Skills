@@ -9,6 +9,32 @@ Use a managed search service when users need relevance-ranked full-text search, 
 
 Current note: Azure Search was renamed Azure Cognitive Search and then Azure AI Search. The book's `2015-02-28-preview` API, classic portal steps and free-tier document counts are obsolete; the service now also offers vector, hybrid and semantic ranking. Pin a current GA `api-version` (for example `2024-07-01`) and check the docs before relying on newer features.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Keep the database as the source of truth** and treat the search index as a rebuildable projection.
+- **Size tier, replicas and partitions before go-live**, with at least two replicas for production queries, since a tier change may mean a new service.
+- **Design the index in source control from the queries and facets the UI needs**, setting only the attributes each field requires plus analyzers and a suggester.
+- **Change an existing field by building a new versioned index**, switching the application, and keeping the old one as rollback until verified.
+- **Index idempotently with `mergeOrUpload`**, check every document status in a partial-failure response, and propagate source deletes to the index.
+- **Enforce visibility with a server-side security filter** on an ACL field, because search has no row-level security.
+- **Escape user values in filters or use `search.in`**, and prefer the simple query syntax for raw user input.
+- **Prefer Entra ID roles over keys and call search from the backend**, storing any key in Key Vault and pinning a GA `api-version`.
+
+### Red flags
+
+- Admin key in front-end code, Fiddler/Postman exports, or chat.
+- A preview `api-version` in production, or no `api-version` pinning at all.
+- Comma-separated tags in one string field; every field marked searchable, filterable and facetable.
+- Editing an index in the portal with no definition in source control.
+- Ignoring `207` partial failures; no delete propagation from the source.
+- User input concatenated into `$filter` or Lucene queries.
+- Free tier or a single replica serving production traffic.
+- Expecting search to enforce authorization without a security filter.
+
 ## Provisioning and capacity
 
 ```bash
@@ -101,17 +127,6 @@ GET /indexes/products-v1/docs?api-version=2024-07-01
 7. Test queries, filters, facets, highlighting and paging with real data; check relevance with sample searches.
 8. For schema changes, build a new versioned index, switch traffic, keep the old one as rollback until verified, then delete it with approval.
 9. Monitor query latency, throttling and indexer failures in Azure Monitor.
-
-## Red flags
-
-- Admin key in front-end code, Fiddler/Postman exports, or chat.
-- A preview `api-version` in production, or no `api-version` pinning at all.
-- Comma-separated tags in one string field; every field marked searchable, filterable and facetable.
-- Editing an index in the portal with no definition in source control.
-- Ignoring `207` partial failures; no delete propagation from the source.
-- User input concatenated into `$filter` or Lucene queries.
-- Free tier or a single replica serving production traffic.
-- Expecting search to enforce authorization without a security filter.
 
 ## Related
 

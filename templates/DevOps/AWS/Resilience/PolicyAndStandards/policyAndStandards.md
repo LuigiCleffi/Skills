@@ -7,6 +7,32 @@ description: How to detect threats and enforce security standards across AWS acc
 
 Run three layers in every account and Region, managed centrally from a delegated security account: preventive guardrails (SCPs, permission boundaries) that stop dangerous actions, detective services (GuardDuty for threats, Macie for sensitive data, Config and Security Hub for posture) that find what got through, and automated response through EventBridge. Response actions (isolating instances, revoking credentials, changing SCPs) affect production directly: confirm account, Region and environment, preserve evidence before changing anything, and get explicit approval unless the action is a pre-approved runbook step.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Run preventive, detective and automated-response layers in every account and Region**, managed from a delegated security tooling account with auto-enable.
+- **Enable GuardDuty, Security Hub, Macie, Access Analyzer and Config on an account's first day**, since detection is never retroactive.
+- **Protect these services with an SCP that only a break-glass role escapes**, tested on a sandbox OU and approved before production.
+- **Respond to a finding by preserving evidence, then containing**: snapshot and export logs, isolate the instance, and detach it rather than terminating.
+- **Deactivate an exposed key and review its CloudTrail activity** before removing what it created, then rebuild from a clean image through the pipeline.
+- **Route high-severity findings through EventBridge** to on-call, tickets and runbooks that are tested and keep a human approval for destructive steps.
+- **Start Macie with automated discovery, then target classification jobs** at flagged buckets, storing results encrypted with tightly scoped access.
+- **Scope and document every suppression rule and trusted list**, and review scores, suppressions and SCP exceptions on a schedule.
+
+### Red flags
+- Security services enabled in only some accounts or Regions.
+- Member account admins able to stop CloudTrail, GuardDuty or Config.
+- Findings with no owner, or only visible in a console nobody watches.
+- Terminating a compromised instance before capturing evidence.
+- Broad suppression rules or trusted IP lists covering whole networks.
+- Macie results bucket unencrypted or readable by many principals.
+- Leaked access keys rotated without reviewing what they did.
+- Credentials or finding details containing secrets pasted into chat or tickets.
+- New migrations planned on SMS or CloudEndure.
+
 ## Organization setup
 
 - Designate a security tooling account as **delegated administrator** for GuardDuty, Security Hub, Macie, Inspector and Config aggregation; turn on auto-enable for new member accounts.
@@ -96,17 +122,6 @@ Current note: AWS Server Migration Service (SMS) was discontinued in 2022 and Cl
 5. Triage the initial backlog: real issues first (public data, exposed keys, exploitable findings), then tune suppression and trusted lists with documented reasons.
 6. Rehearse incident response (a simulated GuardDuty finding via `create-sample-findings`) and fix gaps.
 7. Review security scores, suppressions and SCP exceptions on a schedule.
-
-## Red flags
-- Security services enabled in only some accounts or Regions.
-- Member account admins able to stop CloudTrail, GuardDuty or Config.
-- Findings with no owner, or only visible in a console nobody watches.
-- Terminating a compromised instance before capturing evidence.
-- Broad suppression rules or trusted IP lists covering whole networks.
-- Macie results bucket unencrypted or readable by many principals.
-- Leaked access keys rotated without reviewing what they did.
-- Credentials or finding details containing secrets pasted into chat or tickets.
-- New migrations planned on SMS or CloudEndure.
 
 ## Related
 - `../Inspector/inspector.md` — vulnerability findings that feed Security Hub.

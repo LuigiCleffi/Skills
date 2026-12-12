@@ -7,6 +7,32 @@ description: "How to build and enforce a UBIQUITOUS LANGUAGE: one model-based vo
 
 Use the domain model as the backbone of a single language, and commit the whole team to using it everywhere: conversation, tickets, specs, diagrams, tests and code. When a term feels awkward or ambiguous, experiment with alternative phrasings, settle on one, and then change the model and rename the code to match. A change in the language is a change in the model.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Look up a term in the context's glossary before naming anything**, and ask an expert or record an open question when it is missing.
+- **Use one model-based vocabulary everywhere**: conversation, tickets, specs, diagrams, tests, scenario steps and code, with one meaning per bounded context.
+- **Resolve every synonym and conflicting usage with an expert**, recording the chosen term, its definition and the rejected alternatives.
+- **Say key scenarios aloud using only model terms**, and treat clumsy phrasing as a missing or wrong concept to fix in the model.
+- **Rename code, tests, scenarios and glossary in one change when a term changes**, because a change in the language is a change in the model.
+- **Write tests and BDD scenarios that read as rules an expert would confirm**, using glossary terms verbatim.
+- **Replace technical stand-in names with domain terms in review**, where a `Manager`, `Data` or status code hides a concept.
+- **Keep diagrams small and documents text-first**, archiving any document the language has left behind.
+
+### Red flags
+
+- Developers and experts use different words for the same concept, or one word for two concepts, and nobody has noticed.
+- Code names match database tables or a vendor API instead of the business vocabulary.
+- A "business analyst" or lead who translates every conversation.
+- Tickets and specs written in UI terms ("the button on screen 3") instead of domain concepts.
+- New terms appear in meetings but the code keeps the old names.
+- BDD scenarios or tests that use different words from the glossary.
+- A huge generated UML diagram treated as the model; a design document no one reads but everyone is told to update.
+- The same term reused across bounded contexts with different meanings and no explicit mapping.
+
 ## The cost of a fractured language
 
 - Experts speak their field's jargon (rich but often inconsistent); developers speak in design and technical terms the experts do not share. Neither dialect works for both groups.
@@ -127,17 +153,6 @@ classDiagram
 5. When a term changes, do a rename refactor across code, tests, scenarios and glossary in one change.
 6. In review, flag names that are technical stand-ins (`Manager`, `Data`, `Info`, `Processor`, status codes) where a domain term exists.
 7. Keep diagrams small and documents text-first; delete or archive documents the language has left behind.
-
-## Red flags
-
-- Developers and experts use different words for the same concept, or one word for two concepts, and nobody has noticed.
-- Code names match database tables or a vendor API instead of the business vocabulary.
-- A "business analyst" or lead who translates every conversation.
-- Tickets and specs written in UI terms ("the button on screen 3") instead of domain concepts.
-- New terms appear in meetings but the code keeps the old names.
-- BDD scenarios or tests that use different words from the glossary.
-- A huge generated UML diagram treated as the model; a design document no one reads but everyone is told to update.
-- The same term reused across bounded contexts with different meanings and no explicit mapping.
 
 ## Related
 

@@ -7,6 +7,32 @@ description: "What positioning is and why every marketing and sales tactic depen
 
 Positioning is the deliberate choice of how a product is the best at something that a clearly defined market cares a lot about. It works as context setting: buyers meeting something new grab every available clue to decide what it is, who it is for and why they should care, and that context can make a world-class product look worthless or an ordinary one look essential. Never accept the "default" positioning a product was born with; check whether it still puts the product's strengths at the center, and change it deliberately when it does not.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Treat positioning as an input to every tactic**, and settle it before adding budget, headcount or channels to fix confused prospects.
+- **Diagnose with the four symptoms against real data**: prospects' descriptions, won and lost deals, early churn reasons and feature requests, and price pushback.
+- **Write down the current frame and the four decisions it implies**: target buyers and channel, competitive alternatives, pricing and margin, key features and roadmap.
+- **Ask whether the product drifted into something else or the market moved** since the frame was chosen, since either can leave it poorly positioned.
+- **Test whether your best features sound natural or strange in the current frame**, and brainstorm two or three frames where they would be obvious.
+- **Choose the context deliberately instead of accepting the default** the creators assumed, making sure it puts the product's strengths at the center.
+- **Expect repositioning to change the company, not just copy**: roadmap, pricing and target accounts follow the new frame.
+- **Do not rewrite messaging yet**; confirm with best customers and their real alternatives through the step-by-step positioning process first.
+
+### Red flags
+
+- "Our category is obvious" or "we have always been an X", with no evidence that customers see it that way.
+- Demos and first calls spent explaining what the product is rather than why it is better.
+- Increasing ad spend or sales headcount to fix confused prospects.
+- Website copy describing the product exactly as the founders imagined it on day one.
+- The product's most loved capability sounds odd or irrelevant in the stated category.
+- Customers and prospects describe the product in incompatible ways.
+- Features requested by churned customers driving the roadmap.
+- Competing on price because nobody can say what is different.
+
 ## Why positioning comes first
 
 - Every tactic (account-based marketing, content, campaigns, sales pitches, growth experiments) takes positioning as an input. Better targeting needs a clear best-fit customer; better content needs clear value and differentiators.
@@ -86,17 +112,6 @@ A B2B SaaS team built "a project-management tool for creative agencies". Prospec
 4. Ask whether the product drifted (Trap 1) or the market moved (Trap 2) since that frame was chosen.
 5. Test whether the best features sound natural or strange in the current frame; brainstorm two or three alternative frames where they would sound obvious.
 6. Do not rewrite messaging yet. Route the work into the 10-step process, starting with [best customers](../../PositioningProcess/BestCustomers/bestCustomers.md).
-
-## Red flags
-
-- "Our category is obvious" or "we have always been an X", with no evidence that customers see it that way.
-- Demos and first calls spent explaining what the product is rather than why it is better.
-- Increasing ad spend or sales headcount to fix confused prospects.
-- Website copy describing the product exactly as the founders imagined it on day one.
-- The product's most loved capability sounds odd or irrelevant in the stated category.
-- Customers and prospects describe the product in incompatible ways.
-- Features requested by churned customers driving the roadmap.
-- Competing on price because nobody can say what is different.
 
 ## Related
 

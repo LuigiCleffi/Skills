@@ -7,6 +7,34 @@ description: "How to put a new positioning into play across the company and keep
 
 A finished positioning only pays off when it becomes real across the company. Translate it first into a sales story the team agrees on, then into a master messaging document, then into roadmap and pricing choices that reinforce the chosen market. Review the positioning every six months, or sooner when competitors, regulation, the economy, technology or customer attitudes shift.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Agree on the sales story as a team before writing any copy**: problem, today's alternatives and their gaps, perfect-world purchase criteria, category introduction, value themes, objections and proof, next step.
+- **Open the first-call pitch with the problem**, then show where current approaches fall short, so prospects judge you on your criteria rather than the leader's.
+- **Have marketing write one master messaging document from the agreed story**, review it with sales and product, and build every asset from that baseline so wording does not drift.
+- **Rebuild the first-call deck, website and key assets from the messaging document**, not from the previous campaign's copy.
+- **Reprioritize the roadmap for the new category**, keeping features that reinforce the position and flagging those that contradict it.
+- **Align pricing with what buyers expect in the chosen category**, so the price itself signals you belong there.
+- **Review the positioning every six months and after major events** such as a credible entrant, regulation, economic shifts, new technology or changing customer attitudes.
+- **Change positioning only when target customers' perceptions change**; then restart at competitive alternatives and recheck attributes and value.
+
+### Red flags
+
+- The team jumps from workshop to new homepage copy without agreeing on a sales story.
+- The first-call deck opens with company history or features instead of the problem.
+- No "perfect world" or purchase-criteria step, so prospects evaluate on the leader's terms.
+- Each campaign rewrites the value proposition from the last campaign's copy.
+- Roadmap still prioritized for the old category.
+- Price anchored to the old category after moving to a more valuable frame.
+- Repositioning in panic every time a competitor makes news, or never reviewing at all.
+- Ignoring a recession, regulation or technology shift that changes what buyers value.
+
+Current note: Dunford later expanded the sales-story arc into a full book on B2B pitches (*Sales Pitch*, 2023); the structure above is the version given in *Obviously Awesome*.
+
 ## 1. Sales story before messaging
 
 For businesses with a sales conversation (most B2B), the positioning must show up in how sellers frame the product, especially on the first call. As a team, agree on the components of the story (not slide copy or design):
@@ -79,19 +107,6 @@ Check the positioning every six months, and whenever a major event could change 
 5. Check pricing against category price expectations.
 6. Set a six-month review and list the triggers that would prompt an earlier one.
 7. At each review, ask whether best customers' alternatives or evaluation criteria have changed; if so, rerun from Step 4.
-
-## Red flags
-
-- The team jumps from workshop to new homepage copy without agreeing on a sales story.
-- The first-call deck opens with company history or features instead of the problem.
-- No "perfect world" or purchase-criteria step, so prospects evaluate on the leader's terms.
-- Each campaign rewrites the value proposition from the last campaign's copy.
-- Roadmap still prioritized for the old category.
-- Price anchored to the old category after moving to a more valuable frame.
-- Repositioning in panic every time a competitor makes news, or never reviewing at all.
-- Ignoring a recession, regulation or technology shift that changes what buyers value.
-
-Current note: Dunford later expanded the sales-story arc into a full book on B2B pitches (*Sales Pitch*, 2023); the structure above is the version given in *Obviously Awesome*.
 
 ## Related
 

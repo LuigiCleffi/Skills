@@ -9,6 +9,33 @@ Every principal gets the least privilege it needs, through temporary credentials
 
 IAM, SCP and secret changes are security-sensitive production changes: confirm the account and environment, show the policy diff (and IAM Access Analyzer validation) before applying, get explicit approval, keep the previous policy version to roll back, and never paste secret values, access keys or tokens into code, logs, tickets or chat.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Pick the identity mechanism by principal**: Identity Center for people, roles for workloads, OIDC for CI, and an external ID condition for third parties.
+- **Write narrow policies with specific actions, ARNs and conditions**, and validate each with IAM Access Analyzer before applying.
+- **Remember that SCPs, permissions boundaries and session policies only limit**; an identity or resource policy must still allow the action, and any explicit deny wins.
+- **Debug `AccessDenied` in a fixed order**: confirm the caller, then check SCPs, boundary, session policy, explicit denies, identity policy, resource policy and the KMS key policy.
+- **Require a permissions boundary on any role developers create**, and deny changes to the boundary policy itself.
+- **Trust specific role ARNs in cross-account and OIDC trust policies**, pinning repository and branch or environment for CI and requiring MFA for human admin roles.
+- **Keep every secret in Secrets Manager or Parameter Store**, reference it at runtime, enable and test rotation, and rotate first if one leaks.
+- **Ship IAM, SCP and secret changes through IaC with a shown diff and approval**, keeping the previous version to roll back and testing SCPs on a sandbox OU first.
+
+### Red flags
+
+- Root access keys, or root used for daily work.
+- `"Action": "*"`, `"Resource": "*"` on custom policies; `iam:PassRole` on `*`.
+- Long-lived access keys in CI variables, laptops, AMIs or repos; keys older than 90 days.
+- Trust policies allowing a whole account or `"Principal": "*"` without conditions; third-party roles without external ID.
+- OIDC trust policies that do not pin the repository and branch or environment.
+- Believing an SCP or boundary grants access; troubleshooting `AccessDenied` without checking SCPs and KMS key policies.
+- Secrets in user data, environment variables committed to Git, CloudFormation parameters with defaults, or printed in build logs.
+- Secrets Manager secret with rotation configured but never tested.
+- Cognito identity pool roles granting table-wide access instead of per-user conditions.
+
 ## Shared responsibility and terms
 
 - AWS secures the cloud (facilities, hardware, hypervisor, managed service internals). You secure what you put in it: identities and permissions, data and its encryption, network rules, and the guest OS on EC2. With Fargate, Lambda and managed databases AWS takes the OS, but data and access remain yours.
@@ -155,18 +182,6 @@ Never echo `get-secret-value` output into CI logs; mask values and fetch inside 
 5. Deploy through IaC; never through ad hoc console edits.
 6. Move secrets into Secrets Manager or Parameter Store, wire runtime retrieval, enable rotation, and remove secrets from code, env files and pipeline variables.
 7. Verify: allowed calls succeed, a denied call fails as expected, CloudTrail records the access, unused permissions are trimmed later with Access Analyzer.
-
-## Red flags
-
-- Root access keys, or root used for daily work.
-- `"Action": "*"`, `"Resource": "*"` on custom policies; `iam:PassRole` on `*`.
-- Long-lived access keys in CI variables, laptops, AMIs or repos; keys older than 90 days.
-- Trust policies allowing a whole account or `"Principal": "*"` without conditions; third-party roles without external ID.
-- OIDC trust policies that do not pin the repository and branch or environment.
-- Believing an SCP or boundary grants access; troubleshooting `AccessDenied` without checking SCPs and KMS key policies.
-- Secrets in user data, environment variables committed to Git, CloudFormation parameters with defaults, or printed in build logs.
-- Secrets Manager secret with rotation configured but never tested.
-- Cognito identity pool roles granting table-wide access instead of per-user conditions.
 
 ## Related
 

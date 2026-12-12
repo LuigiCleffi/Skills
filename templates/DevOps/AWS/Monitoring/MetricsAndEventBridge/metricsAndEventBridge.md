@@ -7,6 +7,32 @@ description: How CloudWatch metrics work (namespaces, dimensions, statistics and
 
 A metric is a regional, time-ordered series identified by namespace, name and dimensions; you query it as statistics over a period. Watch a few metrics per service that reflect user-facing health, publish business KPIs as custom metrics, and use EventBridge rules so the platform reacts to events instead of people polling consoles. Rules and targets can start, stop or modify resources, so confirm the account, region and environment, and review targets and permissions before enabling a rule in production.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Map each user-facing symptom and business KPI to a metric with explicit dimensions**, and query it with exactly the dimensions it was published with.
+- **Use percentiles such as p99 for latency** and pair status checks with load balancer health and application error metrics.
+- **Publish custom metrics through EMF or batched `PutMetricData`**, with permission limited by namespace and low-cardinality dimension values.
+- **Reserve high-resolution metrics for short spikes** that one-minute data hides, because they cost more.
+- **Build dashboards in code with health signals at the top** and a runbook link, and review who each one is shared with.
+- **Test every event pattern with `test-event-pattern`**, then ship rule, target, scoped target permissions, retry policy and DLQ together in one stack.
+- **Deploy new rules to non-production or disabled first**, trigger a real event, and document disabling the rule as the rollback.
+- **Use EventBridge Scheduler for cron and rate schedules**, and alarm on DLQ depth and `FailedInvocations` once rules are live.
+
+### Red flags
+- Alarming on Average latency while p99 is what users feel.
+- Custom metrics with user IDs, request IDs or timestamps as dimensions.
+- One `PutMetricData` call per request on a hot path instead of EMF or batching.
+- Dashboards shared publicly, or built by hand and lost when someone edits them.
+- EventBridge rules without a DLQ, or targets with resource policies open to any rule (`events.amazonaws.com` without `aws:SourceArn`).
+- Rules that terminate, stop or modify resources deployed straight to production without a dry run.
+- Event patterns that are too broad (`"source": ["aws.ec2"]` alone) feeding an action target.
+- Recursive event loops between a rule and its own target.
+- New scheduled rules where EventBridge Scheduler fits better.
+
 ## Metric model
 
 - **Namespace**: container, `AWS/EC2`, `AWS/Lambda`, or your own like `App/Prod`. Never publish into an `AWS/` namespace.
@@ -128,17 +154,6 @@ Current note: CloudWatch Events is now EventBridge; old rules live on the defaul
 5. For automation, write the event pattern, test it with `test-event-pattern`, and define rule, target, target permissions, retry policy and DLQ in one stack. Review the change set.
 6. Deploy to a non-production account or a disabled rule first; trigger a real event and confirm the target ran.
 7. Enable in production, alarm on the DLQ depth and target failures (`FailedInvocations`), and document how to disable the rule quickly as the rollback.
-
-## Red flags
-- Alarming on Average latency while p99 is what users feel.
-- Custom metrics with user IDs, request IDs or timestamps as dimensions.
-- One `PutMetricData` call per request on a hot path instead of EMF or batching.
-- Dashboards shared publicly, or built by hand and lost when someone edits them.
-- EventBridge rules without a DLQ, or targets with resource policies open to any rule (`events.amazonaws.com` without `aws:SourceArn`).
-- Rules that terminate, stop or modify resources deployed straight to production without a dry run.
-- Event patterns that are too broad (`"source": ["aws.ec2"]` alone) feeding an action target.
-- Recursive event loops between a rule and its own target.
-- New scheduled rules where EventBridge Scheduler fits better.
 
 ## Related
 - `../CloudWatchAndXRay/cloudWatchAndXRay.md` — agent metrics, alarms, tracing.

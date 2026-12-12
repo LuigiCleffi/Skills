@@ -7,6 +7,35 @@ description: "How to turn data into marketing insight and measure what marketing
 
 Research exists to produce insight that changes a decision, not to collect data. Start from a business question that is neither too broad nor too narrow, spend on research only up to the value of the better decision it will buy, and combine methods so the weaknesses of each are covered. Then size the opportunity carefully (potential is not forecast, forecast is not quota) and close the loop with a small set of metrics, models and a dashboard that show what marketing actually delivers.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Start from the decision the research must change**, writing one business question that is neither too broad nor too narrow and challenging its assumptions.
+- **Cap the research budget at the value of the better decision it buys**, and skip research that cannot change the decision.
+- **Check internal and secondary data first**, then pick primary approaches to fit the research type, combining qualitative and quantitative methods so their weaknesses offset.
+- **Pretest every questionnaire or guide**, choosing question types deliberately and keeping surveys short to avoid burnout.
+- **Use a proper sampling frame and probability sampling when you need to generalize**, and never generalize from focus groups or convenience samples.
+- **Turn findings into decision economics and a recommendation**, with sensitivity checks, and claim cause and effect only from controlled experiments.
+- **Keep market potential, forecasts, quotas and budgets distinct**, stating assumptions and triangulating at least two forecasting methods.
+- **Build a lean dashboard across customer, unit, cash-flow and brand metrics** with performance and early-warning scorecards, and handle customer data only with consent.
+
+### Red flags
+
+- A research request that cannot name the decision it will change.
+- Spending more on research than the decision is worth, or nothing on a decision worth millions.
+- Generalizing from a handful of focus groups or a convenience sample.
+- Leading or ambiguous questions; long surveys that cause burnout; no pretest.
+- Trusting stated intentions over observed behavior without checking.
+- Claiming causality from correlations or campaign before-and-after data without a control.
+- Treating market potential, forecast and quota as the same number; forecasts with no stated assumptions about marketing spend and environment.
+- Sales-force forecasts taken at face value.
+- Dashboards with dozens of vanity metrics and no early-warning indicators or link to profit and brand health.
+- Marketing-mix models that leave out sales force and trade spend.
+- Customer data used without consent, or tracking and facial recognition deployed without transparency.
+
 ## Scope of marketing research
 
 - **Definition**: the function that links consumers, customers and the public to the marketer through information used to identify opportunities and problems; generate, refine and evaluate marketing actions; monitor performance; and improve understanding of marketing. It specifies the information needed, designs the method, runs collection, analyzes results and communicates findings and implications.
@@ -236,20 +265,6 @@ Consent, data handling, incentives, no deception.
 7. Analyze with summary statistics, models and sensitivity checks; turn results into decision economics and a recommendation.
 8. For sizing, separate market potential, market forecast, company forecast, quota and budget; triangulate at least two forecasting methods.
 9. Define metrics across the four pathways and build a dashboard with performance and early-warning scorecards; review and prune it.
-
-## Red flags
-
-- A research request that cannot name the decision it will change.
-- Spending more on research than the decision is worth, or nothing on a decision worth millions.
-- Generalizing from a handful of focus groups or a convenience sample.
-- Leading or ambiguous questions; long surveys that cause burnout; no pretest.
-- Trusting stated intentions over observed behavior without checking.
-- Claiming causality from correlations or campaign before-and-after data without a control.
-- Treating market potential, forecast and quota as the same number; forecasts with no stated assumptions about marketing spend and environment.
-- Sales-force forecasts taken at face value.
-- Dashboards with dozens of vanity metrics and no early-warning indicators or link to profit and brand health.
-- Marketing-mix models that leave out sales force and trade spend.
-- Customer data used without consent, or tracking and facial recognition deployed without transparency.
 
 ## Related
 

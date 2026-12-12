@@ -7,6 +7,31 @@ description: "Orienting in PostgreSQL - when it fits and when it does not, the c
 
 PostgreSQL is a relational database that is also an application platform: types, operators, functions in several languages, extensions and foreign tables are all first-class objects. Before changing anything, find out which server version you are on, which database and schema you are in, and which extensions are installed; then use the database's own features instead of rebuilding them in application code.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Identify the engine, version, hosting model and environment first**, since managed offerings and forks restrict or change features that community PostgreSQL advice assumes.
+- **Confirm the connection context before acting**: current database, current user and `search_path` decide where unqualified names resolve and where new objects land.
+- **Map the problem to a PostgreSQL feature** (type, extension, function, foreign table, trigger) before writing an application-side workaround.
+- **Check that a feature exists in the target version and is allowed by the provider** before planning work that depends on it.
+- **Install extensions per database into a dedicated schema**, and only in the databases that need them.
+- **Apply minor releases routinely and plan major upgrades before end of life**, checking that every installed extension exists for the new version.
+- **Run DDL inside a transaction where possible and verify with catalog queries**, because PostgreSQL DDL is transactional and can be rolled back.
+- **Pass credentials through driver configuration, `.pgpass` or environment secrets**, and keep the driver current with the server.
+
+### Red flags
+
+- Assuming Oracle behavior: uppercase identifiers, `''` as NULL, implicit commit after DDL, `DUAL`.
+- Everything, including extension objects, dumped into `public`.
+- Running an end-of-life major version, or skipping minor releases.
+- Creating custom casts or operators that silently change existing queries.
+- Using rules where a trigger fits.
+- Credentials embedded in source code or connection strings checked into the repository.
+- Advice for a fork (Redshift, Aurora) applied to community PostgreSQL or the reverse, without checking.
+
 ## When PostgreSQL fits, and when it does not
 
 - Fits: transactional applications, analytics, geospatial (PostGIS), semi-structured data (`jsonb`, `hstore`), graph-like paths (`ltree`), heavy in-database logic.
@@ -109,16 +134,6 @@ Amazon Redshift, Greenplum, Netezza, EnterpriseDB Advanced Server, Citus (now an
 4. Map the problem to a PostgreSQL feature (type, extension, function, FDW, trigger) before writing application-side workarounds.
 5. Check that the feature exists in the target version and is allowed by the hosting provider.
 6. Make changes in a transaction where possible (DDL is transactional) and verify with catalog queries.
-
-## Red flags
-
-- Assuming Oracle behavior: uppercase identifiers, `''` as NULL, implicit commit after DDL, `DUAL`.
-- Everything, including extension objects, dumped into `public`.
-- Running an end-of-life major version, or skipping minor releases.
-- Creating custom casts or operators that silently change existing queries.
-- Using rules where a trigger fits.
-- Credentials embedded in source code or connection strings checked into the repository.
-- Advice for a fork (Redshift, Aurora) applied to community PostgreSQL or the reverse, without checking.
 
 ## Related
 

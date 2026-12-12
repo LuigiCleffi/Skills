@@ -11,6 +11,31 @@ description: "The design patterns that show up in TDD and when each one appears,
 
 In TDD, patterns are usually discovered, not planned. Some come up while you write a test and need to express a new scenario. Others come up while you refactor to remove duplication. Introduce a pattern when the tests or the duplication call for it, never as an up-front design phase.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Start from the test for the behavior you need, not from a pattern**, and introduce a pattern only when a test or real duplication calls for it.
+- **Get to green with the simplest code first**, even a plain conditional, then refactor toward a pattern once duplication appears.
+- **Replace a conditional the second time it repeats** with a Pluggable Object, or with a Null Object when the special case is absence.
+- **Make widely shared, algebra-like values immutable Value Objects** with equality, returning a new object from every operation.
+- **Let a duplicated sequence become a Template Method and a duplicated aggregate a Composite**, adding a Collecting Parameter when results spread across many objects.
+- **Express a new test scenario with an Imposter**, an object with the same protocol, and use a Factory Method to keep tests stable while implementation classes change.
+- **Pass dependencies in explicitly instead of using a Singleton** or other global state.
+- **Run the tests after every step and back out any pattern** that adds more code than the duplication it removes.
+
+### Red flags
+
+- The same `if (x == null)` or `if (kind == ...)` check in two or more methods.
+- Mutable shared objects (money, dates, coordinates) causing "changed behind my back" bugs.
+- Parallel classes like `OverallAccount` that duplicate the summing logic of `Account`.
+- A hierarchy of one-method subclasses, or a switch that mirrors method names.
+- Patterns introduced "for future flexibility" without a test or duplication that requires them.
+- Singletons or other global state used to reach collaborators.
+- Factory methods everywhere when plain constructors would do.
+
 ## When each pattern shows up
 
 | Pattern | Writing a test | Refactoring |
@@ -138,16 +163,6 @@ writeTo(w: IndentingWriter) {
 3. Get to green with the simplest code, even if it's a conditional.
 4. Refactor when duplication appears: a repeated conditional suggests Pluggable Object or Null Object, a duplicated sequence suggests Template Method, a duplicated aggregate suggests Composite (plus Collecting Parameter for the results).
 5. Re-run the tests after every step. Back out a pattern that adds more code than the duplication it removes.
-
-## Red flags
-
-- The same `if (x == null)` or `if (kind == ...)` check in two or more methods.
-- Mutable shared objects (money, dates, coordinates) causing "changed behind my back" bugs.
-- Parallel classes like `OverallAccount` that duplicate the summing logic of `Account`.
-- A hierarchy of one-method subclasses, or a switch that mirrors method names.
-- Patterns introduced "for future flexibility" without a test or duplication that requires them.
-- Singletons or other global state used to reach collaborators.
-- Factory methods everywhere when plain constructors would do.
 
 ## Related
 

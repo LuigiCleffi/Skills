@@ -7,6 +7,35 @@ description: "How to acquire, satisfy, retain and grow profitable customers: the
 
 A sale is the start of a relationship, not the goal. Build a base of loyal, profitable customers by meeting or slightly exceeding expectations you set honestly, measuring satisfaction and defection, investing in retention wherever the lifetime value at risk exceeds the cost of keeping the customer, and earning trust through competence, honesty and benevolence. Manage customers by their lifetime value, not their last transaction, and remember that loyalty can never be bought with tricks; it is the result of a consistently good product, service and brand experience.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Map the 5-A funnel with real numbers** (awareness, appeal, ask, act, advocate) and fix the weakest conversion first.
+- **Define and measure retention by segment and source**, and use lost-customer research to separate actionable defection causes from ones you cannot change.
+- **Spend on retention while it costs less than the lifetime value at risk**, computing customer profitability with activity-based costs rather than revenue alone.
+- **Set expectations you can meet and protect the floor before chasing delight**, because falling short hurts satisfaction more than exceeding helps.
+- **Measure satisfaction with several tools**: driver ratings, NPS with follow-up, share of wallet, mystery shopping and competitor benchmarks.
+- **Choose loyalty levers that differentiate**: close listening and advisory groups, a program or club members remember, and communities built for timely, relevant, frequent conversation.
+- **Personalize only with permission and expected data**, keep a route to a live person, make complaining easy, resolve complaints fast, and encourage only honest, disclosed reviews.
+- **Manage the customer portfolio and trust**: reward the most profitable customers, restructure service for unprofitable ones, and audit competence, honesty and benevolence, especially with long-time customers.
+
+### Red flags
+
+- Acquisition budget dwarfs retention budget while churn is high.
+- Deep sign-up discounts that bring in customers who leave when the promotion ends.
+- Marketing promises that operations cannot keep; delight initiatives while basic failures persist.
+- Complaint volume treated as the satisfaction metric (most unhappy customers never complain).
+- NPS as the only metric, tied to bonuses, with no diagnostic follow-up.
+- A loyalty program identical to competitors', or one members forget they belong to.
+- Fake or incentivized undisclosed reviews, pseudonymous self-praise, or attacking competitors' reviews.
+- Personalization that uses data customers did not expect you to have, or no way to reach a human.
+- Hard-to-cancel subscriptions, hidden fees or bait pricing (honesty and benevolence violations).
+- Customer profitability measured by revenue or gross margin only, ignoring cost to serve.
+- Cutting corners with long-standing customers because they 'won't notice'.
+
 ## The 5-A customer acquisition funnel
 
 1. **Awareness**: the customer encounters the offering (company communication, point of sale, advocacy by others), usually alongside several alternatives.
@@ -225,20 +254,6 @@ Honest-practice check: cancellation must be as easy as signing up; no hidden ren
 8. Build complaint handling and service recovery; monitor reviews and social channels; encourage honest reviews only.
 9. Manage the portfolio: reward the best customers, reprice or restructure service for unprofitable ones, cross-sell where it pays.
 10. Audit trust on competence, honesty and benevolence, especially with long-time customers.
-
-## Red flags
-
-- Acquisition budget dwarfs retention budget while churn is high.
-- Deep sign-up discounts that bring in customers who leave when the promotion ends.
-- Marketing promises that operations cannot keep; delight initiatives while basic failures persist.
-- Complaint volume treated as the satisfaction metric (most unhappy customers never complain).
-- NPS as the only metric, tied to bonuses, with no diagnostic follow-up.
-- A loyalty program identical to competitors', or one members forget they belong to.
-- Fake or incentivized undisclosed reviews, pseudonymous self-praise, or attacking competitors' reviews.
-- Personalization that uses data customers did not expect you to have, or no way to reach a human.
-- Hard-to-cancel subscriptions, hidden fees or bait pricing (honesty and benevolence violations).
-- Customer profitability measured by revenue or gross margin only, ignoring cost to serve.
-- Cutting corners with long-standing customers because they 'won't notice'.
 
 ## Related
 

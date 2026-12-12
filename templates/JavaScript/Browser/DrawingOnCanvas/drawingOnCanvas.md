@@ -7,6 +7,32 @@ description: "Drawing with the 2D canvas API (context state, paths, curves, text
 
 Treat a canvas as a pixel surface with no memory of what you drew: keep the scene in your own data, and redraw it from that data whenever it changes. Keep geometry in pure functions and confine the stateful drawing context to a thin render layer.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Choose canvas only for volume or per-pixel work**; use HTML for flowing or accessible text and SVG for crisp shapes with their own event handlers.
+- **Keep the scene as plain data and redraw it from that data** whenever it changes, with geometry and viewport math in pure functions.
+- **Set every style a render function relies on right before drawing**, since context state carries over into every later call.
+- **Start each new shape with `beginPath`**, give angles in radians, and close a path explicitly when its closing edge must be stroked.
+- **Wrap every temporary transform or style change in `save` and `restore`**, including around each branch of recursive drawing.
+- **Load images before drawing them** by awaiting `decode`, and animate with `requestAnimationFrame`, clearing each frame and stepping from elapsed time.
+- **Size the canvas through its width and height attributes**, scaled by `devicePixelRatio`, and map pointer coordinates back to the model yourself.
+- **Unit-test the pure geometry without a canvas** and check the render layer with a fake context that records the call sequence.
+
+### Red flags
+
+- Strokes that grow heavier or shapes that connect unexpectedly: missing `beginPath`.
+- A transform or `globalAlpha` set without `save`/`restore`, leaking into later drawing.
+- Degrees passed to `arc` or `rotate`.
+- Canvas sized only through CSS (blurry), or resized every frame (clears and resets state).
+- Trying to "move" a drawn shape instead of redrawing from state.
+- Click handling with no mapping from pixels back to the model.
+- Hard-coded magic coordinates everywhere instead of parameterized shape functions.
+- Long text or interactive controls drawn on canvas where HTML would do.
+
 ## Choosing a graphics interface
 
 | Need | Prefer |
@@ -112,17 +138,6 @@ function withTransform(cx, draw) {
 5. Load images up front (await `decode`) or tolerate unloaded images in a redraw loop.
 6. Drive animation with `requestAnimationFrame` and time deltas; clear before each frame.
 7. Check sizing: attribute size, CSS size and `devicePixelRatio` agree.
-
-## Red flags
-
-- Strokes that grow heavier or shapes that connect unexpectedly: missing `beginPath`.
-- A transform or `globalAlpha` set without `save`/`restore`, leaking into later drawing.
-- Degrees passed to `arc` or `rotate`.
-- Canvas sized only through CSS (blurry), or resized every frame (clears and resets state).
-- Trying to "move" a drawn shape instead of redrawing from state.
-- Click handling with no mapping from pixels back to the model.
-- Hard-coded magic coordinates everywhere instead of parameterized shape functions.
-- Long text or interactive controls drawn on canvas where HTML would do.
 
 ## Testing notes
 

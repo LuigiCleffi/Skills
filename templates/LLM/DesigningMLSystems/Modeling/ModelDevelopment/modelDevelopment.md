@@ -7,6 +7,32 @@ description: "Framing an ML problem (task type, output, objective function, deco
 
 Frame the problem before picking a model, start with the simplest thing that can work, and judge every candidate against explicit baselines and slice-level, robustness, and calibration checks, not a single aggregate score. Model development is iterative: every change is an experiment that must be tracked well enough to reproduce.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Restate the request as input, output and objective**, choosing a framing that survives new classes and outputs you can score automatically.
+- **Split conflicting goals into separate components** and combine their scores with weights you can retune without retraining.
+- **Build baselines before models**: random, majority class, a heuristic, the existing solution, and humans where available.
+- **Adopt ML in phases, from heuristic to simplest model to optimized simple models**, reaching for complex models or fine-tuning only when simpler ones are exhausted.
+- **Give every candidate the same tuning budget** and compare learning curves and the trade-offs that matter, never tuning on the test split.
+- **Track every run with code, data, seed, environment and model or prompt versions** so any result can be rebuilt.
+- **Debug by adding components one at a time, overfitting a small batch, and fixing seeds** so differences come from your change.
+- **Evaluate beyond the headline metric** with perturbation, invariance, directional, calibration and slice checks, and record the baselines beaten and weak slices.
+
+### Red flags
+
+- A metric reported with no baseline, or an F1 that equals what label-frequency guessing gives.
+- Reaching for a fine-tune, a frontier model, or an ensemble before a heuristic or prompted baseline exists.
+- Hyperparameters, prompts, or few-shot examples chosen by looking at test-set results.
+- One favored model got weeks of tuning; the alternative got an afternoon.
+- Runs without recorded data version, seed, model version, or prompt version; "the good run" cannot be reproduced.
+- Only overall accuracy reported; no slice table; sensitive attributes used as features.
+- Raw model probabilities or LLM self-rated confidence used as thresholds without a calibration check.
+- An N-way output layer that must be retrained whenever a class is added.
+
 ## Frame the problem
 
 - A business complaint ("support is slow") is not an ML problem. An ML problem has an input, an output, and an objective function. Find the real bottleneck (e.g. routing tickets) and frame that.
@@ -101,17 +127,6 @@ Metrics mean nothing without a baseline. On a 90/10 imbalanced task, guessing by
 5. Compare candidates with equal tuning budgets, learning curves, and the trade-offs that matter for this product.
 6. Evaluate offline beyond the headline metric: perturbation, invariance, directional, calibration, confidence thresholds, and critical slices.
 7. Record the decision, the baselines beaten, and the known weak slices before handing off to deployment.
-
-## Red flags
-
-- A metric reported with no baseline, or an F1 that equals what label-frequency guessing gives.
-- Reaching for a fine-tune, a frontier model, or an ensemble before a heuristic or prompted baseline exists.
-- Hyperparameters, prompts, or few-shot examples chosen by looking at test-set results.
-- One favored model got weeks of tuning; the alternative got an afternoon.
-- Runs without recorded data version, seed, model version, or prompt version; "the good run" cannot be reproduced.
-- Only overall accuracy reported; no slice table; sensitive attributes used as features.
-- Raw model probabilities or LLM self-rated confidence used as thresholds without a calibration check.
-- An N-way output layer that must be retrained whenever a class is added.
 
 ## Testing notes
 

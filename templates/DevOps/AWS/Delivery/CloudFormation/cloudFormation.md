@@ -7,6 +7,32 @@ description: "How to write, validate, deploy and operate AWS CloudFormation temp
 
 Treat every template as production code: lint it, review it, deploy it from a pipeline, and never update a live stack without reading a change set first. The dangerous moment is an update that *replaces* or *deletes* a stateful resource, so protect stateful resources with DeletionPolicy and stack policies before the first deploy, not after the first incident.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Confirm the account, region, environment, and current stack status** before changing anything, and parameterize environment differences instead of hardcoding IDs, regions, or AMIs.
+- **Keep secrets out of templates, parameter defaults, user data, and outputs**, resolving them dynamically or passing only a secret's name for the workload to read at runtime.
+- **Protect stateful resources** with deletion and replacement policies, stack policies, and termination protection, and never rename a logical ID casually.
+- **Lint and policy-check templates locally and in the pipeline**, then review a change set for replacements, removals, and IAM changes before executing it.
+- **Get explicit approval for production or destructive change sets**, set rollback triggers on key alarms, and verify the application works, not just the stack status.
+- **Use creation policies with signals to wait for configuration**, adding explicit dependencies only for hidden ones, and bake images for anything beyond a few packages.
+- **Split templates by ownership and lifecycle**, using nested stacks for reusable blocks and exports only for stable identifiers.
+- **Detect drift periodically and fix it in code**, and record what changed and how to roll back.
+
+### Red flags
+- Updating production with `deploy` and no reviewed change set.
+- Stateful resources without DeletionPolicy, or renaming a logical ID (which replaces the resource).
+- Passwords as parameter defaults, in `UserData`, outputs or committed parameter files.
+- Hardcoded AMI IDs, account IDs, ARNs or Availability Zones.
+- `DependsOn` used to "wait for configuration"; missing `CreationPolicy` signals.
+- One giant template owned by several teams; exports used for values that change often.
+- Granting `CAPABILITY_NAMED_IAM` without reading the IAM resources created.
+- Fixing production by hand in the console and leaving the stack drifted.
+- Retrying a failed stack repeatedly without reading the first failure event.
+
 ## Template anatomy
 
 Only `Resources` is required. A typical layout, top to bottom:
@@ -208,17 +234,6 @@ cdk deploy OrdersProdStack --require-approval broadening
 6. Execute, watch `describe-stack-events`, and verify the application, not just `UPDATE_COMPLETE`.
 7. Run drift detection periodically and before major updates; fix drift in code.
 8. Record what changed and how to roll back (previous template version, retained snapshots).
-
-## Red flags
-- Updating production with `deploy` and no reviewed change set.
-- Stateful resources without DeletionPolicy, or renaming a logical ID (which replaces the resource).
-- Passwords as parameter defaults, in `UserData`, outputs or committed parameter files.
-- Hardcoded AMI IDs, account IDs, ARNs or Availability Zones.
-- `DependsOn` used to "wait for configuration"; missing `CreationPolicy` signals.
-- One giant template owned by several teams; exports used for values that change often.
-- Granting `CAPABILITY_NAMED_IAM` without reading the IAM resources created.
-- Fixing production by hand in the console and leaving the stack drifted.
-- Retrying a failed stack repeatedly without reading the first failure event.
 
 ## Related
 - `../CiCdAndSdlc/ciCdAndSdlc.md` — where infrastructure stages sit in the pipeline.

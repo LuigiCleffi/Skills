@@ -7,6 +7,31 @@ description: How to get a first, minimal but real production environment running
 
 Software delivers nothing until users run it, so treat the "last mile" as the first mile: put a thin, complete slice of the system (app tier, data tier, TLS, configuration, deploy) into a real environment early. Do it once carefully, record every step, and use that record as the specification for the automation that replaces it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Put a thin, complete slice into a real environment early**, with app and database tiers separate and talking over the network with real credentials.
+- **Log every manual command, edit and value** while setting up, so the log becomes the checklist for infrastructure as code.
+- **Harden the database first**: remove default accounts, separate the schema owner from a runtime role limited to the needed privileges, and admit only the app tier.
+- **Terminate TLS 1.2 or later with a real certificate** and set runtime memory limits explicitly, using percentage-based flags in containers.
+- **Build on a CI runner into an immutably versioned artifact**, store it in a registry, and promote that same artifact through every environment.
+- **Keep environment differences and secrets outside the artifact**, injected at runtime from a secret store, and fail fast naming any missing setting.
+- **Deploy by script and smoke test from outside the host** through the user's path, watching logs until the app reports ready.
+- **Confirm the target and know the rollback before deploying**, keep the previous artifact and configuration, and get approval for production work.
+
+### Red flags
+
+- Builds run on the production server, or production runs a locally built artifact.
+- Database credentials, hostnames or keys inside the artifact or the repository.
+- The application connecting as root, as the schema owner, or with `GRANT ALL ... '%'`.
+- Database listening on all interfaces with no firewall rule limiting clients.
+- Self-signed certificates or SSLv3/TLS 1.0 in a user-facing environment.
+- Default admin/admin accounts left active.
+- A "production" that exists only as one person's memory of the commands they typed.
+
 ## Shape the first environment
 
 - Start with the simplest topology that is honest about production: application tier and database on separate hosts or containers, talking over the network with real credentials. A single box hides network, permission and configuration problems.
@@ -115,16 +140,6 @@ echo "smoke test passed for $BASE_URL"
 5. Build on CI into a versioned artifact; store it in a registry or repository.
 6. Inject configuration and secrets at runtime; deploy the artifact by script.
 7. Smoke test from outside, check logs, then hand the step log to infrastructure-as-code work.
-
-## Red flags
-
-- Builds run on the production server, or production runs a locally built artifact.
-- Database credentials, hostnames or keys inside the artifact or the repository.
-- The application connecting as root, as the schema owner, or with `GRANT ALL ... '%'`.
-- Database listening on all interfaces with no firewall rule limiting clients.
-- Self-signed certificates or SSLv3/TLS 1.0 in a user-facing environment.
-- Default admin/admin accounts left active.
-- A "production" that exists only as one person's memory of the commands they typed.
 
 ## Related
 

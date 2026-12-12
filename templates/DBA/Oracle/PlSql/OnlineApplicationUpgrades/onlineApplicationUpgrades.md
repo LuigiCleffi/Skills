@@ -7,6 +7,30 @@ description: "Changing schemas and applications with minimal downtime: Data Guar
 
 Every DDL change needs an exclusive DDL lock and invalidates dependent code. Plan each change so that its lock is short and can be retried, and so that the heavy data movement happens outside it. For larger changes, use a standby database or online redefinition to make the change while users keep working.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Classify the change first**: metadata-only (virtual column, default plus NOT NULL, set unused), an online rebuild, or a structural change needing redefinition or a standby rolling upgrade.
+- **Keep every DDL lock short and retryable** by setting `ddl_lock_timeout` for the session, and move heavy data movement outside the lock.
+- **Prefer metadata-only forms on populated tables**: virtual columns instead of stored derived data, and a default with NOT NULL instead of a backfill.
+- **List dependent objects and invalidations up front**, and plan to recompile them and regather statistics after the change.
+- **Use `DBMS_REDEFINITION` for structural changes to active tables**, copying dependents to the interim table, syncing right before finishing, and keeping the old version until verification passes.
+- **Check a logical standby's unsupported types and keyless tables** before relying on it for a rolling upgrade.
+- **Get explicit approval and a maintenance window for production DDL, switchovers and irreversible steps** such as setting columns unused or dropping the old table.
+- **Rehearse on a copy, time the heavy steps, and verify afterwards**: placement, enabled constraints and triggers, grants, valid indexes and no invalid objects.
+
+### Red flags
+- Running `alter table` in a retry loop on a busy table instead of using `ddl_lock_timeout`.
+- Adding a physical column and backfilling millions of rows when a virtual column or a default would do.
+- Forgetting that only the interim table's indexes, triggers, constraints and grants survive `FINISH_REDEF_TABLE`.
+- Dropping the old table after redefinition before verification is complete.
+- Choosing a logical standby without checking its unsupported types and the tables without keys.
+- Starting a switchover while `switchover_status` is not `TO STANDBY`/`TO PRIMARY`.
+- Using `SET UNUSED` as if it were reversible.
+
 ## Architecture choices for availability
 
 - **RAC:** one shared database, so a DDL lock affects every instance.
@@ -120,15 +144,6 @@ Version note: 11g Release 2 added edition-based redefinition, which lets you upg
 5. Run the change. For redefinition, sync, then finish.
 6. Verify: `DBA_TAB_PARTITIONS`/`DBA_TABLES` placement, enabled constraints and triggers, grants, valid indexes, and no invalid objects.
 7. Recompile invalid objects and regather statistics if needed.
-
-## Red flags
-- Running `alter table` in a retry loop on a busy table instead of using `ddl_lock_timeout`.
-- Adding a physical column and backfilling millions of rows when a virtual column or a default would do.
-- Forgetting that only the interim table's indexes, triggers, constraints and grants survive `FINISH_REDEF_TABLE`.
-- Dropping the old table after redefinition before verification is complete.
-- Choosing a logical standby without checking its unsupported types and the tables without keys.
-- Starting a switchover while `switchover_status` is not `TO STANDBY`/`TO PRIMARY`.
-- Using `SET UNUSED` as if it were reversible.
 
 ## Related
 - `../../SqlAndSqlPlus/SchemaObjects/schemaObjects.md`: base DDL for tables, indexes and columns.

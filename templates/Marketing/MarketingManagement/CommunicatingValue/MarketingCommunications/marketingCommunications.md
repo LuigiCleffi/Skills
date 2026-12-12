@@ -7,6 +7,37 @@ description: "How to plan a marketing communication program from objective to me
 
 Marketing communication is how a firm informs, persuades and reminds customers, directly or indirectly, about its products and brands: the voice of the brand and a way to build dialog, brand equity and customer loyalty. The question is not whether to communicate but what to say, how, when, to whom and how often. Build every program the same way: set a focused objective with numbers and a deadline, define the audience, craft one or two core messages, pick the media mix and schedule, make the creative earn attention and link to the brand, and measure outcomes rather than activity.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Diagnose the funnel before choosing a focus**: compare awareness, trial and satisfaction, and fix the product first when triers are unhappy.
+- **Write each objective with a focus, a number and a date**, naming the audience, the baseline and the target level.
+- **Set the budget by objective and task**: list and cost the tasks, then adjust for life-cycle stage, differentiation, share, message complexity, reach and clutter.
+- **Define the audience by usage and loyalty** and address every member of the decision-making unit, even when the audience differs from the buyers.
+- **Build the message on one big idea with one or two core selling propositions**, captured in a short creative brief.
+- **Plan media to the task**: choose vehicles on cost per thousand, audience quality, attention and editorial fit, favor reach for launches and frequency for complex or contested messages, and pick a schedule pattern.
+- **Match appeal, sidedness, argument order and source to the audience**, choosing credible, fitting endorsers with disclosed relationships, and review the creative with ADPLAN.
+- **Define demand-side and behavioral measures before launch** and judge results against the benchmarks, share of voice and sales impact rather than activity counts.
+
+### Red flags
+
+- Objectives like 'raise awareness' with no number, audience or date.
+- Budget equal to last year plus inflation, or matching a competitor, with no task list.
+- More than two core messages in one ad.
+- Reporting impressions, clippings and posts as success with no change in awareness, attitude or behavior measured.
+- Spending on awareness when the funnel shows triers are dissatisfied (fix the product first).
+- A celebrity or influencer with no fit to the product, or an unchecked background, or an undisclosed paid relationship.
+- Memorable ads nobody can attribute to the brand (weak linkage).
+- Borrowed-interest devices that overshadow the product.
+- Fear appeals that are extreme, not credibly relieved by the product, or exaggerate the risk.
+- One-sided claims to a skeptical, informed audience that already knows the weakness.
+- A media plan that spreads too thin (high reach, frequency of one) for a complex message.
+- Creative that contradicts the brand's heritage or positioning (negative net equity).
+- Crowdsourced or user-generated content launched without brand judgment.
+
 ## What communication does
 
 - Shows how and why a product is used, by whom, where and when.
@@ -292,22 +323,6 @@ Managers want outcomes and revenue, but communicators often report inputs (clipp
 8. Build the media plan: vehicles by CPM, audience quality, attention and editorial fit; set reach versus frequency; choose a schedule pattern and geographic buys.
 9. Choose appeal type, sidedness, argument order and source; check source credibility, fit and congruity; review creative with ADPLAN.
 10. Define demand-side and behavioral measures before launch; pretest for diagnosis; posttest against benchmarks; track share of voice and sales impact.
-
-## Red flags
-
-- Objectives like 'raise awareness' with no number, audience or date.
-- Budget equal to last year plus inflation, or matching a competitor, with no task list.
-- More than two core messages in one ad.
-- Reporting impressions, clippings and posts as success with no change in awareness, attitude or behavior measured.
-- Spending on awareness when the funnel shows triers are dissatisfied (fix the product first).
-- A celebrity or influencer with no fit to the product, or an unchecked background, or an undisclosed paid relationship.
-- Memorable ads nobody can attribute to the brand (weak linkage).
-- Borrowed-interest devices that overshadow the product.
-- Fear appeals that are extreme, not credibly relieved by the product, or exaggerate the risk.
-- One-sided claims to a skeptical, informed audience that already knows the weakness.
-- A media plan that spreads too thin (high reach, frequency of one) for a complex message.
-- Creative that contradicts the brand's heritage or positioning (negative net equity).
-- Crowdsourced or user-generated content launched without brand judgment.
 
 ## Related
 

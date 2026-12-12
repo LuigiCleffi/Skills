@@ -7,6 +7,31 @@ description: How to host source in AWS CodeCommit (IAM-based access, git-remote-
 
 Source control and builds are the front door of every deployment, so lock them down first: only reviewed changes reach the main branch, builds run with a narrowly scoped service role, and no secret ever appears in a repository, a buildspec or a build log. Then make builds fast, reproducible and self-reporting.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Keep the organization's existing repository host** and connect it to AWS, checking CodeCommit's current availability before choosing it.
+- **Grant repository access through roles and temporary credentials**, using cross-account roles for outside developers and never typing initial passwords into scripts or chat.
+- **Protect the main branch** by denying direct pushes and merges, requiring approvals through pull requests, and reporting build status on each pull request.
+- **Give each build project a least-privilege service role** limited to its source, artifact bucket, log group, image repository, and named secrets, defined in code rather than the console.
+- **Pull build secrets from Secrets Manager or Parameter Store**, never plain environment variables, and never print them or write them into artifacts.
+- **Tag every image with its commit hash**, pin runtime versions, and enable privileged mode only for projects that build containers.
+- **Fail the build on failing tests**, and export test results to storage when history must outlive the report retention period.
+- **Read the failed phase in the build log before changing anything**, and add caching only once the build is correct.
+
+### Red flags
+- Developers able to push or merge directly to `main`; no required approvals.
+- Long-lived access keys or Git credentials in buildspecs, environment variables or repositories.
+- CodeBuild service role with `*` actions or administrator access.
+- Secrets in `env.variables` (plain text in the project) instead of `secrets-manager` or `parameter-store`.
+- Images pushed only as `latest`; artifacts that cannot be traced to a commit.
+- Privileged mode enabled on projects that do not build containers.
+- Builds that pass with failing tests, or test reports nobody exports beyond 30 days when audits need them.
+- Initial passwords for IAM users written into scripts, tickets or chat.
+
 ## Choosing the repository host
 
 Current note: AWS closed CodeCommit to new customers in July 2024; check its current status for the account before choosing it. When the organization already uses GitHub, GitLab or Bitbucket, keep it and connect it to AWS through AWS CodeConnections (formerly CodeStar Connections) or OIDC from that platform's CI.
@@ -178,16 +203,6 @@ aws codebuild start-build --project-name orders-build --debug-session-enabled
 6. Wire triggers (webhook, EventBridge or pipeline) and report status on pull requests.
 7. Run a build, check logs and reports, then add caching once it is correct.
 8. Present IAM and repository-policy changes for approval before applying them to shared or production accounts.
-
-## Red flags
-- Developers able to push or merge directly to `main`; no required approvals.
-- Long-lived access keys or Git credentials in buildspecs, environment variables or repositories.
-- CodeBuild service role with `*` actions or administrator access.
-- Secrets in `env.variables` (plain text in the project) instead of `secrets-manager` or `parameter-store`.
-- Images pushed only as `latest`; artifacts that cannot be traced to a commit.
-- Privileged mode enabled on projects that do not build containers.
-- Builds that pass with failing tests, or test reports nobody exports beyond 30 days when audits need them.
-- Initial passwords for IAM users written into scripts, tickets or chat.
 
 ## Related
 - `../CiCdAndSdlc/ciCdAndSdlc.md` — where source and build sit in the delivery process; OIDC for external CI.

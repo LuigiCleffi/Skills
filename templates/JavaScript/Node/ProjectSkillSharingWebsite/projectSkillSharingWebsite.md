@@ -7,6 +7,33 @@ description: "Design lessons for a full-stack JavaScript app: designing the HTTP
 
 Design the contract where client and server touch before writing either side. Keep the server a small set of resource handlers behind a router, validate everything that crosses the boundary, and let clients learn about changes through a versioned resource they can wait on.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write the HTTP contract before either side**: resources under one prefix, methods chosen by effect, JSON bodies, status codes and headers.
+- **Route through a table of method, pattern and async handler**, with one response writer that turns thrown errors into 500 or their own status.
+- **Validate and normalize every request body before touching state**, copying only known fields, answering bad JSON with 400, and checking keys with `Object.hasOwn`.
+- **Expose a version as the collection's ETag and bump it in every mutating handler**, so long-polling clients wake on each change.
+- **Park waiting requests with a timeout that answers 304** and removes its resolver, and mark polled responses `no-store`.
+- **Keep client state in one object changed through actions**, wrap `fetch` so error statuses reject, and let the poll deliver server-owned data.
+- **Back off on network errors in the polling loop** and update the DOM per item so re-rendering does not wipe input.
+- **Add durable persistence and access control before exposing the service**, writing to a temporary file and renaming it.
+
+### Red flags
+
+- Server and client written in parallel with no agreed contract.
+- A long `if/else` chain on method and URL instead of a route table.
+- Storing request bodies as-is; `talks[title]` lookups without `Object.hasOwn`.
+- Catch handlers that reference the wrong variable name (`catch (error) { String(err) }`), turning a 500 path into a crash.
+- Waiting requests with no timeout, or timers that resolve a request already answered.
+- Mutating handlers that forget to bump the version, so clients never see the change.
+- Client polling loops with no backoff on failure (hammering the server) or no way to stop.
+- Whole-list re-render that wipes inputs the user is typing in.
+- Public write and delete endpoints with no authentication or rate limiting.
+
 ## Interface first
 
 - Model data as resources under one prefix (`/talks`, `/talks/:title`, `/talks/:title/comments`) and pick methods by effect: `GET` read, `PUT` create/replace at a known name, `DELETE` remove, `POST` append to a collection.
@@ -109,18 +136,6 @@ async function pollTalks(onTalks, {signal} = {}) {
 4. Add the change version and waiting list; wire `updated()` into every mutating handler.
 5. Build the client: state, actions, fetch wrapper, polling loop, render functions.
 6. Add persistence and access control before exposing the service.
-
-## Red flags
-
-- Server and client written in parallel with no agreed contract.
-- A long `if/else` chain on method and URL instead of a route table.
-- Storing request bodies as-is; `talks[title]` lookups without `Object.hasOwn`.
-- Catch handlers that reference the wrong variable name (`catch (error) { String(err) }`), turning a 500 path into a crash.
-- Waiting requests with no timeout, or timers that resolve a request already answered.
-- Mutating handlers that forget to bump the version, so clients never see the change.
-- Client polling loops with no backoff on failure (hammering the server) or no way to stop.
-- Whole-list re-render that wipes inputs the user is typing in.
-- Public write and delete endpoints with no authentication or rate limiting.
 
 ## Testing notes
 

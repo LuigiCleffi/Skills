@@ -7,6 +7,32 @@ description: "Covers automating acceptance criteria through a web or mobile UI: 
 
 Use UI automation only for what the UI is responsible for: showing the user's journey through the system and showing how a business rule appears on screen. Everything else belongs below the UI. When you do drive the browser, hide every selector and wait inside page objects that speak the domain, so the scenarios survive redesigns.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Drive the browser only for interaction and on-screen rules**: ask whether the behavior would be the same with any interface, and if so test it below the UI.
+- **Cover the significant journeys, not every path**, and move combinatorial examples you find yourself scripting through the UI down to domain or API tests.
+- **Rewrite any recorder output into page objects** and keep scenarios declarative, written first as business-flow steps in domain terms.
+- **Hide every selector and wait inside page objects** that model one view or component, expose business-named methods, and return only simple types or domain values.
+- **Let steps decide what to check**: page objects report state without asserting, and the step picks the next page object when the destination depends on business logic.
+- **Prefer locators by meaning**: role, label or visible text first, then a test hook, then scoped CSS, and XPath only as a last resort; ask the team for missing hooks.
+- **Wait for a user-visible condition, never a fixed time**, and do not mix global implicit waits with explicit ones.
+- **Run headless in CI, run key journeys on the supported real browsers**, and capture screenshots and traces on failure.
+
+### Red flags
+
+- Most acceptance scenarios drive a browser, and the suite takes longer than the team will wait.
+- Scenarios written as click-by-click scripts or exported from a recorder.
+- Selectors or `driver`/`page` calls inside step definitions.
+- Page objects returning elements, or containing `expect`/`assertThat`.
+- `sleep`, `Thread.sleep` or retry loops added to "fix" flakiness.
+- Long absolute XPath or positional CSS (`div:nth-child(7) > span`).
+- Page objects deciding where a login or submit "should" go based on business conditions.
+- Every validation variant of a form rule tested through the browser.
+
 ## Decide whether the scenario needs a UI test
 
 UI tests are the most convincing evidence for stakeholders (they mirror real use, produce screenshots for living documentation, and work as demos), and the most expensive to run and maintain.
@@ -153,17 +179,6 @@ Current note: Thucydides is now Serenity BDD (WebDriver integration, page object
 5. Replace every fixed delay with a wait on a user-visible condition.
 6. Run headless locally and in CI; run key journeys on the supported real browsers; capture screenshots and traces on failure for the report.
 7. Move any combinatorial examples you find yourself scripting through the UI down to domain or API tests.
-
-## Red flags
-
-- Most acceptance scenarios drive a browser, and the suite takes longer than the team will wait.
-- Scenarios written as click-by-click scripts or exported from a recorder.
-- Selectors or `driver`/`page` calls inside step definitions.
-- Page objects returning elements, or containing `expect`/`assertThat`.
-- `sleep`, `Thread.sleep` or retry loops added to "fix" flakiness.
-- Long absolute XPath or positional CSS (`div:nth-child(7) > span`).
-- Page objects deciding where a login or submit "should" go based on business conditions.
-- Every validation variant of a form rule tested through the browser.
 
 ## Related
 

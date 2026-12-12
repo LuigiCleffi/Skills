@@ -9,6 +9,33 @@ Default to the managed service (Azure SQL Database, or Managed Instance when you
 
 Current note: the classic portal (`manage.windowsazure.com`), "Quick Create" and classic VM endpoints are retired; use Azure Resource Manager (portal, CLI, Bicep, Terraform). Azure SQL Database now has automatic backups with point-in-time restore, 99.99% SLA options, zone redundancy and serverless compute, which the book's description predates.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Default to Azure SQL Database**, choosing Managed Instance for instance-level features and a VM only for OS access or unsupported features.
+- **Find bottlenecks with Query Store and resource stats before scaling up**, and keep serverless auto-pause away from latency-sensitive APIs.
+- **Enable Entra-only authentication and grant the app's managed identity least-privilege roles**, running migrations under a separate deployment identity.
+- **Keep production behind a private endpoint with public access disabled**, adding narrow IP rules only for as long as needed.
+- **Retry transient errors with backoff and idempotent writes**, so scaling and failovers do not surface as user errors.
+- **Apply schema from source control through reviewed, backward-compatible migration scripts** in the pipeline, noting the restore point first.
+- **Set backup retention to compliance needs and test point-in-time restores** and failovers in non-production.
+- **Require approval, a verified backup and a rollback path** before drops, restores over existing databases, failovers or downscaling in production.
+
+### Red flags
+
+- A firewall rule open to all IPs, or "Allow Azure services" used as the security boundary.
+- SQL admin passwords in connection strings committed to git, pipeline logs or chat.
+- The application connecting as server admin or `db_owner`.
+- No retry logic, so every scale operation or failover causes errors.
+- Schema changed by hand in production SSMS sessions.
+- Never-tested restores; assuming the default 7-day retention meets compliance.
+- Serverless auto-pause behind a user-facing API.
+- Port 1433 or 3389 open to the internet on a SQL Server VM.
+- Treating Azure SQL as identical to on-premises SQL Server (CLR, Agent, cross-database queries).
+
 ## Choose the deployment
 
 | Need | Choice |
@@ -96,18 +123,6 @@ ALTER ROLE db_datawriter ADD MEMBER [app-api-prod];
 6. Enable auditing, Defender for SQL and alerts on CPU/DTU, storage, deadlocks and failed connections.
 7. Test a point-in-time restore and, if used, a failover group failover in a non-production environment.
 8. For drops, restores over existing databases, failovers or downscaling in production: explicit approval, verified backup, and a rollback path first.
-
-## Red flags
-
-- A firewall rule open to all IPs, or "Allow Azure services" used as the security boundary.
-- SQL admin passwords in connection strings committed to git, pipeline logs or chat.
-- The application connecting as server admin or `db_owner`.
-- No retry logic, so every scale operation or failover causes errors.
-- Schema changed by hand in production SSMS sessions.
-- Never-tested restores; assuming the default 7-day retention meets compliance.
-- Serverless auto-pause behind a user-facing API.
-- Port 1433 or 3389 open to the internet on a SQL Server VM.
-- Treating Azure SQL as identical to on-premises SQL Server (CLR, Agent, cross-database queries).
 
 ## Related
 

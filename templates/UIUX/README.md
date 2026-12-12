@@ -8,6 +8,11 @@ Do not read every skill file by default. Read only the skills whose
 "Use when" matches the task, and follow their references to other skills
 only when needed.
 
+Longer skills open with **Essentials**: the rules to apply, the red flags
+to check for, and any decisions to hand off. Read that first; it is usually
+enough. Read a later section only when the task turns on it, and read its
+heading list before the section.
+
 Each skill comes from one section of the *UI/UX Design Guide* (Joel Parker
 Henderson, ed., 2024), a glossary with one topic per page. The skills turn
 those topics into decisions an agent can record and hand off. They are the
@@ -34,6 +39,7 @@ implements it, and how `tdd` verifies it.
 | 6 | `./ProductDesign/productDesign.md` | Turning a spec into screens, flows and UI states; wireframe vs prototype; MoSCoW scope; cutting cognitive load and friction. |
 | 7 | `./ModelingDiagrams/modelingDiagrams.md` | Specifying flows, screen states, UI–API sequences, roles or timing with UML, Mermaid or PlantUML so dev builds and tdd tests them. |
 | 8 | `./DesignManagement/designManagement.md` | Reusing or extending a design system, tokens, style guide or pattern library; matching platform conventions (HIG, Material, GOV.UK). |
+| 17 | `./AtomicDesign/atomicDesign.md` | Structuring components as atoms, molecules, organisms, templates and pages; creating the design system package and its workbench; placing, naming, versioning or deprecating a shared component. |
 
 ### Build it right
 
@@ -63,9 +69,10 @@ implements it, and how `tdd` verifies it.
 | 14 | `./PrinciplesAndIdioms/principlesAndIdioms.md` | Justifying or reviewing a UI choice with a named principle (Norman, Fitts, Tesler, Pareto, Chesterton) or scoping "good enough". |
 | 15 | `./SoftSkills/softSkills.md` | Interviewing users, running demos, critiques or decision meetings, aligning stakeholders, or sending open questions to product. |
 
-The guide's front matter and conclusion are not skills. Skill 16 is not
-from the guide: it is this kit's own visual design workflow, free and
-local, with no account, API key, or paid service.
+The guide's front matter and conclusion are not skills. Skills 16 and 17
+are not from the guide: 16 is this kit's own visual design workflow, free
+and local, with no account, API key, or paid service; 17 comes from Brad
+Frost's *Atomic Design*, the kit's default component structure.
 
 # Context for AI: Making UI/UX Decisions
 

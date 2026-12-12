@@ -7,6 +7,31 @@ description: "Deploying ML models to production: deployment myths, exporting mod
 
 Deployment is an engineering problem, not a modeling one: decide how predictions are produced (batch or online), where they are computed (cloud or edge), and how fast the model must be, then shape the model and pipeline to fit. Treat batch prediction as a workaround for a model that is not yet fast or cheap enough, and keep one feature pipeline for training and serving.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **List every model in the feature, LLM calls included,** with its latency, cost, and freshness requirement, and version, monitor, and roll out each one separately.
+- **Choose batch, online, or hybrid per model** from whether inputs can be enumerated, how stale results may be, and the p90/p99 latency budget.
+- **Precompute outputs for known, popular inputs** and store them with model and prompt version; compute online for the long tail and unbounded inputs such as chat.
+- **Build features and prompts with one shared implementation** used by both training or evaluation and serving.
+- **Pick cloud, edge, or a split** from connectivity, privacy, cost per request, and device capability, checking the target runtime supports the model's operators.
+- **Apply post-training quantization first** when the model is too slow or costly, then distillation or a smaller model, re-running the quality eval after every step.
+- **Profile the whole request path**, not only the model, since glue code between libraries can cost more than inference.
+- **Ship models through the same CI/CD path as other services**, pinning model, prompt, and preprocessing versions together so updates can be frequent.
+
+### Red flags
+
+- Serving code reimplements feature engineering or prompt building separately from the training or eval code.
+- Precomputing predictions for every user daily when only a small fraction visit.
+- Batch predictions served without a timestamp, model version, or fallback for new users and unseen inputs.
+- A speedup (quantized, distilled, smaller LLM) merged with latency numbers but no quality comparison.
+- Latency reported as an average, not percentiles; network time ignored when comparing cloud and edge.
+- Infrastructure that assumes a single model, with manual, rare, or undocumented updates.
+- Online LLM calls for content that is identical for every user and could be generated once and cached.
+
 ## Drop the deployment myths
 
 - **One or two models.** Real products run many models: one per feature, often one per market or per customer. Design registries, serving, and monitoring for dozens or hundreds, not one.
@@ -85,16 +110,6 @@ assert agree > 0.95  # quality gate on a fixed sample, alongside a latency bench
 5. Put training and serving features (or prompt assembly) behind one shared implementation.
 6. If too slow or costly, apply quantization first, then distillation or a smaller model; re-run the quality eval after each step.
 7. Ship through the same CI/CD path as other services so models can be updated as often as the data demands.
-
-## Red flags
-
-- Serving code reimplements feature engineering or prompt building separately from the training or eval code.
-- Precomputing predictions for every user daily when only a small fraction visit.
-- Batch predictions served without a timestamp, model version, or fallback for new users and unseen inputs.
-- A speedup (quantized, distilled, smaller LLM) merged with latency numbers but no quality comparison.
-- Latency reported as an average, not percentiles; network time ignored when comparing cloud and edge.
-- Infrastructure that assumes a single model, with manual, rare, or undocumented updates.
-- Online LLM calls for content that is identical for every user and could be generated once and cached.
 
 ## Testing notes
 

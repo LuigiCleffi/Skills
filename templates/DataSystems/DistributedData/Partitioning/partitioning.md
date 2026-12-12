@@ -7,6 +7,35 @@ description: How to split a dataset across nodes (partitioning, also called shar
 
 Partition only when one node cannot hold the data or sustain the load, and then choose the partition key from the dominant access pattern: key range when you need range scans over the key, hash of key when you need even load. Every other decision here (secondary indexes, rebalancing, routing) follows from that choice, and a wrong key is expensive to change later.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Rule out cheaper fixes before partitioning**: better indexes, read replicas, caching, archiving cold data, or a bigger machine.
+- **Choose the partition key from your top queries**, picking range, hash, or compound partitioning and weighing range-scan needs against hot spots from timestamps or monotonic IDs.
+- **Place keys with a stable, well-distributed hash and a fixed or dynamic partition scheme**, never modulo the node count, and size partition count or pre-splits for expected growth.
+- **Plan for known hot keys explicitly**, salting them with a registry readers consult, or aggregating, caching, or giving them dedicated capacity.
+- **Decide per secondary index between local and global layouts**, stating the fan-out read cost or the freshness lag the application must tolerate.
+- **Use the database's own coordination for routing**, and make stale routing detectable so nodes reject or redirect and clients refresh and retry.
+- **Load-test with production-like key distributions** and watch per-partition load and tail latency, not cluster averages.
+- **Have a human approve rebalancing or resharding**, throttle data movement, check disk and network headroom, and know how to pause or revert.
+
+### Red flags
+
+- Shard key chosen from the schema's primary key without checking the query patterns.
+- Timestamp, autoincrement or other monotonic value as the leading range key for write-heavy data.
+- `hash(key) % nodeCount`, or a non-stable hash function, for placement.
+- Partition count left at a default that caps future growth, or set so high that per-partition overhead dominates.
+- Dynamic-partitioned store loaded in bulk with no pre-split.
+- Frequent queries that always scatter/gather across every shard, with p99 latency tracked only as an average.
+- Reading a global secondary index right after a write and assuming it reflects it.
+- Hand-maintained secondary index in a key-value store with no transactional update or reconciliation.
+- Salting every key "just in case", or salting with no registry so readers miss data.
+- Fully automatic rebalancing triggered by failure detection with no throttling or human check.
+- Cross-partition writes assumed to be atomic without transactions.
+
 ## Before you partition
 
 - Each record belongs to exactly one partition; each partition is usually replicated (see Replication), so a node leads some partitions and follows others.
@@ -135,20 +164,6 @@ Current note: Kafka replaced ZooKeeper with its built-in KRaft metadata quorum; 
 7. Choose routing (any node, routing tier, aware client) and how stale routing is detected and retried.
 8. Load-test with production-like key distributions; watch per-partition load, not just cluster averages.
 9. For resharding, partition-count changes or rebalancing on production, confirm the environment, get approval, throttle data movement, and keep a revert or pause plan.
-
-## Red flags
-
-- Shard key chosen from the schema's primary key without checking the query patterns.
-- Timestamp, autoincrement or other monotonic value as the leading range key for write-heavy data.
-- `hash(key) % nodeCount`, or a non-stable hash function, for placement.
-- Partition count left at a default that caps future growth, or set so high that per-partition overhead dominates.
-- Dynamic-partitioned store loaded in bulk with no pre-split.
-- Frequent queries that always scatter/gather across every shard, with p99 latency tracked only as an average.
-- Reading a global secondary index right after a write and assuming it reflects it.
-- Hand-maintained secondary index in a key-value store with no transactional update or reconciliation.
-- Salting every key "just in case", or salting with no registry so readers miss data.
-- Fully automatic rebalancing triggered by failure detection with no throttling or human check.
-- Cross-partition writes assumed to be atomic without transactions.
 
 ## Related
 

@@ -7,6 +7,32 @@ description: "Using psql, the PostgreSQL command-line client, interactively and 
 
 psql is the client every PostgreSQL install includes and the one an agent should reach for first: it runs SQL and backslash meta-commands, interactively or from files, and can import, export and format data. Make every psql session self-identifying (who, where, which database), make scripts stop on the first error, and remember that autocommit is on by default.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Confirm the target with `\conninfo` before running anything**, and use a prompt that shows user, host, port and database.
+- **Wrap risky data changes in `BEGIN` and inspect before `COMMIT`**, because psql autocommits each statement by default.
+- **Run scripts with `-X -v ON_ERROR_STOP=1 -1 -f file` and check the exit status**, so a failure stops the whole script and is reported.
+- **Keep passwords in `~/.pgpass` or `PGPASSFILE`**, never on the command line, in scripts or in chat.
+- **Load files with `\copy` into a staging table of `text` columns**, then verify counts against the file and cast into the real tables.
+- **Review generated SQL with `;` before running it through `\gexec`**, building identifiers and literals with `format('%I')` and `%L`.
+- **Treat `\!` and `COPY ... PROGRAM` as command execution that needs approval**, whether it runs on the client or the server.
+- **Explore with the describe commands and `-E`** to see and reuse the catalog queries behind them.
+
+### Red flags
+
+- Scripts without `ON_ERROR_STOP`, or shell pipelines that ignore psql's exit code.
+- Destructive statements typed at an autocommit prompt with no `BEGIN`.
+- A prompt that does not show the host and database while working across environments.
+- Passwords in `-c` strings, shell history, scripts or `PGPASSWORD` in committed files.
+- Server-side `COPY` with client paths, or `COPY ... PROGRAM` run without approval.
+- `\gexec` run on unreviewed output or on SQL built by concatenating unquoted names.
+- Loading straight into production tables instead of a staging table.
+- Relying on psqlrc settings in automation instead of `-X` plus explicit options.
+
 ## Safety rules for agents
 
 - Before running anything, confirm the target: `\conninfo` or `SELECT current_user, inet_server_addr(), current_database();`. Use a prompt that shows user, host, port and database.
@@ -147,17 +173,6 @@ Version note: `\pset format csv` and `psql --csv` exist since 12, the simplest w
 4. For automation, write a `.sql` or `.psql` file and run it with `psql -X -v ON_ERROR_STOP=1 -1 -f file`; check the exit status (non-zero on failure).
 5. For data movement, use `\copy` into staging tables, verify counts, then transform.
 6. For generated SQL, review output with `;` before switching to `\gexec`.
-
-## Red flags
-
-- Scripts without `ON_ERROR_STOP`, or shell pipelines that ignore psql's exit code.
-- Destructive statements typed at an autocommit prompt with no `BEGIN`.
-- A prompt that does not show the host and database while working across environments.
-- Passwords in `-c` strings, shell history, scripts or `PGPASSWORD` in committed files.
-- Server-side `COPY` with client paths, or `COPY ... PROGRAM` run without approval.
-- `\gexec` run on unreviewed output or on SQL built by concatenating unquoted names.
-- Loading straight into production tables instead of a staging table.
-- Relying on psqlrc settings in automation instead of `-X` plus explicit options.
 
 ## Related
 

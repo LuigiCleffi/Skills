@@ -7,6 +7,32 @@ description: "How to break positioning into the Five (Plus One) Components of Ef
 
 Do not "do positioning" by filling in a positioning statement; that only writes down current assumptions. Instead, decompose positioning into five components plus an optional sixth, define each with evidence, and define them in dependency order: competitive alternatives first, then unique attributes, value, target customers, market category, and finally any relevant trend.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Build positioning from components, not a fill-in-the-blanks statement**; if a statement is requested, derive it from the components and capture the result in a canvas.
+- **Define the components strictly in order**: competitive alternatives, unique attributes, value, target customers, market category, then an optional trend, revisiting earlier ones when later ones expose problems.
+- **List the alternatives your best customers would really use**, including spreadsheets, manual work, hiring someone or doing nothing, and measure "better" against those.
+- **Count an attribute as unique only against a named real alternative**, and include delivery model, business model, expertise and partnerships, not just features.
+- **Tie each value claim to a customer goal and back it with proof** from customers, analysts, reviewers or data rather than your own opinion.
+- **Describe target customers by the trait that makes them care a lot** about the value, not only by industry, size or location.
+- **Pick the category whose assumptions about rivals, features and price work for you**, and check those assumptions against the product's reality.
+- **Add a trend only when it genuinely links** the product, the category and the target customers, and never use a trend as the category.
+
+### Red flags
+
+- A positioning statement written in an afternoon with no customer evidence.
+- Differentiators listed without saying what they are different *from*.
+- The competitor list contains only startups customers have never heard of; spreadsheets and "do nothing" are missing.
+- Value stated as adjectives ("powerful", "intuitive", "best-in-class") with no proof.
+- Target market defined only by firmographics or demographics.
+- A trend or a famous company used as the category ("the sharing economy for X", "Uber for Y").
+- The category label implies features the product lacks or a price it cannot hold.
+- Components defined starting from features or a segmentation instead of from alternatives.
+
 ## Why not a positioning statement
 
 The classic template (popularized in business schools and by *Crossing the Chasm*) reads roughly: For [target], [product] is a [category] that provides [benefit]; unlike [competitor], it [difference]. Dunford's own attempt at IBM produced a circular sentence that said nothing. As a method it fails because it:
@@ -121,17 +147,6 @@ A consumer brand sells a shelf-stable oat-milk concentrate.
 5. Check the category's implied assumptions (rivals, features, price) against reality.
 6. Add a trend only if it links to the product, the category and the target customers.
 7. Hand off to the 10-step process for a full exercise, starting with [best customers](../../PositioningProcess/BestCustomers/bestCustomers.md).
-
-## Red flags
-
-- A positioning statement written in an afternoon with no customer evidence.
-- Differentiators listed without saying what they are different *from*.
-- The competitor list contains only startups customers have never heard of; spreadsheets and "do nothing" are missing.
-- Value stated as adjectives ("powerful", "intuitive", "best-in-class") with no proof.
-- Target market defined only by firmographics or demographics.
-- A trend or a famous company used as the category ("the sharing economy for X", "Uber for Y").
-- The category label implies features the product lacks or a price it cannot hold.
-- Components defined starting from features or a segmentation instead of from alternatives.
 
 ## Related
 

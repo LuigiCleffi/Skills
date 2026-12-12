@@ -7,6 +7,33 @@ description: "Writing correct, readable, safe regular expressions in JavaScript:
 
 A regex is a sharp tool with an awkward handle. Use it for patterns it expresses cleanly, anchor it, make it Unicode-aware, prefer lazy and unambiguous repetition, and switch to a real parser when the pattern stops being readable.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write must-match and must-not-match examples first**, including empty, Unicode, CRLF and near-miss inputs, and drive the regex with them as a table.
+- **Start from a literal with the `u` flag and anchor both ends** whenever the pattern validates a whole value.
+- **Use Unicode property classes such as `\p{L}` for human text**, keeping `\d` only where digits go to `Number`.
+- **Extract with named groups and handle a `null` result** before destructuring, asserting on the resulting data in tests.
+- **Prefer negated sets or lazy quantifiers over greedy `.*`**, make each character matchable one way only, and cap untrusted input length.
+- **Escape every dynamic part before building a `RegExp`**, and never reuse a global or sticky regex across unrelated calls; iterate with `matchAll`.
+- **Pass a function to `replace` for computed replacements**, adding the `g` flag when every match must change.
+- **Switch to a real parser for nested formats** or when the regex needs a paragraph to explain, and remember `Date` months are zero-based.
+
+### Red flags
+
+- Validation regex without `^`/`$`.
+- `\w`, `\b` or `[a-zA-Z]` used for names or other human text; no `u` flag.
+- `new RegExp(userInput)` without escaping.
+- Module-level `const re = /.../g` used with `test`/`exec` in a function called repeatedly.
+- `.*` between delimiters; nested quantifiers like `(x+)+`.
+- Destructuring `exec`/`match` results without a `null` check.
+- Messages or branches based on numbered groups `m[3]` in a long pattern.
+- `new Date(y, m, d)` with a one-based month.
+- Regex used to parse HTML, JSON or nested syntax.
+
 ## Creating patterns
 
 - Prefer literals (`/\d+/`) for fixed patterns. Use `new RegExp(string, flags)` only when the pattern is built at run time; then backslashes must be doubled (`"\\s"`).
@@ -108,18 +135,6 @@ for (const { 0: text, index } of input.matchAll(/\d+/g)) console.log(text, index
 5. Check for nested quantifiers and ambiguous alternatives; bound input size for untrusted text.
 6. Escape any dynamic part; never reuse a `g`/`y` regex across unrelated inputs.
 7. If readability collapses, replace the regex with a small parser.
-
-## Red flags
-
-- Validation regex without `^`/`$`.
-- `\w`, `\b` or `[a-zA-Z]` used for names or other human text; no `u` flag.
-- `new RegExp(userInput)` without escaping.
-- Module-level `const re = /.../g` used with `test`/`exec` in a function called repeatedly.
-- `.*` between delimiters; nested quantifiers like `(x+)+`.
-- Destructuring `exec`/`match` results without a `null` check.
-- Messages or branches based on numbered groups `m[3]` in a long pattern.
-- `new Date(y, m, d)` with a one-based month.
-- Regex used to parse HTML, JSON or nested syntax.
 
 ## Testing notes
 

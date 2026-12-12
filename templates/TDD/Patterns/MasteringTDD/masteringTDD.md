@@ -7,6 +7,32 @@ description: "Decision guidance for practicing TDD in real projects, organized b
 
 TDD is a pragmatic way to reach code you trust, not a set of rules to follow mechanically. Use the answers below to make judgment calls: pick the step size, choose what to test, read what the tests say about the design, and adopt TDD in code that already exists.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Match step size to your uncertainty and shrink it whenever a step surprises you**; take bigger refactoring steps only with practice or automated tool support.
+- **Test the logic you write**: conditionals, loops, operations and polymorphism; skip trusted libraries, frameworks and generated code unless you have reason to distrust them.
+- **Read test pain as design feedback**: split objects behind long setup, decouple tangled ones, and isolate parts so the full suite stays well under ten minutes.
+- **Add a test only if it measurably raises robustness or confidence**, raising the bar for safety-critical systems and skipping conditions that cannot realistically occur.
+- **Delete a test only when it adds neither confidence nor communication** beyond another test.
+- **Build for today's variations only**, letting the second and third variants pull shared logic into one place instead of designing flexibility up front.
+- **In legacy code, limit scope, get coarse feedback first**, then make the area you must change testable and test-drive the new code.
+- **Keep programmer-level red/green/refactor even with acceptance tests**, try a different next test when stuck, and take a break when tests won't pass.
+
+### Red flags
+
+- A test with a hundred lines of setup for one assertion.
+- A suite that takes so long nobody runs it before checking in.
+- Tests that break when unrelated code changes.
+- Tests of library or framework behavior with no reason to distrust it.
+- "Test everything first" plans for a legacy codebase that would block feature work for months.
+- Deleting a test because it "looks redundant" without checking confidence and communication.
+- Designing in flexibility for variations no test or feature has required.
+- Pushing on while tired when the next test won't pass.
+
 ## How big should the steps be?
 
 There are two questions here: how much ground each test covers, and how many intermediate steps each refactoring takes.
@@ -115,17 +141,6 @@ Some sequences of tests flow in small steps, while the same tests in another ord
 4. Decide how many tests to write by asking whether each one moves MTBF or confidence.
 5. Delete a test only if it adds neither confidence nor communication.
 6. In legacy code, limit the scope, get coarse feedback, then test-drive the part you are changing.
-
-## Red flags
-
-- A test with a hundred lines of setup for one assertion.
-- A suite that takes so long nobody runs it before checking in.
-- Tests that break when unrelated code changes.
-- Tests of library or framework behavior with no reason to distrust it.
-- "Test everything first" plans for a legacy codebase that would block feature work for months.
-- Deleting a test because it "looks redundant" without checking confidence and communication.
-- Designing in flexibility for variations no test or feature has required.
-- Pushing on while tired when the next test won't pass.
 
 ## Related
 

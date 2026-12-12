@@ -93,9 +93,11 @@ This instruction set helps AI agents:
 - Verify behavior through relevant tests and checks.
 - Communicate what changed and what remains unresolved.
 
-**Installed file:**
+Before code, `actions/design-preview.md` shows the user what the plan will build: a class view (a Mermaid class diagram and a declaration-only sketch in the project's language, with public and private attributes and methods, every type, constructors that follow the ADRs, and one-to-many or many-to-many relationships as the code will hold them, such as `courses: Course[]`) and a table view (a Mermaid ER diagram and the column changes: new tables, columns, types, keys, and relationships). The user approves the plan with the design in front of them.
 
-`actions/dev.md`
+**Installed files:**
+
+`actions/dev.md`, `actions/design-preview.md` (with `actions/design-preview/table-view.md`, read only when tables change)
 
 ### 3. Code Review
 
@@ -226,15 +228,16 @@ The plan stays technology-agnostic: it captures the architecture drivers in prod
 
 **Purpose:** Make the UI/UX decisions for an approved specification and tell the developer which approach to follow, so the interface is not improvised during implementation.
 
-`actions/uiux.md` sits between the specification and implementation. It reads the approved spec and checklist, inspects the existing design system, and writes `UIUXDecisions.md`: flows, screens and states, components, interaction rules, copy, accessibility target, layout and internationalization, the recommended TDD or direct mode and slice order for `dev`, and the UI acceptance checks `tdd` turns into tests. Product questions go back to the specification instead of being decided by design. A run finishes in one sitting: it creates the record first and fills it section by section, reads at most four reference files plus the visual design ones, uses the plan and spec passed in the request when the project has no `SpecifyRequirements.md`, and asks every question for the user together at the end. `/kit-uiux` then says plainly whether the stage ended as a draft with open questions (answer them and run it again) or done.
+`actions/uiux.md` sits between the specification and implementation. It reads the approved spec and checklist, inspects the existing design system, and writes `UIUXDecisions.md`: flows, screens and states, components, interaction rules, app-wide standards for patterns every screen repeats (page numbers or infinite loading on tables, autosave or Save, confirm or Undo), each offered as options with what the person experiences and a recommendation, recorded once so later screens follow it, with the technical half (keeping loaded data in a client cache, which comes first) handed to `dev` as needs from dev, a state spec for every new interactive component (how it looks at rest, on hover, on keyboard focus, pressed, loading, and disabled, with its motion, asked the way a designer would: does the Sign in button glow on hover, does a ring show on focus, does it grow), a behavior preview for every screen (a Mermaid state diagram whose arrows are the actions the spec names, each labeled with what the user sees next, an action table to check coverage, and a clickable local prototype for a new or redesigned screen, all shown in the chat before the user approves), copy, accessibility target, layout and internationalization, the recommended TDD or direct mode and slice order for `dev`, and the UI acceptance checks `tdd` turns into tests. Product questions go back to the specification instead of being decided by design. A run finishes in one sitting: it creates the record first and fills it section by section, reads at most four reference files plus the visual design ones, uses the plan and spec passed in the request when the project has no `SpecifyRequirements.md`, and asks every question for the user together at the end. `/kit-uiux` then says plainly whether the stage ended as a draft with open questions (answer them and run it again) or done.
 
 Screens are assembled, not drawn: before any markup it writes an inventory with one line per need and the component that serves it (design system first, then the app's shared components, then the prototype kit), and a component that does not exist becomes a candidate for design review instead of a one-off. It picks the surface by what each step asks of the user (toast, dialog, side panel, own route, or a row expanded in place), sends complex forms to their own page, and keeps controls honest: nothing disabled for a feature that does not exist, hidden instead of greyed out without permission, no form that pretends to save, destructive and bulk actions confirmed with their impact. Every state has its pattern (skeleton, empty state in place with its action, inline retry, specific error toast), interface text is label and value on the reader's clock while only an assistant converses, color has a function and comes from tokens, and motion uses two durations and stops traveling under reduced motion.
 
-`UIUX/README.md` routes to one skill per section of the *UI/UX Design Guide* (Joel Parker Henderson, ed.), which `uiux` consults: foundations, design thinking, task analysis, ideation, product design, modeling diagrams, design systems, affordance and accessibility, implementation, internationalization, AI, testing, principles, and soft skills. One more skill, `UIUX/VisualDesign/visualDesign.md`, sets the visual direction and the visual target before code, with three playbooks: `designFirst.md` designs a web screen as a local HTML mockup in `docs/design/mockups/` on the project's tokens, shows it, and then builds it in the project's stack; `mobileApps.md` designs phone screens, derives the navigation from them, and builds them in React Native, Expo, SwiftUI, or UIKit with the checks for what silently breaks; `craftModes.md` covers research, new work, product screens, polish, simplifying, audits, and opt-in exceptional interaction. The user approves a new visual direction, the build is assembled from the design system, mockup content is placeholder, and every built screen is rendered and compared with its target. It needs no account, API key, paid service, or third-party skill.
+`UIUX/README.md` routes to one skill per section of the *UI/UX Design Guide* (Joel Parker Henderson, ed.), which `uiux` consults: foundations, design thinking, task analysis, ideation, product design, modeling diagrams, design systems, affordance and accessibility, implementation, internationalization, AI, testing, principles, and soft skills. One more skill, `UIUX/VisualDesign/visualDesign.md`, sets the visual direction and the visual target before code, with three playbooks: `designFirst.md` designs a web screen as a local HTML mockup in `docs/design/mockups/` on the project's tokens, shows it, and then builds it in the project's stack; `mobileApps.md` designs phone screens, derives the navigation from them, and builds them in React Native, Expo, SwiftUI, or UIKit with the checks for what silently breaks; `craftModes.md` covers research, new work, product screens, polish, simplifying, audits, and opt-in exceptional interaction. `UIUX/AtomicDesign/atomicDesign.md`, from Brad Frost's *Atomic Design*, is the default component structure for every client: atoms, molecules, organisms, templates, and pages, with imports pointing down only and data entering at the page, a versioned design system package that production imports, a workbench showing every state and where each pattern is used, an interface inventory to start in an existing app, and governance for adding and deprecating patterns; `architecture` offers alternatives (an existing library, feature-sliced design, container and presentational, platform defaults) when the engineer does not want it. The user approves a new visual direction, the build is assembled from the design system, mockup content is placeholder, and every built screen is rendered and compared with its target. It needs no account, API key, paid service, or third-party skill.
 
 **Installed files:**
 
 - `actions/uiux.md`
+- `actions/uiux/` — parts `uiux.md` reads only when a step needs them: `behavior-preview.md`, `component-states.md`, `app-standards.md`
 - `UIUX/` — the `README.md` entry point plus one skill folder per section.
 
 ### 10. DevOps and Cloud Infrastructure
@@ -307,7 +310,7 @@ They help AI agents:
 
 **Installed files:**
 
-- `actions/strategy.md`
+- `actions/strategy.md`, with `actions/strategy/marketing-tool.md`, read only when the product is itself a marketing tool
 - `Marketing/` — the `README.md` entry point, plus `GoodStrategyBadStrategy/`, `ObviouslyAwesome/`, `MarketingManagement/` and `Influence/`, each with its own `README.md` and one skill folder per chapter.
 
 ### 14. JavaScript
@@ -453,7 +456,7 @@ Why warn by default: a hook that blocks needs irreversible damage on the other s
 
 Selecting this group also installs product definition, domain research, the knowledge base, ADR, development, TDD, review, and QA. With the Scrum team installed, Sprint Planning opens one run per backlog item.
 
-**Installed files:** `actions/harness.md`, `harness/gate.mjs`, `harness/config.json`.
+**Installed files:** `actions/harness.md`, `actions/harness/configuration.md` (read only when setting up or changing the gate's config), `harness/gate.mjs`, `harness/config.json`.
 
 ### 21. Guards Against Irreversible Damage
 
@@ -612,9 +615,9 @@ The plan and the spec name no technology; a stack the user mandates is recorded 
 3. **Technologies:** only now suggests the stack for each slot: React, Angular, Vue, Svelte, or none on the client; TypeScript; Java with Spring Boot, C# with .NET, Node.js with NestJS, Hono, or Fastify, Go, or Python on the server; datastores, messaging, cloud, infrastructure as code, and CI/CD.
 4. **The engineering conversation:** walks the engineer through repository and folder layout, how modules talk, REST, GraphQL, tRPC, or gRPC, shared contracts, component structure (atomic design, feature-sliced, or another), client state and rendering, TypeScript strictness, debug mode and local development, observability, errors, configuration and secrets, testing layout, code quality, and environments. The engineer can add any topic.
 
-At every step it recommends with alternatives and trade-offs for this product; the engineer decides. Each confirmed decision becomes an ADR through `actions/adr.md`, and the whole is written to `docs/architecture/Architecture.md`, which `ddd`, `uiux`, and `dev` build on. In the harness it is the `architecture` stage of a feature run, after strategy and before the domain model, and is skipped with the ADRs that cover it when a feature decides nothing new.
+At every step it recommends with alternatives and trade-offs for this product; the engineer decides. When the person designing the product is not technical, it asks about outcomes in plain words instead of technologies, and keeps the data in a local test database in the project folder (PGlite for a JavaScript app likely headed for PostgreSQL, SQLite otherwise), so they never install a database server, run Docker, or open a cloud account; the production database is recorded as deferred until an engineer picks it before real users or real data. Each confirmed decision becomes an ADR through `actions/adr.md`, and the whole is written to `docs/architecture/Architecture.md`, which `ddd`, `uiux`, and `dev` build on. In the harness it is the `architecture` stage of a feature run, after strategy and before the domain model, and is skipped with the ADRs that cover it when a feature decides nothing new.
 
-**Installed file:** `actions/architecture.md` (installs `adr` too; the harness and the Scrum team install it).
+**Installed files:** `actions/architecture.md` and `actions/architecture/non-technical.md`, read only when the person is not technical (installs `adr` too; the harness and the Scrum team install it).
 
 ### 36. Rebase a Pull Request From Any Code Host
 
@@ -642,6 +645,18 @@ They help AI agents:
 
 - `ModernWeb/` — the `README.md` entry point plus `BaselinePolicy/`, `DialogsAndPopovers/`, `Forms/`, `CssLayoutAndStyling/`, `MotionAndTransitions/`, `Performance/`, `AccessibleComponents/`, `SecurityAndIdentity/`, `ModernJavaScriptApis/`, `BuiltInAi/`, and `LegacyPatterns/`, one skill each.
 
+
+### 38. Security Engineering
+
+**Purpose:** Teach agents to threat-model, design, and review the security of a system the way a security engineer does: from the opponent, the policy, and the incentives, not from a checklist of features.
+
+`Security/README.md` routes to one skill per chapter of Ross Anderson's *Security Engineering* (3rd edition, 2020), each merged with what the 1st (2001) and 2nd (2008) editions cover that the 3rd edition dropped, and written in the kit's own words with "Current notes" where practice has moved on (passkeys, post-quantum cryptography, supply-chain attacks, prompt injection, new regulation). Part I covers foundations (security engineering, opponents, psychology and usability, protocols, cryptography, access control, distributed systems, economics); Part II covers security in depth (multilevel and multilateral security, inference control, banking, physical security, monitoring and metering, nuclear command and control, printing and seals, biometrics, tamper resistance, side channels, advanced cryptographic engineering, network attack and defence, phones, electronic warfare, copyright and DRM, new directions such as machine learning and voting); Part III covers surveillance and privacy, secure systems development, assurance and sustainability.
+
+`architecture`, `dev`, `review`, and `code-review` consult it when a change touches authentication, authorization, secrets, cryptography, a protocol, payments, personal data, or a trust boundary, and check the change against the red flags of the chapters it routes to.
+
+**Installed files:**
+
+- `Security/` — the `README.md` entry point, plus `Fundamentals/`, `InDepth/`, and `PoliticsAndManagement/`, with one skill folder per chapter.
 ## Optional MCP server
 
 At the end of installation, the installer asks whether to also install the **Skills Code Kit MCP server** (default: no). It is not a separate project to maintain: the server ships inside this package and runs with `npx -y skills-code-kit@<version> mcp`, pinned to the version you installed, so it always matches the installed templates. The installer only registers it with the AI tools you pick, preselecting the ones it detects, and merges into each tool's existing configuration:

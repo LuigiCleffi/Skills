@@ -7,6 +7,31 @@ description: "Strategy as a scientific hypothesis: why generally available knowl
 
 A strategy is a **hypothesis** about what will work, and implementing it is an **experiment**. Generally available knowledge is necessary but rarely decisive; advantage comes from **proprietary functional knowledge** your organization builds by exploring its arena empirically. Test new strategic ideas against principles and experience, try them cheaply in the real world, watch for anomalies and keep revising.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Restate the strategy as an explicit, falsifiable hypothesis**: if we do X for Y, then Z because W.
+- **Ground it in an anomaly or insight**, confirming it contradicts received wisdom and is not common knowledge.
+- **Test it first against established principles, economics, and past data**, then in the cheapest meaningful real-world trial.
+- **Define in advance the result that would refute it** and the decision rule to scale, modify, or drop.
+- **Iterate after each round**: look for anomalies, revise, and retest, expecting the final form to differ from the original.
+- **Capture first-party, proprietary data** from operations, since knowing more than rivals about your own customers is a valuable resource.
+- **Own the business elements whose interactions carry the key learning**, and buy the rest.
+- **Judge ideas by data rather than rank**, and ask why competitors are not doing this.
+
+### Red flags
+
+- Requests for a strategy 'guaranteed to work' or a framework that outputs the answer.
+- 'More of the same' in a changing market.
+- A strategy that cannot fail any observable test.
+- Rolling out a borrowed concept nationally without a pilot and iteration.
+- Ignoring data that contradict the plan, or explaining them away.
+- Outsourcing the parts of the business where the key customer learning happens.
+- Decisions settled by seniority or authority rather than evidence.
+
 ## Strategy is a hypothesis, not a calculation
 
 - People trained in deterministic planning often want a machine that predicts the result of A versus B and then 'winds the crank' to the best plan. Deduction applies fixed rules to known facts; it produces no new ideas.
@@ -82,16 +107,6 @@ A Brazilian fitness-studio chain notices an anomaly: in its home market, group s
 6. After each round, look for anomalies, revise the hypothesis and retest; expect the final form to differ from the original.
 7. Decide which business elements to own because their interactions carry the key learning, and which to buy.
 8. Ask why competitors are not doing this, and what they misunderstand about it.
-
-## Red flags
-
-- Requests for a strategy 'guaranteed to work' or a framework that outputs the answer.
-- 'More of the same' in a changing market.
-- A strategy that cannot fail any observable test.
-- Rolling out a borrowed concept nationally without a pilot and iteration.
-- Ignoring data that contradict the plan, or explaining them away.
-- Outsourcing the parts of the business where the key customer learning happens.
-- Decisions settled by seniority or authority rather than evidence.
 
 ## Related
 

@@ -7,6 +7,30 @@ description: "Storing and manipulating large data with BLOB, CLOB, NCLOB and BFI
 
 Use LOB datatypes, not LONG or LONG RAW, for large data. Internal LOBs (BLOB, CLOB, NCLOB) get full transactional integrity; BFILEs are read-only pointers to operating-system files that Oracle neither validates nor protects. The table row stores a locator; the data lives inline when small or out of line in its own segment.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Use LOB datatypes, never LONG or LONG RAW, for new large data**: CLOB or NCLOB for text, BLOB for binary, and BFILE only for read-only external files you manage yourself.
+- **Define the LOB storage clause deliberately**, choosing tablespace, chunk, pctversion, cache and logging, and confirm the recovery plan before choosing `nologging`.
+- **Initialize internal LOBs with an empty locator** before writing, and point BFILEs at a directory object name, not an OS path.
+- **Confirm the path and grantees with the user before creating directory objects**, because they expose server files.
+- **Use plain SQL functions for simple CLOB work** and DBMS_LOB for large or piecewise work, locking the row with `select ... for update` before any write.
+- **Open BFILEs before reading and close them on every path**, including exception handlers, and check that the file exists first.
+- **Remove a BFILE's operating-system file separately** when deleting its row, since only the locator goes with the row.
+- **Back up and get approval before converting LONG columns in production**, then verify lengths with `GETLENGTH` and `USER_LOBS`.
+
+### Red flags
+
+- New LONG or LONG RAW columns.
+- Writing through DBMS_LOB without `select ... for update`, or into a NULL (not empty) LOB.
+- Trusting BFILE data to be present, unchanged or backed up with the database.
+- BFILEs left open on error paths.
+- `nologging` LOBs in a database that depends on redo for recovery or standby.
+- Deleting BFILE rows and assuming the files are gone.
+
 ## Datatypes
 
 | Type | Holds | Integrity |
@@ -133,15 +157,6 @@ end;
 3. Insert with empty locators or BFILENAME; create directory objects and grants as needed.
 4. Use SQL functions for simple CLOB work, DBMS_LOB for large or piecewise work; lock rows before writes.
 5. Verify with `DBMS_LOB.GETLENGTH`, `USER_LOBS` and, for BFILEs, `FILEEXISTS`.
-
-## Red flags
-
-- New LONG or LONG RAW columns.
-- Writing through DBMS_LOB without `select ... for update`, or into a NULL (not empty) LOB.
-- Trusting BFILE data to be present, unchanged or backed up with the database.
-- BFILEs left open on error paths.
-- `nologging` LOBs in a database that depends on redo for recovery or standby.
-- Deleting BFILE rows and assuming the files are gone.
 
 ## Related
 

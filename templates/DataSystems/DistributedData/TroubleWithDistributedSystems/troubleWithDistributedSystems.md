@@ -7,6 +7,35 @@ description: "How to design and review code that talks to other nodes under part
 
 Assume every remote call can be lost, delayed, duplicated or applied without you hearing back; assume clocks lie and that your own process can freeze at any line. Design so that safety never depends on timing: timeouts only decide when to stop waiting, ordering comes from counters not wall clocks, and any "I am the only one" belief is checked by the resource itself with a fencing token.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Avoid distribution when one machine will do**, and otherwise state the system model in the design: timing assumptions, crash-recovery nodes, and no lying nodes unless justified.
+- **Define behavior for the unknown outcome of every remote call**, using an idempotency key, a conditional write, or reconciliation, because a timeout does not mean it failed.
+- **Set timeouts from measured latency distributions**, prefer adaptive failure detection, and bound retries with exponential backoff and jitter.
+- **Use the monotonic clock for durations and lease expiry**, the wall clock only for display and logs, and logical clocks or sequences to order events across nodes.
+- **Replace last-write-wins on data that must not be lost** with version checks, mergeable data types, or a single leader per key.
+- **Protect every single-owner role with a quorum-backed lock service and fencing tokens** that the resource itself checks and rejects when stale.
+- **Write safety and liveness properties for the critical path** and test them under injected partitions, one-way loss, clock jumps, and process pauses.
+- **Monitor clock offset, pause times, steal time, and tail latency**, and get approval with a revert plan before changing production timeouts, leases, or time sync.
+
+### Red flags
+
+- Retrying non-idempotent writes after a timeout, or treating a timeout as "it failed".
+- Using `Date.now()` / `System.currentTimeMillis()` to measure elapsed time, expire leases or compute timeouts.
+- Comparing timestamps from different machines (or from clients) to decide which write wins or which event came first.
+- Last-write-wins on counters, balances, carts or anything where a lost update matters.
+- A distributed lock without fencing, or a resource that trusts the client's claim to hold the lock.
+- Leader checks done once, then long work performed without re-validation or fencing.
+- Very short fixed timeouts on a loaded cluster; automatic failover that can flap.
+- Health checks that only test "process is up".
+- No monitoring of NTP/chrony sync status or clock offset on databases that depend on clocks.
+- Fault handling paths that have never been exercised in tests.
+- Assuming durable storage never loses acknowledged data.
+
 ## Partial failure is the default
 
 - On one machine, hardware faults usually crash everything; across machines, some parts fail while others work, and the outcome of an operation can be unknown.
@@ -178,20 +207,6 @@ WHERE path = $3 AND fencing_token < $2;   -- 0 rows: stale lock holder, abort
 7. Write safety and liveness properties for the critical path and test them under injected partitions, one-way loss, clock jumps and process pauses.
 8. Monitor clock offset, GC pause time, steal time and tail latency; alert before they exceed the assumptions in step 2.
 9. Before changing failover timeouts, lease durations, NTP configuration or conflict resolution on a production system, confirm the environment, get approval, and have a revert plan; these settings can cause split-brain or silent data loss.
-
-## Red flags
-
-- Retrying non-idempotent writes after a timeout, or treating a timeout as "it failed".
-- Using `Date.now()` / `System.currentTimeMillis()` to measure elapsed time, expire leases or compute timeouts.
-- Comparing timestamps from different machines (or from clients) to decide which write wins or which event came first.
-- Last-write-wins on counters, balances, carts or anything where a lost update matters.
-- A distributed lock without fencing, or a resource that trusts the client's claim to hold the lock.
-- Leader checks done once, then long work performed without re-validation or fencing.
-- Very short fixed timeouts on a loaded cluster; automatic failover that can flap.
-- Health checks that only test "process is up".
-- No monitoring of NTP/chrony sync status or clock offset on databases that depend on clocks.
-- Fault handling paths that have never been exercised in tests.
-- Assuming durable storage never loses acknowledged data.
 
 ## Related
 

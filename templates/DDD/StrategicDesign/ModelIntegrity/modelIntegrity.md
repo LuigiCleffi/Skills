@@ -7,6 +7,35 @@ description: "How to keep each model consistent and decide how models relate, co
 
 A model is only useful while it is internally consistent: every term has one meaning and no rules contradict. Total unification across a large system is not feasible, so make the boundaries explicit: name each BOUNDED CONTEXT, keep its model unified with CONTINUOUS INTEGRATION, draw a CONTEXT MAP of how contexts touch, and pick a relationship pattern for every contact point based on control, team cooperation and how much integration you actually need.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Name each bounded context by team, application part, and physical artifacts**, and assign every module, package, and table to exactly one context.
+- **Draw the context map as reality is today**, showing each contact point, its direction, what is shared, and where translation happens; mark muddled areas instead of guessing.
+- **Pick a relationship pattern for each contact point** from your control over the other model, team cooperation, and how deeply features and data must integrate.
+- **Ask whether separate ways suffices before integrating an external system**, conforming for large peripheral interfaces and translating when the other model is weak or would distort yours.
+- **Keep foreign codes and DTOs behind an anticorruption layer**, built from services in your model, a facade in theirs, adapters, and pure translators tested in isolation.
+- **Put contract or acceptance tests on every boundary**, run in the upstream's build, and treat changing one as an interface change that needs a conversation.
+- **Version a published language separately from the internal model**, preferring an existing standard, so the model keeps the freedom to change.
+- **Change boundaries only in small planned steps**, updating the map once the change is real and keeping a rollback path when data or consumers move.
+
+### Red flags
+
+- One `Customer`, `Order` or `Product` class serving every team, with optional fields and flags meaning different things to different callers.
+- A "common" or "shared" library growing domain classes without an agreed owner, change process or joint tests.
+- Foreign DTOs, status codes or column names appearing in your domain objects or use cases; translation logic scattered across controllers and services.
+- Two services reading and writing the same tables, each with its own interpretation.
+- Downstream plans built on upstream promises with no contract tests and no shared management.
+- A conformist that reinterprets upstream concepts, or an ACL that is mostly a pass-through for a model you actually adopted.
+- Field-by-field data synchronization used as "integration" between systems with different meanings.
+- Integrating features that never call each other or share data, just because they appear in the same use case or screen.
+- Public API or event schema that is a serialized internal aggregate, so every refactoring breaks consumers.
+- Context map drawn as the ideal future instead of the present, or code with no clear context.
+- Splitting a context into many tiny ones to escape complexity, losing integration that distillation or structure could have preserved.
+
 ## BOUNDED CONTEXT
 
 A BOUNDED CONTEXT is the explicit scope inside which one model applies and is kept strictly consistent. Set its boundary in three dimensions: which team owns it, which part of the application uses it, and its physical artifacts (code base or modules, database schema, deployables). Inside, keep the model pure; outside, other models with other dialects of the UBIQUITOUS LANGUAGE apply, and crossing the line always involves translation.
@@ -230,20 +259,6 @@ Current note: the incremental legacy replacement is widely known as the strangle
 7. Put tests on every boundary: pure translator unit tests, contract or acceptance tests in the upstream's CI, schema checks for published languages.
 8. Inside each context, keep CI fast and frequent and keep using the context's dialect in names, reviews and scenarios.
 9. Change boundaries only in small, planned steps; update the map once the change is real. Moving data between contexts' schemas, retiring a legacy system, or switching consumers to a new published contract touches production: back up, run in parallel or behind a flag, and keep a rollback path.
-
-## Red flags
-
-- One `Customer`, `Order` or `Product` class serving every team, with optional fields and flags meaning different things to different callers.
-- A "common" or "shared" library growing domain classes without an agreed owner, change process or joint tests.
-- Foreign DTOs, status codes or column names appearing in your domain objects or use cases; translation logic scattered across controllers and services.
-- Two services reading and writing the same tables, each with its own interpretation.
-- Downstream plans built on upstream promises with no contract tests and no shared management.
-- A conformist that reinterprets upstream concepts, or an ACL that is mostly a pass-through for a model you actually adopted.
-- Field-by-field data synchronization used as "integration" between systems with different meanings.
-- Integrating features that never call each other or share data, just because they appear in the same use case or screen.
-- Public API or event schema that is a serialized internal aggregate, so every refactoring breaks consumers.
-- Context map drawn as the ideal future instead of the present, or code with no clear context.
-- Splitting a context into many tiny ones to escape complexity, losing integration that distillation or structure could have preserved.
 
 ## Related
 

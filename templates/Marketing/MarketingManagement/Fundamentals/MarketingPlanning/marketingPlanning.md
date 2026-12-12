@@ -7,6 +7,35 @@ description: "How to plan and manage marketing at the corporate, business-unit a
 
 Plan marketing as a chain: a clear goal, a strategy (target market plus value proposition), tactics that make the strategy real (the seven Ts), an implementation plan, and controls that tell you whether to stay the course, adjust or abandon. Use the 5-C framework to define the market around customer needs, and test every offering against the 3-V principle: it must create value for target customers, for collaborators and for the company, or the business model is not viable. Write the plan so it is actionable, relevant, clear and succinct, and keep revising it as the market moves.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write the goal with a focus, a quantitative benchmark and a deadline**, then derive the customer, collaborator, company, competitive and context objectives it depends on.
+- **Define the target market with the 5 Cs, starting from the customer need**, and count as competitors everything that meets that need, not only your industry.
+- **Test the offering against the 3 Vs**: it must create value for customers, collaborators and the company, and a weak one sinks the plan.
+- **Choose tactics only after the strategy**, specifying product, service, brand, price, incentives, communication and distribution so each serves the target and value proposition.
+- **Plan implementation concretely**: the resources to secure, how the offering gets built, and a launch in a primary market with set expansion triggers.
+- **Set controls before launch**: metrics with targets, a review cadence, environmental signals to watch, and rules for staying, adjusting or abandoning the course.
+- **For corporate questions, keep the mission short and specific**, and rate each business unit on market attractiveness and competitive position to grow, hold or harvest it.
+- **Revise the plan whenever one of the 5 Cs changes**, and run a comprehensive, systematic, unbiased audit periodically, not only in a crisis.
+
+### Red flags
+
+- A goal with no number or no deadline ("grow awareness"), or a number with no focus metric.
+- Tactics chosen before the target customer and value proposition are defined (a campaign idea in search of a strategy).
+- Competitors listed only from the company's own industry; substitutes ignored.
+- A value proposition that works for customers but not for channel partners, or that the company cannot afford.
+- Price promotions treated as "communication", or communication expected to add value it only describes.
+- No implementation detail: no resources, no launch sequence, no primary market.
+- No controls or no decision rule for what happens when metrics miss.
+- A mission that is a list of everything the company does, or so generic it could belong to anyone.
+- Every SBU or product funded equally regardless of attractiveness and position.
+- A plan written once a year and never revisited after a competitor move or market shock.
+- Audits that happen only in a crisis or are done by the managers being audited.
+
 ## Three levels of planning
 
 - **Corporate**: mission, culture, which businesses to start, grow, harvest or exit, and resource allocation across business units.
@@ -240,20 +269,6 @@ The plan looks forward; the audit examines past and present performance to set t
 8. Define controls: metrics with targets, review cadence, environmental signals and the decision rules (stay, adjust, abandon).
 9. Assemble the written plan from the template; keep supporting data in exhibits.
 10. For an existing plan, run the marketing audit through G-STIC and list the revisions triggered by changes in the 5 Cs.
-
-## Red flags
-
-- A goal with no number or no deadline ("grow awareness"), or a number with no focus metric.
-- Tactics chosen before the target customer and value proposition are defined (a campaign idea in search of a strategy).
-- Competitors listed only from the company's own industry; substitutes ignored.
-- A value proposition that works for customers but not for channel partners, or that the company cannot afford.
-- Price promotions treated as "communication", or communication expected to add value it only describes.
-- No implementation detail: no resources, no launch sequence, no primary market.
-- No controls or no decision rule for what happens when metrics miss.
-- A mission that is a list of everything the company does, or so generic it could belong to anyone.
-- Every SBU or product funded equally regardless of attractiveness and position.
-- A plan written once a year and never revisited after a competitor move or market shock.
-- Audits that happen only in a crisis or are done by the managers being audited.
 
 ## Related
 

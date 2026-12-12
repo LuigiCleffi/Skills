@@ -240,8 +240,8 @@ const skills: Skill[] = [
   {
     value: "dev",
     name: "Development workflow",
-    description: "Guidelines for implementing features and fixing bugs",
-    files: ["actions/dev.md"],
+    description: "Guidelines for implementing features and fixing bugs, with a class and table preview the user approves before code",
+    files: ["actions/dev.md", "actions/design-preview.md", "actions/design-preview/table-view.md"],
   },
   {
     value: "review",
@@ -265,7 +265,7 @@ const skills: Skill[] = [
     value: "architecture",
     name: "Architecture with the engineer",
     description: "After a technology-agnostic plan and spec: suggests code and infrastructure architectures, then technologies, then walks the engineer through layout, communication, API style, components, debug mode, and conventions; the engineer decides, and each decision becomes an ADR",
-    files: ["actions/architecture.md"],
+    files: ["actions/architecture.md", "actions/architecture/non-technical.md"],
     requires: ["adr"],
   },
   {
@@ -285,7 +285,7 @@ const skills: Skill[] = [
     value: "harness",
     name: "Spec-driven harness",
     description: "Runs every stage in order with a run record in docs/harness/, and a gate that warns (or, if you choose, blocks) when code is edited before the pre-code stages are settled",
-    files: ["actions/harness.md", "harness/gate.mjs", "harness/config.json"],
+    files: ["actions/harness.md", "actions/harness/configuration.md", "harness/gate.mjs", "harness/config.json"],
     requires: ["product", "research", "knowledge", "adr", "architecture", "dev", "tdd", "review", "qa", "context-audit"],
   },
   {
@@ -414,6 +414,13 @@ const skills: Skill[] = [
     directories: ["ModernWeb"],
   },
   {
+    value: "security",
+    name: "Security engineering",
+    description: "Threat models, protocols, cryptography, access control, usability, economics, side channels, network and phone attacks, privacy, and assurance, from Ross Anderson's Security Engineering",
+    files: ["Security/README.md"],
+    directories: ["Security"],
+  },
+  {
     value: "llm",
     name: "LLMs and machine learning systems",
     description: "Foundation-model apps, prompts, RAG, agents, evaluation, fine-tuning, LLM internals, and production ML systems",
@@ -445,7 +452,7 @@ const skills: Skill[] = [
     value: "marketing",
     name: "Marketing and product strategy",
     description: "Strategy review of specs, plus the strategy, positioning, marketing, and persuasion library",
-    files: ["actions/strategy.md", "Marketing/README.md"],
+    files: ["actions/strategy.md", "actions/strategy/marketing-tool.md", "Marketing/README.md"],
     directories: ["Marketing"],
   },
   {
@@ -462,7 +469,7 @@ const skills: Skill[] = [
     value: "uiux",
     name: "UI/UX decisions",
     description: "Design handoff between specs and dev, plus the UI/UX skill library",
-    files: ["actions/uiux.md", "UIUX/README.md"],
+    files: ["actions/uiux.md", "actions/uiux/behavior-preview.md", "actions/uiux/component-states.md", "actions/uiux/app-standards.md", "UIUX/README.md"],
     directories: ["UIUX"],
   },
   {
@@ -759,6 +766,29 @@ pending. Never edit \`docs/harness/active.json\` to get past the gate.
 `
     : "";
 
+  const sessionsSection = `## Sessions and Context
+
+Only the person can type these commands. Suggest the right one, in the tool
+they use, at the moment it helps, in one line with the command ready to type:
+
+| Moment | Claude Code | Codex | OpenCode |
+|---|---|---|---|
+| A new request unrelated to the work in this conversation | \`/clear\` | \`/new\` (\`/clear\` also clears the screen) | \`/new\` (Ctrl+X N) |
+| The middle of a long task, with the context filling up | \`/compact <what to keep>\` | \`/compact\` | \`/compact\` (Ctrl+X C) |
+
+- A follow-up, a correction, or the next step of the current task is not a
+  new request: it depends on what this conversation knows, so it stays.
+- Before suggesting either, save the work where a fresh context finds it:
+  changes in the working tree or committed, decisions in their records (the
+  spec, the tasks or run record, the board). A cleared conversation is gone.
+- With Claude Code, write the focus for them:
+  \`/compact keep the API changes and the open refund question\`.
+  Codex and OpenCode take no focus text, so first write a short status (done,
+  next, open questions) in the task's record or your reply; the summary keeps it.
+- Never stop the work to wait for the command.
+
+`;
+
   const reviewInstalled = selectedValues.some((value) => value === "review" || value === "code-review");
   const rulesSection = `## Project Rules
 
@@ -809,7 +839,7 @@ Use them to guide implementation, code reviews, testing, and planning.
 
 ${sections.join("\n\n")}
 
-${languagesSection(languages)}${profile}${workflowSection}${harnessSection}${knowledgeSection}${adrSection}${pullRequestSection}${worktreeSection}${rulesSection}## Working Rules
+${languagesSection(languages)}${profile}${workflowSection}${harnessSection}${knowledgeSection}${adrSection}${pullRequestSection}${worktreeSection}${sessionsSection}${rulesSection}## Working Rules
 
 1. Understand the existing codebase and architecture before making changes.
 2. Read the relevant instruction files before starting a task.

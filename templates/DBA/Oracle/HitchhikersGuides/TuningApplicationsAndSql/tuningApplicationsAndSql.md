@@ -7,6 +7,32 @@ description: "How to diagnose and fix slow Oracle applications and SQL, from des
 
 Tune the application, not just the statement: many performance problems are designed in, and no parameter fixes needless work. First remove work (calls, logical reads, sorts, round trips), then read the plan of what remains and change the access path, join method or statistics, verifying each change with a new plan and a timing.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Define the goal first**: first-row response for online work or total throughput for batch, with a target time.
+- **Remove design waste before tuning SQL**: redundant calls, round trips, connection churn, unneeded sorts and indexes, and reporting straight from OLTP tables.
+- **Explain the statement in the target environment** and read the plan inside out, hunting steps that read many rows to return few.
+- **Compare estimated rows with reality**, and when they diverge check Last_Analyzed and histograms before anything else.
+- **Fix in order of preference**: rewrite the predicate, add or reshape an index, fix statistics, restructure the query or view, and hint only last.
+- **Design composite indexes around limiting conditions**, leading with the column most often used and, among those, the most selective.
+- **Keep sorts and grouping views out of online paths**, use UNION ALL when duplicates are impossible or acceptable, and join the most selective tables first.
+- **Re-explain and time every change with production-like volume and concurrency**, keeping the old plan and timing, and get approval with a back-out before changing shared state.
+
+### Red flags
+- Tuning one statement while the application runs it thousands of times needlessly.
+- Judging health by buffer cache hit ratio alone.
+- Functions on indexed columns, leading wildcards, `!=` or `is null` filters on large tables in online paths.
+- ORDER BY, DISTINCT or UNION on every online query; UNION where UNION ALL is correct.
+- GROUP BY inside views queried by online screens.
+- Hints with `owner.table`, wrong aliases or typos (silently ignored), or ORDERED join orders that freeze a plan.
+- Bitmap indexes on OLTP tables; indexing every column.
+- Single-user tests on small tables used as proof of performance.
+- Changing shared state without approval: creating or dropping indexes, gathering or publishing statistics, `alter table ... parallel` or `buffer_pool keep`, enabling outlines, OUTLN_PKG drops, or instance parameters. These can change plans for every user. Confirm the target environment, get explicit approval, record the current plan and settings, and know the back-out (drop the index, restore previous statistics, revert the attribute or parameter).
+
 ## Step 1: Look for design waste before touching SQL
 
 - **Needless logical reads.** Repeated tiny queries (such as reading SYSDATE from DUAL in a loop to wait) burn CPU while looking "fast". A near-100% buffer cache hit ratio can signal excess logical reads, not health.
@@ -151,17 +177,6 @@ Version note: stored outlines are deprecated in favor of SQL plan baselines, whi
 5. Find the costly step: full scan returning few rows, unwanted sort, wrong driving table, unmergeable view.
 6. Fix in order of preference: rewrite the predicate, add or reshape an index, fix statistics, restructure the query or view, then hint.
 7. Re-explain and time the change with realistic data and concurrency; keep the old plan and timing to compare.
-
-## Red flags
-- Tuning one statement while the application runs it thousands of times needlessly.
-- Judging health by buffer cache hit ratio alone.
-- Functions on indexed columns, leading wildcards, `!=` or `is null` filters on large tables in online paths.
-- ORDER BY, DISTINCT or UNION on every online query; UNION where UNION ALL is correct.
-- GROUP BY inside views queried by online screens.
-- Hints with `owner.table`, wrong aliases or typos (silently ignored), or ORDERED join orders that freeze a plan.
-- Bitmap indexes on OLTP tables; indexing every column.
-- Single-user tests on small tables used as proof of performance.
-- Changing shared state without approval: creating or dropping indexes, gathering or publishing statistics, `alter table ... parallel` or `buffer_pool keep`, enabling outlines, OUTLN_PKG drops, or instance parameters. These can change plans for every user. Confirm the target environment, get explicit approval, record the current plan and settings, and know the back-out (drop the index, restore previous statistics, revert the attribute or parameter).
 
 ## Related
 - `../DataDictionary/dataDictionary.md` — views for indexes, statistics, PLAN_TABLE and outlines.

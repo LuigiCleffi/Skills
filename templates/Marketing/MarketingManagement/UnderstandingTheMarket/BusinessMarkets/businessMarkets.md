@@ -7,6 +7,35 @@ description: "How organizations buy and how to market to them: what business mar
 
 Business buying is done by groups of professionals solving an organizational problem and a personal one at the same time. Identify the buying situation, map every role in the buying center and what each one values, and make your value visible at each of the eight buying stages. Fight commoditization by moving from product to solution, adding services, building a credible corporate brand, and proving value in money terms (total cost of ownership, economic value) rather than conceding on price.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Identify the buying situation** (straight rebuy, modified rebuy or new buy) and whether you are the in- or out-supplier, and plan accordingly.
+- **Map every buying-center role**, including gatekeepers and outside influencers, with each person's criteria and personal stakes such as risk and blame.
+- **Locate the account in the eight buying stages and engage early**, helping define the need and shape the specification before a competitor writes it.
+- **Prove value in money terms** with total cost of ownership or economic value analysis, pricing between your cost and the customer's value with a surplus that beats the alternative.
+- **Answer price pressure without discounting by default**: reframe benefits, offer a restricted lower-price option, or guarantee savings through gain-sharing with agreed measurement.
+- **Move from product to solution where it fits**, adding services, systems selling or contracting, and a credible corporate brand that reduces the buyer's risk.
+- **Match relationship depth to the account's importance and complexity**, building trust through honest information and safeguards around customer-specific investments.
+- **Watch derived demand and the customer's end market**, and for public bids follow procurement rules exactly, leading with cost justification and past performance.
+
+### Red flags
+
+- B2B campaigns aimed at one contact with no map of the other buying-center roles.
+- Messaging that lists features but never translates them into money, risk or time saved.
+- Responding to every price objection with a discount instead of TCO, value analysis or a restricted offer.
+- Engaging only after the specification is written by a competitor.
+- Proposals written in the vendor's language rather than the customer's outcomes.
+- No plan for gatekeepers, security reviews or procurement policies.
+- Ignoring the personal risk the champion takes by recommending a new supplier.
+- Treating every account as a strategic partnership, or no account as one.
+- Promises in proposals that delivery cannot keep; opportunistic undersupply after the contract is signed.
+- Forecasts that ignore derived demand and the economic cycle of the customer's end market.
+- Government bids with incomplete paperwork or no cost justification.
+
 ## What business markets are
 
 **Organizational buying** is how formal organizations establish the need for purchased goods and services and identify, evaluate and choose among brands and suppliers. The **business market** is every organization that buys goods and services used to produce other products or services that are sold, rented or supplied to others. More money and more items change hands in business markets than in consumer markets, because every step in a supply chain buys from the step before and buys supporting goods and services.
@@ -193,20 +222,6 @@ Header: account, buying situation (straight rebuy, modified rebuy, new buy), cur
 7. Plan communication: search and content for early stages, proposals and proof for evaluation, brand for risk reduction.
 8. Choose the relationship depth the account merits; build trust and credibility; agree safeguards for specific investments.
 9. For public-sector bids, follow the procurement rules exactly and lead with cost justification and past performance.
-
-## Red flags
-
-- B2B campaigns aimed at one contact with no map of the other buying-center roles.
-- Messaging that lists features but never translates them into money, risk or time saved.
-- Responding to every price objection with a discount instead of TCO, value analysis or a restricted offer.
-- Engaging only after the specification is written by a competitor.
-- Proposals written in the vendor's language rather than the customer's outcomes.
-- No plan for gatekeepers, security reviews or procurement policies.
-- Ignoring the personal risk the champion takes by recommending a new supplier.
-- Treating every account as a strategic partnership, or no account as one.
-- Promises in proposals that delivery cannot keep; opportunistic undersupply after the contract is signed.
-- Forecasts that ignore derived demand and the economic cycle of the customer's end market.
-- Government bids with incomplete paperwork or no cost justification.
 
 ## Related
 

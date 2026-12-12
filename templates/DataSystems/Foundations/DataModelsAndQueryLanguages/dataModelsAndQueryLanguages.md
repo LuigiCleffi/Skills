@@ -7,6 +7,33 @@ description: "How to choose between the relational, document and graph data mode
 
 Pick the data model from the shape of the relationships: self-contained trees loaded as a whole fit documents; many-to-one and many-to-many references fit relational; data where anything may connect to anything, with variable-depth traversals, fits graphs. Prefer a declarative query language so the engine, not your code, chooses access paths.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Classify each relationship before choosing a model**: owned one-to-many, many-to-one, bounded many-to-many, or variable-depth traversal over varied entities.
+- **Default to relational**, embed owned tree-shaped data in documents or a JSON column, and move to a graph model when variable-depth traversals dominate.
+- **Store an ID instead of copied text** for human-meaningful values that may change, and for every deliberate duplicate name the code that keeps it in sync.
+- **Keep documents small and bounded**, moving growing collections such as comments or events into their own table or collection.
+- **Decide where the schema is enforced**, and with schema-on-read, handle older shapes in one central read-time function.
+- **Write filtering, grouping, and traversals declaratively in the query**, and confirm indexes exist for each filter and both edge directions.
+- **Change live schemas additively first**, then backfill in batches with readers tolerant of both shapes, then add constraints, with approval and a revert plan.
+
+### Red flags
+
+- Choosing "NoSQL" or "SQL" by fashion rather than by relationship shape.
+- Many-to-many data embedded in documents, with application code emulating joins in loops (N+1).
+- Human-meaningful values (company, city, category names) copied into every record with no sync mechanism.
+- Unbounded arrays inside a document, or documents rewritten on every small update.
+- A document store called "schemaless" with no code that handles older document shapes.
+- A single giant `UPDATE` backfill on a large production table, or a migration run without approval and a rollback plan.
+- Filtering, grouping or graph traversal done imperatively in application code instead of in the query.
+- Graph data in SQL with an index on only one edge direction.
+- Recursive traversals that dominate the workload, hand-rolled as repeated round trips.
+- New MapReduce code in a store that offers a declarative aggregation pipeline.
+
 ## Classify the relationships first
 
 | Relationship | Example | Natural model |
@@ -177,19 +204,6 @@ Current note: ISO published GQL (2024) as a standard graph query language, and S
 6. Write the key queries declaratively in the chosen language; check that indexes exist for each filter and both traversal directions.
 7. Bound document size and nested arrays; move growing collections into their own table or collection.
 8. For schema changes on live data: additive change first, batched backfill, readers tolerant of both shapes, then constraints; confirm environment, get approval and keep a revert plan.
-
-## Red flags
-
-- Choosing "NoSQL" or "SQL" by fashion rather than by relationship shape.
-- Many-to-many data embedded in documents, with application code emulating joins in loops (N+1).
-- Human-meaningful values (company, city, category names) copied into every record with no sync mechanism.
-- Unbounded arrays inside a document, or documents rewritten on every small update.
-- A document store called "schemaless" with no code that handles older document shapes.
-- A single giant `UPDATE` backfill on a large production table, or a migration run without approval and a rollback plan.
-- Filtering, grouping or graph traversal done imperatively in application code instead of in the query.
-- Graph data in SQL with an index on only one edge direction.
-- Recursive traversals that dominate the workload, hand-rolled as repeated round trips.
-- New MapReduce code in a store that offers a declarative aggregation pipeline.
 
 ## Related
 

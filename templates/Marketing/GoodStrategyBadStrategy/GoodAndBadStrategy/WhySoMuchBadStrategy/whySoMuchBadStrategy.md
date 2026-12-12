@@ -7,6 +7,31 @@ description: "Why bad strategy is so common: it is not miscalculation but active
 
 Bad strategy is rarely a calculation error. It is the active avoidance of the hard work of strategy: analysis, logic and above all choice. Watch for the three most common escape routes (refusing to choose, filling in a template, and positive-thinking magic) and steer teams away from them.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Treat vision, mission, values, and slogans as context, not strategy**, and keep leadership messaging separate from the diagnosis, guiding policy, and actions.
+- **Look for signs of avoided choice**: many priorities, even budget splits, several transformations at once, or a compromise statement.
+- **Map the competing options and their sponsors**, checking for cycling preferences and entitlements that protect old allocations.
+- **Have a named owner decide instead of seeking consensus**, and record the chosen option with an explicit set-aside list.
+- **Check whether two options can be pursued at once** by comparing the skills, channels, and customers each needs; deep transformations of the core rarely can.
+- **Run a pre-mortem on the chosen option**, and treat refusal to discuss risks as a warning sign.
+- **Copy what successful leaders did, not what their quotations say.**
+- **Name who will be worse off** so the leader can plan for opposition.
+
+### Red flags
+
+- 'Everyone bought in' is offered as proof of a good strategy.
+- A strategy statement written to be acceptable to every executive in the room.
+- Simultaneous repositioning, new segment entry and new business model.
+- Vision, mission and values slides as the whole of the brand or marketing strategy.
+- Analysis of risks dismissed as negativity; forecasts justified by belief.
+- Copying a famous CEO's quotes rather than examining what that company actually did.
+- Budgets allocated by history or seniority rather than by the strategy.
+
 ## Pathway 1: the unwillingness or inability to choose
 
 - Strategy means focus, and focus means setting aside some goals, interests and people's hopes in favour of others. Strategy is 'scarcity's child'.
@@ -76,16 +101,6 @@ Apply the chapter:
 5. Separate leadership messaging (inspiration for the change) from strategy content (diagnosis, guiding policy, actions).
 6. Run a pre-mortem or failure-mode review; treat refusal to discuss risks as a warning sign.
 7. Rewrite into a kernel and flag who will be worse off so the leader can plan for opposition.
-
-## Red flags
-
-- 'Everyone bought in' is offered as proof of a good strategy.
-- A strategy statement written to be acceptable to every executive in the room.
-- Simultaneous repositioning, new segment entry and new business model.
-- Vision, mission and values slides as the whole of the brand or marketing strategy.
-- Analysis of risks dismissed as negativity; forecasts justified by belief.
-- Copying a famous CEO's quotes rather than examining what that company actually did.
-- Budgets allocated by history or seniority rather than by the strategy.
 
 ## Related
 

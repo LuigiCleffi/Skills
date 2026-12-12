@@ -7,6 +7,34 @@ description: "How to develop new market offerings with a stage-gate process: the
 
 Treat new-offering development as a disciplined funnel: many cheap ideas, fewer prototypes, a handful of validated business models, and one or two staged launches. Each stage ends in a gate that tests desirability (customers want it), feasibility (we can build it) and viability (it creates value for the company and collaborators). Start from an unmet customer need rather than a technology, launch first to the customers most likely to adopt, then expand. Most failures come down to one cause: the offering does not create superior value for target customers in a way that also pays off for the company and its partners.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Start from an important unmet customer need**, and when an idea begins with a technology, find the need it meets before going further.
+- **Generate many ideas cheaply** by observing and interviewing customers, employees and experts, analyzing competitors and crowdsourcing, combining methods to cover their blind spots.
+- **End every stage in a gate with go, pivot or kill criteria**, guarding against both shipping a bad idea and killing a good one without evidence.
+- **Write a precise concept and build the lowest-fidelity prototype that answers the open question**, then test it with alpha, beta, A/B or conjoint methods.
+- **Validate the business model for desirability, feasibility and viability**, including value for collaborators and the company, and forecast demand from what people say, do and have done.
+- **Match market-testing depth to novelty, complexity and the cost of changing after launch**, and keep any minimum viable offering able to meet the core need.
+- **Launch first to a primary target of likely, reachable adopters**, then expand with planned triggers and variants as you move to harder-to-reach customers.
+- **Plan different messages and proof for each adopter group**, and for technology products plan explicitly how to cross from early adopters to pragmatists.
+
+### Red flags
+
+- A launch plan that begins with the technology and never names the customer pain.
+- No kill criteria at any gate; every idea that enters the funnel ships.
+- Market size estimated from total population rather than people with the need.
+- Prototype fidelity far higher than the question requires, or no prototype before full build.
+- Business case shows customer value but not collaborator value (retailers, partners) or a path to profit.
+- National launch of a novel, complex product with no test or primary target.
+- Treating innovators' enthusiasm as proof the mainstream will follow.
+- Beta tests run without the customer-facing team observing real use.
+- Good ideas killed by 'we tried that before' with no evidence.
+- An MVP so stripped that it no longer meets the core need, so the test proves nothing.
+
 ## Why innovate and why launches fail
 
 - Innovation is broader than products: a new technology, brand-building approach, pricing mechanism, incentive scheme, communication channel, distribution method or business model. It matters most where technology and market uncertainty are high, competition is fierce, investment is heavy and life cycles are short.
@@ -172,19 +200,6 @@ Some experts also target **revenue leaders** (highest lifetime value) to reach p
 7. Pick a primary target (most likely adopters, reachable, revenue-generating) and define expansion triggers and variants.
 8. Map adopter categories and, for technology, the chasm; plan different messages and proof for each group.
 9. Keep testing and optimizing after launch; record gate decisions to improve the process.
-
-## Red flags
-
-- A launch plan that begins with the technology and never names the customer pain.
-- No kill criteria at any gate; every idea that enters the funnel ships.
-- Market size estimated from total population rather than people with the need.
-- Prototype fidelity far higher than the question requires, or no prototype before full build.
-- Business case shows customer value but not collaborator value (retailers, partners) or a path to profit.
-- National launch of a novel, complex product with no test or primary target.
-- Treating innovators' enthusiasm as proof the mainstream will follow.
-- Beta tests run without the customer-facing team observing real use.
-- Good ideas killed by 'we tried that before' with no evidence.
-- An MVP so stripped that it no longer meets the core need, so the test proves nothing.
 
 ## Related
 

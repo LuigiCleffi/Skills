@@ -7,6 +7,32 @@ description: How to monitor production systems and alert on failures - external 
 
 Monitoring exists so that the team, not the users, discovers that production is broken. Run checks from outside the systems they watch, make each check small and specific, alert only on conditions a human must act on, and prove the alert path works before you depend on it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Run the supervisor outside the systems it watches**, in a separate failure domain, with a heartbeat alert that fires through an independent channel if monitoring stops.
+- **Layer many specific checks**: host resources, network services, authenticated application checks, then synthetic user journeys through the same path users take.
+- **Make custom checks honour the exit-code contract** (0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN), read credentials from a protected file, and test every exit path by hand.
+- **Page only on conditions a human must act on now**, preferring user-visible symptoms, and turn unacted warnings into tickets or delete them.
+- **Require several consecutive failures before paging** and declare dependencies or inhibitions so one root cause produces one alert.
+- **Route pages to an on-call tool with schedules and escalation**, always send recovery notices, and link each paging alert to a runbook.
+- **Trigger every new alert in non-production and confirm delivery and recovery**, and run periodic game days.
+- **Use expiring silences or maintenance windows instead of disabling checks**, and get approval before muting or rerouting production alerts.
+
+### Red flags
+
+- The monitoring server lives on a production host it checks, or nothing alerts when monitoring itself stops.
+- Only a TCP or ping check for a database or web application.
+- Passwords in `check_command`, alert annotations or dashboard queries.
+- Alerts that page for conditions nobody acts on; people muting the channel.
+- No recovery notifications; incidents that "probably" ended.
+- One upstream failure producing a page storm with no dependency handling.
+- Alerting only by email, with no on-call schedule or escalation.
+- Alerts that have never been tested end to end.
+
 ## Supervisor and supervised
 
 - The monitoring system (supervisor) collects results, evaluates health and sends notifications; production hosts and services are supervised.
@@ -128,17 +154,6 @@ inhibit_rules:
 5. Group checks by role, set thresholds and retry windows, declare dependencies or inhibitions.
 6. Configure contacts, schedules, escalation and recovery notices; attach runbooks.
 7. Trigger each new alert in non-production and confirm delivery; review noisy alerts monthly.
-
-## Red flags
-
-- The monitoring server lives on a production host it checks, or nothing alerts when monitoring itself stops.
-- Only a TCP or ping check for a database or web application.
-- Passwords in `check_command`, alert annotations or dashboard queries.
-- Alerts that page for conditions nobody acts on; people muting the channel.
-- No recovery notifications; incidents that "probably" ended.
-- One upstream failure producing a page storm with no dependency handling.
-- Alerting only by email, with no on-call schedule or escalation.
-- Alerts that have never been tested end to end.
 
 ## Related
 

@@ -9,6 +9,33 @@ Treat the pillars as a review checklist, not a slogan: for any AWS workload or c
 
 Current note: the book lists five pillars. AWS added a sixth, **Sustainability**, in late 2021. The free **AWS Well-Architected Tool** in the console records reviews per workload, with lenses (serverless, SaaS, and others) and a tracked improvement plan.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Walk every pillar for each workload and record evidence, not opinions**, keeping the review and improvement plan in the Well-Architected Tool.
+- **Name each conflict between pillars**, usually cost versus reliability, and let the business owner choose with the numbers in front of them.
+- **Agree RTO, RPO, availability and budget targets per workload**, and let them drive backup frequency, replication and the DR pattern.
+- **Prove recovery by rebuilding from IaC and backups**, timing it against the RTO and automating the slow steps.
+- **Rank gaps with security and data loss first**, and turn each into an owned ticket delivered as a code change through the pipeline.
+- **Keep operations as code and changes small and reversible**, so rollback means redeploying a known artifact and drift is fixed in code.
+- **Benchmark compute choices under load before committing**, and keep the measurements with the decision.
+- **Enforce a mandatory owner and cost tag set with budgets and alerts**, and confirm owner and retention before deleting idle resources.
+
+### Red flags
+
+- Root user with access keys or without MFA; IAM users with long-lived keys in CI.
+- No CloudTrail, or trail logs in the same account the attacker could control.
+- RTO/RPO never written down, or backups never restored.
+- Production changes made in the console; drift nobody detects.
+- Single-AZ production, or one large instance as the scaling plan.
+- Resources without owner tags; a bill that grows with no budget alert.
+- Snapshots copied to a DR region every hour with no expiry.
+- Instance type chosen from habit, no load test or utilization data.
+- Cost-cutting that removes the standby or backups without the business accepting the new RTO/RPO.
+
 ## How to run a review
 
 | Pillar | Ask | Evidence to look for |
@@ -80,18 +107,6 @@ Shared responsibility: AWS secures the cloud itself; you secure what you put in 
 5. Implement through IaC and the pipeline; show the plan or change set and get approval before production or destructive changes (deleting snapshots, changing IAM, stopping instances), with a rollback path.
 6. Verify: restore a backup, run a game day, re-run the load test, check the next bill.
 7. Repeat the review after major changes or on a regular cadence.
-
-## Red flags
-
-- Root user with access keys or without MFA; IAM users with long-lived keys in CI.
-- No CloudTrail, or trail logs in the same account the attacker could control.
-- RTO/RPO never written down, or backups never restored.
-- Production changes made in the console; drift nobody detects.
-- Single-AZ production, or one large instance as the scaling plan.
-- Resources without owner tags; a bill that grows with no budget alert.
-- Snapshots copied to a DR region every hour with no expiry.
-- Instance type chosen from habit, no load test or utilization data.
-- Cost-cutting that removes the standby or backups without the business accepting the new RTO/RPO.
 
 ## Related
 

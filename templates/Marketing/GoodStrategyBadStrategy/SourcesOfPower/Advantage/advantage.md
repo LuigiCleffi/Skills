@@ -7,6 +7,31 @@ description: "How to use competitive advantage: advantage rooted in asymmetries 
 
 Advantage comes from **asymmetries** between rivals, and it holds only in particular contests, for particular products and particular buyers. Press where you are strong and side-step where you are not. Owning an advantage does not by itself make you richer; value grows only when you **deepen** it, **broaden** it, **raise demand** for what it produces, or **strengthen the barriers** that protect it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **List asymmetries against each main rival** and mark which are critical to buyers' decisions; exploit rivals' weaknesses rather than leading with your own.
+- **State the advantage precisely** as lower cost, higher perceived value, or both, and define the products, buyers, and situations where it holds and where it does not.
+- **Identify the isolating mechanisms** that stop rivals duplicating the advantage, and rate their durability.
+- **Ask whether the advantage is interesting**: which actions under your control could raise its value.
+- **Develop moves on the four fronts** (deepen, broaden, raise demand, protect), preferring fronts where you capture most of the benefit.
+- **Deepen advantage by re-examining how work is done and how buyers decide**, not through targets and incentives alone.
+- **Base extensions on transferable know-how rather than customer beliefs**, and write brand guardrails for any extension that leans on reputation.
+- **Name the contests to avoid** and say what to do instead: license, partner, sell, or stay out.
+
+### Red flags
+
+- 'Our competitive advantage is our people/innovation/customer focus' with no asymmetry or mechanism.
+- Sales copy promising customers 'competitive advantage' from a product anyone can buy.
+- Moving from a proven strength into an unrelated business because the team is talented.
+- Brand extensions with no definition of what the brand guarantees.
+- Investing in category demand when competitors would capture most of the gain.
+- Assuming a dominant position will keep creating value without new moves.
+- Improvement programmes based on targets and incentives alone.
+
 ## Advantage is particular
 
 - Two identical rivals on a featureless field have no advantage. In real rivalry there are countless asymmetries; the leader's job is to find which are **critical**.
@@ -101,16 +126,6 @@ Wealth increases when advantage increases or when demand for the resources behin
 5. Develop moves on each of the four fronts; prefer fronts where the user captures most of the benefit.
 6. For any extension, check whether it rests on know-how (safer) or customer beliefs (risk of dilution) and write brand guardrails.
 7. Name the contests to avoid and say what to do instead (license, partner, sell, stay out).
-
-## Red flags
-
-- 'Our competitive advantage is our people/innovation/customer focus' with no asymmetry or mechanism.
-- Sales copy promising customers 'competitive advantage' from a product anyone can buy.
-- Moving from a proven strength into an unrelated business because the team is talented.
-- Brand extensions with no definition of what the brand guarantees.
-- Investing in category demand when competitors would capture most of the gain.
-- Assuming a dominant position will keep creating value without new moves.
-- Improvement programmes based on targets and incentives alone.
 
 ## Related
 

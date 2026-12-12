@@ -7,6 +7,31 @@ description: "The kernel of good strategy and how to build one: a diagnosis that
 
 Build every strategy around its kernel: a **diagnosis** of the challenge, a **guiding policy** for dealing with it, and a set of **coherent actions** that carry out the policy. Vision, goal hierarchies, time horizons and frameworks are supporting players; if the kernel is missing or misshapen, the strategy has a serious problem. Good strategy is coherent action backed by an argument.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Start by asking what is going on here**, writing two or three candidate diagnoses as short stories and recording the rejected ones.
+- **Choose the diagnosis that offers the most leverage**, a factor policy can change, and make sure it names a cause, not a result.
+- **State the guiding policy in one sentence** as a method of dealing with the obstacle, not a vision, and list what it rules out.
+- **Check that the guiding policy draws on or creates an advantage**, for example by anticipating others' reactions, reducing ambiguity, or concentrating effort on a pivotal point.
+- **Look for one choice that collapses many decisions**, often a target customer group, and confirm the alternatives truly need different policies.
+- **Specify the first round of coordinated actions with owners and resources**, testing them by asking what you would do if success within eighteen months were critical.
+- **Remove conflicting and unrelated actions**, and impose only the coordination whose gains outweigh its cost.
+- **Present the kernel on one page** together with a stop-doing list.
+
+### Red flags
+
+- No diagnosis, or a diagnosis that only restates the target ('we need more revenue').
+- A guiding policy that is really a vision or end state ('be the leading platform').
+- A guiding policy with no actions, or a list of actions with no unifying policy.
+- Actions that undercut each other (premium positioning with discount-led acquisition; brand distinctiveness on a shared generic template).
+- A bundle of unrelated initiatives labelled 'strategy' because leadership approved them.
+- Everything coordinated with everything; committees for every decision.
+- A key initiative given to the part of the organization whose job and incentives work against it.
+
 ## The three elements
 
 1. **Diagnosis**: defines or explains the nature of the challenge. It simplifies overwhelming complexity by identifying certain aspects as critical.
@@ -108,16 +133,6 @@ COHERENT ACTIONS — First round, coordinated
 6. Specify the first round of coordinated actions with owners and resources; run the 'if this were critical, what would we do?' test.
 7. Check coherence: remove conflicting actions and unrelated 'strategic' items; add only the coordination that pays for itself.
 8. Present the kernel on one page, plus the 'stop doing' list.
-
-## Red flags
-
-- No diagnosis, or a diagnosis that only restates the target ('we need more revenue').
-- A guiding policy that is really a vision or end state ('be the leading platform').
-- A guiding policy with no actions, or a list of actions with no unifying policy.
-- Actions that undercut each other (premium positioning with discount-led acquisition; brand distinctiveness on a shared generic template).
-- A bundle of unrelated initiatives labelled 'strategy' because leadership approved them.
-- Everything coordinated with everything; committees for every decision.
-- A key initiative given to the part of the organization whose job and incentives work against it.
 
 ## Related
 

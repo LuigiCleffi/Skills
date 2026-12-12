@@ -7,6 +7,31 @@ description: "How to answer questions about an Oracle database by querying its d
 
 The data dictionary is the authoritative, queryable description of everything in the database. Before guessing about a schema, an error or a privilege, query the dictionary: it is read-only, cheap and always current. Start with the USER_ view, widen to ALL_ for objects you can access, and use DBA_ only when you have the privilege and need the whole database.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Query the dictionary before guessing** about a schema, an error or a privilege, restating the question as which object type and which attribute.
+- **Find the right view through DICT and DICT_COLUMNS** when unsure, searching by view name or by column name.
+- **Start with USER_ views, widen to ALL_ filtered by owner**, and use DBA_ only when you need the whole database and hold the privilege; ask rather than request extra grants.
+- **Filter on uppercase names** unless the object was created with quoted mixed case, and compare db link hosts with `upper`.
+- **Join each summary view to its detail view**, such as constraints to constraint columns or indexes to index columns, and order multi-line text by its sequence column.
+- **Check SESSION_PRIVS, SESSION_ROLES and the ROLE_ views for effective privileges**, because direct-grant views miss what roles provide.
+- **Check Last_Analyzed before trusting statistics-based columns**, and say when they may be stale.
+- **Look up V$ columns in the reference for your version** rather than interpreting them from memory.
+
+### Red flags
+- Guessing table or column names instead of reading COLS or OBJ.
+- Using USER_SYS_PRIVS to decide that a user lacks a privilege; role-based grants live elsewhere (check SESSION_PRIVS and the ROLE_ views).
+- Trusting Num_Rows, Clustering_Factor or histograms without checking Last_Analyzed.
+- Reading USER_VIEWS.Text without `set long` and concluding a view is short.
+- Comparing db link Host or quoted object names case-sensitively by accident.
+- Interpreting V$ columns from memory across versions.
+- Deleting and reinserting chained rows, purging the recycle bin, enabling constraints with exceptions, or adding comments: these change data or metadata. Confirm the target environment and get explicit approval first. A purge cannot be undone; an object purged from the recycle bin needs a backup or flashback database to recover.
+- Requesting extra grants just to query DBA_ views; ask the user or DBA instead.
+
 ## Prefixes and scope
 
 - **USER_** — objects owned by the current account (usually no Owner column).
@@ -174,16 +199,6 @@ select segment_name, segment_type, round(sum(bytes)/1024/1024) mb
 5. Join the summary view to its detail view (CONSTRAINTS to CONS_COLUMNS, INDEXES to IND_COLUMNS, PART_TABLES to TAB_PARTITIONS) for the full picture.
 6. Order multi-row text by its sequence column (Line, Sequence, Position).
 7. Report what the dictionary shows, and say when statistics-based columns may be stale (check Last_Analyzed).
-
-## Red flags
-- Guessing table or column names instead of reading COLS or OBJ.
-- Using USER_SYS_PRIVS to decide that a user lacks a privilege; role-based grants live elsewhere (check SESSION_PRIVS and the ROLE_ views).
-- Trusting Num_Rows, Clustering_Factor or histograms without checking Last_Analyzed.
-- Reading USER_VIEWS.Text without `set long` and concluding a view is short.
-- Comparing db link Host or quoted object names case-sensitively by accident.
-- Interpreting V$ columns from memory across versions.
-- Deleting and reinserting chained rows, purging the recycle bin, enabling constraints with exceptions, or adding comments: these change data or metadata. Confirm the target environment and get explicit approval first. A purge cannot be undone; an object purged from the recycle bin needs a backup or flashback database to recover.
-- Requesting extra grants just to query DBA_ views; ask the user or DBA instead.
 
 ## Related
 - `../TuningApplicationsAndSql/tuningApplicationsAndSql.md` — use PLAN_TABLE, index and statistics views to tune SQL.

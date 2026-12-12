@@ -7,6 +7,34 @@ description: "Core PostgreSQL server administration - postgresql.conf, postgresq
 
 Most administration is editing a small set of files and catalogs: configuration in `postgresql.conf`, access in `pg_hba.conf`, identity in roles, organization in databases and schemas, and safety in backups. For every change, know whether it needs a reload or a restart, verify it in a system view, and keep a way back.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Confirm the server, database and environment before any administrative change**, and get explicit approval for production, restarts and destructive commands.
+- **Copy the configuration file or back up the data before changing it**, so the back-out is restoring the copy and reloading.
+- **Make each change at the narrowest scope**: session, role or database before server-wide.
+- **Reload or restart according to the setting's `context`**, then verify in `pg_settings`, `pg_file_settings` or `pg_hba_file_rules` that it applied.
+- **Order `pg_hba.conf` rules specific before broad**, prefer `scram-sha-256`, and remember the role still needs `CONNECT` and object privileges.
+- **Grant privileges to group roles, including `USAGE` on the schema**, and add default privileges for future objects as a separate step.
+- **Back up globals with `pg_dumpall --globals-only` alongside `pg_dump`**, and test restores regularly.
+- **Restore into a new database and swap names when possible**, using `ON_ERROR_STOP` for plain SQL dumps.
+
+### Red flags
+
+- `trust` on anything other than a local, single-user machine; `0.0.0.0/0` with a password method and no SSL.
+- Broad allow rules above specific reject rules in `pg_hba.conf`.
+- `GRANT ALL ... TO PUBLIC`, or application roles with `SUPERUSER`.
+- Granting table privileges but forgetting `USAGE` on the schema, or expecting default privileges to fix existing tables.
+- Terminating sessions or restoring with `--clean` without confirming the target.
+- Only `pg_dump` backups, with no globals and no restore test.
+- Plain-SQL restores without `ON_ERROR_STOP`.
+- Deleting files in the data directory to free space: server logs are safe to purge, `pg_wal` (`pg_xlog` before 10) and `pg_xact` (`pg_clog` before 10) never are; archived WAL may be needed for PITR or replicas.
+- The postgres OS account given administrator rights, `shared_buffers` near physical RAM, or antivirus scanning the data directory.
+- Passwords in `PGPASSWORD` inside committed scripts or in `CREATE ROLE ... PASSWORD` lines in migrations.
+
 ## Safety rules for agents
 
 - Confirm the server, database and environment (`SELECT inet_server_addr(), current_database();`) before any administrative change. Get explicit approval before touching production.
@@ -199,19 +227,6 @@ ALTER TABLESPACE pg_default MOVE ALL TO fast_ssd;
 4. Reload or restart according to `pg_settings.context`.
 5. Verify: `pg_settings`, `pg_file_settings`, `pg_hba_file_rules`, `\du`, `\dp`, `\dx`, a test login with the intended role.
 6. If verification fails, restore the backup copy, reload, and read the server log.
-
-## Red flags
-
-- `trust` on anything other than a local, single-user machine; `0.0.0.0/0` with a password method and no SSL.
-- Broad allow rules above specific reject rules in `pg_hba.conf`.
-- `GRANT ALL ... TO PUBLIC`, or application roles with `SUPERUSER`.
-- Granting table privileges but forgetting `USAGE` on the schema, or expecting default privileges to fix existing tables.
-- Terminating sessions or restoring with `--clean` without confirming the target.
-- Only `pg_dump` backups, with no globals and no restore test.
-- Plain-SQL restores without `ON_ERROR_STOP`.
-- Deleting files in the data directory to free space: server logs are safe to purge, `pg_wal` (`pg_xlog` before 10) and `pg_xact` (`pg_clog` before 10) never are; archived WAL may be needed for PITR or replicas.
-- The postgres OS account given administrator rights, `shared_buffers` near physical RAM, or antivirus scanning the data directory.
-- Passwords in `PGPASSWORD` inside committed scripts or in `CREATE ROLE ... PASSWORD` lines in migrations.
 
 ## Related
 

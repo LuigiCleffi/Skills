@@ -9,6 +9,34 @@ Not all of a model deserves equal care. Name the small part that makes the softw
 
 The patterns form a ladder of increasing commitment: write a DOMAIN VISION STATEMENT, then HIGHLIGHT the CORE, then factor out GENERIC SUBDOMAINS and COHESIVE MECHANISMS, then repackage into a SEGREGATED CORE, and finally, when insight allows, an ABSTRACT CORE.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Classify every subdomain as core, supporting, or generic**, justifying each in one sentence tied to why users choose the product, and keep the CORE small.
+- **Staff the CORE with strong, lasting developers and real domain experts**, and build the first thin end-to-end slice through the CORE, not through peripheral plumbing.
+- **Write a one-page domain vision statement early** that says only what distinguishes this model, and use it to settle arguments about what is CORE.
+- **Make the CORE visible** with a short distillation document and flags in the code, and treat any change to CORE concepts or its boundary as a team decision.
+- **Factor each generic subdomain into its own module free of business vocabulary**, then choose to buy, adopt a published model, outsource, or build it, recording why.
+- **Build only the generic part you need now**, when concrete requirements exist, rather than designing a general reusable component ahead of the CORE.
+- **Move algorithm-heavy code out of CORE classes into cohesive mechanisms** behind intention-revealing interfaces, so the CORE states the problem and the mechanism solves it.
+- **Spend refactoring time on the CORE first**, segregating it into a concept-named module in small agreed steps, and attempt an abstract core only once its abstractions are real domain concepts.
+
+### Red flags
+
+- The best engineers own the framework, the ORM layer or the time-zone library while the pricing or matching logic is written feature by feature by whoever is free.
+- "Core" means "shared utilities" (`core/`, `common/`, `shared/` folders full of helpers).
+- A generic module that imports CORE types or mentions business-specific terms.
+- Building a fully general generic component with no concrete consumer yet.
+- The first prototype exercises only login, CRUD and notifications.
+- CORE classes with dozens of private algorithmic helpers hiding a few domain statements.
+- A purchased framework dictating the shape of the CORE model.
+- A vision statement full of technology choices and non-functional requirements, or never read after funding.
+- A distillation document as long as the design docs, or out of date with the code.
+- Individuals redefining the CORE boundary on their own.
+
 ## CORE DOMAIN
 
 Ask: if this part were mediocre, would users stop choosing the product? If yes, it is CORE. The answer depends on the business, not the technology. For a short-term rental marketplace, pricing and availability matching may be CORE while user accounts, payments, and messaging are not; for a payments company, the money model is CORE.
@@ -152,19 +180,6 @@ export interface HouseRule { permits(stay: Stay): RuleOutcome; }
 5. Look for algorithm-heavy code inside CORE classes; extract cohesive mechanisms behind intention-revealing interfaces with their own unit tests.
 6. If the CORE is still entangled, plan a SEGREGATED CORE refactoring in small steps, agreed by the team; consider an ABSTRACT CORE only once the key abstractions are clearly domain concepts.
 7. Prioritize the backlog: CORE improvements first; start new projects with a thin end-to-end slice through the CORE.
-
-## Red flags
-
-- The best engineers own the framework, the ORM layer or the time-zone library while the pricing or matching logic is written feature by feature by whoever is free.
-- "Core" means "shared utilities" (`core/`, `common/`, `shared/` folders full of helpers).
-- A generic module that imports CORE types or mentions business-specific terms.
-- Building a fully general generic component with no concrete consumer yet.
-- The first prototype exercises only login, CRUD and notifications.
-- CORE classes with dozens of private algorithmic helpers hiding a few domain statements.
-- A purchased framework dictating the shape of the CORE model.
-- A vision statement full of technology choices and non-functional requirements, or never read after funding.
-- A distillation document as long as the design docs, or out of date with the code.
-- Individuals redefining the CORE boundary on their own.
 
 ## Related
 

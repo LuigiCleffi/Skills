@@ -188,6 +188,30 @@
     {
       "prompt": "I don't like the new header, put it back how it was",
       "expected": "actions/undo.md"
+    },
+    {
+      "prompt": "Before I approve the plan, show me the classes it will create with their attributes, methods, and types",
+      "expected": "actions/design-preview.md"
+    },
+    {
+      "prompt": "Which tables and columns will this migration add, and how do they relate? Draw it before we start",
+      "expected": "actions/design-preview.md"
+    },
+    {
+      "prompt": "Show me how the order screen will behave after each action in the spec before we build it",
+      "expected": "actions/uiux.md"
+    },
+    {
+      "prompt": "Design the hover, focus, and pressed states of the new sign-in button before we build the login screen",
+      "expected": "actions/uiux.md"
+    },
+    {
+      "prompt": "I'm not a programmer; help me decide how my booking app stores its data",
+      "expected": "actions/architecture.md"
+    },
+    {
+      "prompt": "Should the whole app use pagination or infinite scrolling on tables? Give me the options",
+      "expected": "actions/uiux.md"
     }
   ]
 }

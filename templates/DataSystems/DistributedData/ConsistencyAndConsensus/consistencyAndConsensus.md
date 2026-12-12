@@ -7,6 +7,35 @@ description: How to choose and verify consistency guarantees in replicated syste
 
 First name the guarantee the feature actually needs: eventual, causal, or linearizable. Pay for linearizability (and the consensus behind it) only where a single up-to-date answer must be decided right now (locks, leader, uniqueness, last seat); use causal ordering or compensation everywhere else; and never implement consensus yourself when a proven service (etcd, ZooKeeper, Consul, a consensus-backed database) can do it.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Classify each must-not-conflict operation** as needing linearizability, needing only causal consistency, or tolerating eventual consistency plus a compensating action, and ask first whether an apology would do.
+- **Check what your store actually guarantees per operation** from its documentation and any independent fault analysis, assuming the weakest documented guarantee rather than what tests show.
+- **Pass versions across channels**, such as storage plus a queue, so a consumer waits or retries until it sees the version the message names.
+- **Choose sequence generators by need**: a log or consensus for gap-free final order, Lamport clocks or version vectors for causality, plain IDs only for uniqueness.
+- **Prefer a single transaction, an outbox, or idempotent steps with compensation** over two-phase commit, which belongs only inside one product or with a replicated coordinator.
+- **Back locks, leaders, and membership with a coordination service or consensus**, using leases and fencing tokens, an odd voter count across failure domains, and library recipes over raw primitives.
+- **Test under failure** by partitioning nodes, pausing the leader, and killing the coordinator mid-commit, checking for split brain, lost acknowledged writes, and alerted in-doubt transactions.
+- **Before changing failover, quorum membership, or in-doubt resolution in production**, confirm the environment, get approval, and write a revert plan.
+
+### Red flags
+- "We use quorums, so it is strongly consistent" with LWW timestamps, sloppy quorums, or no synchronous read repair.
+- A distributed lock without lease expiry and fencing token, or one built on Redis/a cache without consensus.
+- Uniqueness checked with a read then write against a replica or eventually consistent store.
+- Blob written, message sent, consumer reads blob without version check.
+- Ordering events across nodes by wall-clock time or random UUIDs.
+- Homegrown leader election or automatic failover script based only on timeouts.
+- Even-sized or two-node consensus clusters; all voters in one zone; consensus across high-latency regions without tuning.
+- XA coordinator running inside a stateless, auto-scaled app tier with its log on ephemeral disk.
+- `pg_prepared_xacts` or XA in-doubt entries older than minutes with nobody alerted; heuristic decisions used routinely.
+- Sending email or calling external APIs inside an "exactly-once" distributed transaction.
+- Storing high-churn application state in ZooKeeper or etcd.
+- Confusing 2PC with 2PL, or linearizability with serializability, in a design doc.
+
 ## Pick the consistency model
 
 | Model | Guarantee | Cost | Good for |
@@ -176,20 +205,6 @@ Automatic failover without a proven consensus algorithm behaves badly under real
 6. For locks, leaders and membership, use a coordination service or consensus-backed database with leases and fencing tokens; size voters as `2f + 1` and place them across failure domains.
 7. Test failure: partition a node, pause the leader, kill the coordinator mid-commit, and verify no split brain, no lost acknowledged writes, and that in-doubt transactions are visible and alarmed.
 8. For changes to failover, quorum membership, or in-doubt resolution in production: confirm the environment, get approval, and have a written revert plan.
-
-## Red flags
-- "We use quorums, so it is strongly consistent" with LWW timestamps, sloppy quorums, or no synchronous read repair.
-- A distributed lock without lease expiry and fencing token, or one built on Redis/a cache without consensus.
-- Uniqueness checked with a read then write against a replica or eventually consistent store.
-- Blob written, message sent, consumer reads blob without version check.
-- Ordering events across nodes by wall-clock time or random UUIDs.
-- Homegrown leader election or automatic failover script based only on timeouts.
-- Even-sized or two-node consensus clusters; all voters in one zone; consensus across high-latency regions without tuning.
-- XA coordinator running inside a stateless, auto-scaled app tier with its log on ephemeral disk.
-- `pg_prepared_xacts` or XA in-doubt entries older than minutes with nobody alerted; heuristic decisions used routinely.
-- Sending email or calling external APIs inside an "exactly-once" distributed transaction.
-- Storing high-churn application state in ZooKeeper or etcd.
-- Confusing 2PC with 2PL, or linearizability with serializability, in a design doc.
 
 ## Related
 - `../Replication/replication.md` — leader/follower, failover, replication lag and read-your-writes techniques that this chapter formalizes.

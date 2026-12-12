@@ -7,6 +7,35 @@ description: "How to craft a customer value proposition and a competitive positi
 
 No offering wins if it looks like every other offering. Define the full value proposition (all the functional, psychological and monetary benefits and costs you promise versus the customer's alternatives), then distill the positioning: the frame of reference you compete in, the points of parity you only need to be good enough on, and the few points of difference that are desirable, deliverable and differentiating. Capture it in a positioning statement backed by reasons to believe, and test it: if a competitor's name could be swapped in and it still worked, it is not a positioning.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Run a customer value analysis first**: list the attributes customers weigh, their importance, and your and competitors' performance across functional, psychological and monetary value.
+- **Choose the frame of reference from the alternatives the target actually considers**, picking the frame that creates the most advantageous comparison.
+- **Set points of parity at good enough** for category entry, correlational trade-offs and competitors' differences you must neutralize.
+- **Keep two or three points of difference that are desirable, deliverable and differentiating**, each backed by a reason to believe.
+- **Write a benefit-led positioning statement for the target**, with attributes as proof points, and signal category membership before claiming superiority.
+- **Resolve conflicting benefits** by making the product perform on both, running separate campaigns, borrowing equity from a credible association, or reframing the relationship.
+- **Apply the brand substitution test** to the statement and key executions, and make it fit about 80 percent of the line while leaving room to grow.
+- **Plan how to renew the advantage** through an existing attribute, a new attribute or a strong brand, because most differences get copied.
+
+### Red flags
+
+- A positioning that would work equally well for a competitor (fails the substitution test).
+- Points of difference no customer asked for, or claims with no reason to believe.
+- Claiming difference on a dimension where the brand is not even at parity, or ignoring a competitor's POD that the brand must neutralize.
+- A long list of "differentiators" instead of two or three.
+- Lowest-common-denominator positioning that tries to appeal to every segment and frame.
+- A straddle claim that is not credible in either category.
+- Positioning based only on today's product with no room to grow, or so aspirational that it cannot be delivered.
+- Announcing superiority before customers understand what category the product belongs to.
+- Features listed as the message rather than benefits supported by features.
+- Differentiating on a new attribute with no plan for when rivals copy it.
+- Fabricated or unverifiable claims ("best", "number one", "clinically proven") or comparisons with competitors that are not valid; positioning must be truthful and substantiated.
+
 ## The value proposition
 
 ### Three kinds of value
@@ -203,20 +232,6 @@ Kotler shows a challenger mobile carrier that repositioned against the incumbent
 8. Write the positioning statement and full value proposition with the template; plan how to signal category membership and how to resolve conflicting benefits.
 9. Run the brand substitution test on the statement and key executions; check it fits about 80 percent of the product line and balances present and aspiration.
 10. Turn it into a brand story and brief for communications; for start-ups, apply the small-brand guidelines.
-
-## Red flags
-
-- A positioning that would work equally well for a competitor (fails the substitution test).
-- Points of difference no customer asked for, or claims with no reason to believe.
-- Claiming difference on a dimension where the brand is not even at parity, or ignoring a competitor's POD that the brand must neutralize.
-- A long list of "differentiators" instead of two or three.
-- Lowest-common-denominator positioning that tries to appeal to every segment and frame.
-- A straddle claim that is not credible in either category.
-- Positioning based only on today's product with no room to grow, or so aspirational that it cannot be delivered.
-- Announcing superiority before customers understand what category the product belongs to.
-- Features listed as the message rather than benefits supported by features.
-- Differentiating on a new attribute with no plan for when rivals copy it.
-- Fabricated or unverifiable claims ("best", "number one", "clinically proven") or comparisons with competitors that are not valid; positioning must be truthful and substantiated.
 
 ## Related
 

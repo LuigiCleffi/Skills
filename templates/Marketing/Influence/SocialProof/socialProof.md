@@ -7,6 +7,32 @@ description: "How the principle of social proof works and how to use it honestly
 
 People decide what is correct largely by observing what others think and do, and they follow others most when they are uncertain and when those others are similar to them. That makes real evidence of adoption by peers one of the most efficient messages a marketer has, and fabricated evidence one of the most corrosive. Show true, specific, representative proof from customers like the prospect, and never manufacture crowds, reviews or popularity.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Map where prospects are most uncertain** in the journey, since social proof matters most for novel, technical, or risky choices.
+- **Inventory real proof per segment** and fill gaps honestly, asking satisfied customers for reviews without conditioning incentives on positive sentiment.
+- **Place proof from the most similar customers** (industry, role, size, region, problem) at the moments of highest uncertainty.
+- **Show several varied, specific testimonials** with outcomes and context rather than one glowing quote.
+- **Write numbers with definitions and dates**, and keep them current.
+- **Pair proof with a specific next step** addressed to a specific person or role.
+- **Frame norms around the desired behavior**, never announcing that an undesired behavior is common.
+- **Verify every claim**: permission, accuracy, disclosed incentives and partnerships, complete review display, and no fake activity.
+
+### Red flags
+
+- Testimonials from actors, stock photos labeled as customers, or invented names.
+- Reviews selectively hidden, gated (only happy customers asked to post publicly) or bought.
+- 'Most popular' or 'best-seller' claims with no data, or chosen by margin.
+- Live-activity pop-ups or visitor counters not tied to real events.
+- Proof from customers unlike the target (enterprise logos on an SMB page, celebrity endorsers for an everyday purchase).
+- Messages that announce how common the undesired behavior is.
+- Influencer posts without disclosure of payment or free product.
+- A team doubling down on a failing plan by recruiting more believers instead of checking the evidence.
+
 ## The principle
 
 - **Definition**: we view a behavior as more correct in a situation to the degree that we see others performing it.
@@ -79,17 +105,6 @@ Product: scheduling software. Target: independent dental practices hesitant to s
 6. Pair proof with a specific next step addressed to a specific person or role.
 7. Verify every claim: permission, accuracy, disclosure of incentives and partnerships, complete review display.
 8. Monitor for unintended negative norms and for fake activity (bots, incentivized-review rings) that could contaminate your proof.
-
-## Red flags
-
-- Testimonials from actors, stock photos labeled as customers, or invented names.
-- Reviews selectively hidden, gated (only happy customers asked to post publicly) or bought.
-- 'Most popular' or 'best-seller' claims with no data, or chosen by margin.
-- Live-activity pop-ups or visitor counters not tied to real events.
-- Proof from customers unlike the target (enterprise logos on an SMB page, celebrity endorsers for an everyday purchase).
-- Messages that announce how common the undesired behavior is.
-- Influencer posts without disclosure of payment or free product.
-- A team doubling down on a failing plan by recruiting more believers instead of checking the evidence.
 
 ## Related
 

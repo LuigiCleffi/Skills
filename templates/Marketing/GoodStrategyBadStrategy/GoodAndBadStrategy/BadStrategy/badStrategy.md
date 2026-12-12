@@ -7,6 +7,32 @@ description: "How to detect bad strategy by its four hallmarks: fluff (Sunday wo
 
 Bad strategy is not merely the absence of good strategy or a strategy that failed. It is a recognizable way of thinking and writing: long on goals, short on policy and action, hiding its emptiness behind high-sounding language. Learn its four hallmarks and you can judge, influence and repair strategy far more effectively.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Rewrite every buzzword phrase in plain words** saying what the company will do differently, for whom, and why that wins; flag phrases that collapse into the obvious.
+- **Name the challenge as a cause, not a result**: when the plan cites low growth or share, ask why it is happening and gather evidence.
+- **Separate goals, objectives, and actions**, treating targets, values, and aspirations as goals that constrain choices rather than as strategy.
+- **Ask what has to happen** and identify the point of leverage, a key strength or an industry change; if there is none, say so plainly.
+- **Cut the objectives to the one to three pivotal ones** and move the rest to a parking list.
+- **Test each remaining objective for feasibility with current resources**, replacing any objective as hard as the original challenge with a proximate one.
+- **Treat strategy work as episodic**, driven by opportunities and threats, and keep budgets and resource plans distinct from strategy.
+- **Deliver the audit table with a rewritten kernel** of diagnosis, guiding policy, and coherent actions.
+
+### Red flags
+
+- Strategy statements that would fit any company in the category.
+- A profit or pipeline forecast shaped like a hockey stick with no explanation of what changes.
+- 'Key strategies' that are values, targets or slogans.
+- More than a handful of strategic objectives, or hundreds of action items.
+- 'Long-term' attached to items so they need not be started.
+- Objectives such as 'transform culture', 'become the leader', 'build an empowered community'.
+- The challenge stated as missed numbers rather than their causes.
+- A strategy process that runs only on the budget calendar.
+
 ## The four hallmarks
 
 1. **Fluff**: gibberish masquerading as strategic thought. Inflated 'Sunday words' and esoteric-sounding concepts create the illusion of high-level thinking.
@@ -95,17 +121,6 @@ Audit:
 6. Count the objectives; mark the one to three pivotal ones and move the rest to a parking list.
 7. Test each remaining objective for feasibility with current resources; replace blue-sky objectives with proximate ones.
 8. Deliver the audit table and a rewritten kernel (diagnosis, guiding policy, coherent actions).
-
-## Red flags
-
-- Strategy statements that would fit any company in the category.
-- A profit or pipeline forecast shaped like a hockey stick with no explanation of what changes.
-- 'Key strategies' that are values, targets or slogans.
-- More than a handful of strategic objectives, or hundreds of action items.
-- 'Long-term' attached to items so they need not be started.
-- Objectives such as 'transform culture', 'become the leader', 'build an empowered community'.
-- The challenge stated as missed numbers rather than their causes.
-- A strategy process that runs only on the budget calendar.
 
 ## Related
 

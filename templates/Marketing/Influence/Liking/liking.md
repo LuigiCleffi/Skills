@@ -7,6 +7,32 @@ description: "How the liking rule (we prefer to say yes to people we know and li
 
 People prefer to say yes to those they know and like, and a stranger can borrow that preference through attractiveness, similarity, compliments, familiarity, cooperation and association with good things. Many of these work without awareness. Build real liking (genuine shared ground, honest appreciation, true partnership, relevant associations) and use friends' recommendations only when the friend genuinely chose to recommend; never manufacture rapport or turn friendships into sales pressure.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Choose messengers the audience genuinely resembles and trusts**, relevant to the product, and disclose all paid relationships.
+- **Build referral mechanics that keep the referrer in control** and reward both sides.
+- **Base rapport on real common ground found by listening**, and give specific, true compliments rather than scripted flattery.
+- **Make cooperation concrete** when you share the customer's goal, through success plans, co-created roadmaps, or community challenges.
+- **Cap exposure frequency and refresh creative**, since familiarity under irritation breeds dislike.
+- **Pair the brand only with relevant, true associations** such as sponsorships, causes, and settings it genuinely belongs to.
+- **Deliver bad news candidly, early, and with a remedy**, owning it rather than hiding it.
+- **Check that the offer is good on its merits**, not winning only because the messenger is liked.
+
+### Red flags
+
+- Referral flows that message a user's contacts without explicit, per-message consent.
+- 'Your friend X recommended us' when X only clicked a share prompt or did not recommend at all.
+- Sales scripts that instruct reps to claim shared hobbies or hometowns.
+- Celebrity or influencer deals with no product relevance, or without disclosure.
+- Ad frequency so high that users complain or block.
+- Fake 'I am fighting my manager for you' negotiation theater.
+- A campaign that wins on likability while the offer is mediocre.
+- Bad news hidden, delayed or blamed on customers.
+
 ## Friendship as a sales channel
 
 - **The home-party model**: the request comes not from the salesperson but from a friend hosting the event who profits from each sale. The social bond can matter more than product preference. Guests often feel obliged to attend and to buy.
@@ -92,17 +118,6 @@ A direct-to-consumer coffee subscription wants growth from referrals and creator
 7. Pair the brand with associations that are relevant and true (sponsorships, causes, settings).
 8. Plan how bad news is delivered: candid, early, with a remedy.
 9. Review for fake rapport, undisclosed endorsements and friendship pressure.
-
-## Red flags
-
-- Referral flows that message a user's contacts without explicit, per-message consent.
-- 'Your friend X recommended us' when X only clicked a share prompt or did not recommend at all.
-- Sales scripts that instruct reps to claim shared hobbies or hometowns.
-- Celebrity or influencer deals with no product relevance, or without disclosure.
-- Ad frequency so high that users complain or block.
-- Fake 'I am fighting my manager for you' negotiation theater.
-- A campaign that wins on likability while the offer is mediocre.
-- Bad news hidden, delayed or blamed on customers.
 
 ## Related
 

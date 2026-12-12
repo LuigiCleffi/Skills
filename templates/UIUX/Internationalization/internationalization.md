@@ -7,6 +7,50 @@ description: How to make a product ready for many languages and regions and then
 
 Internationalize once, in the architecture: no user-visible text, format or layout direction is hardcoded, so adding a market is a translation and configuration task, not a code change. Localize per market, deliberately: which locales, which formats, which content and imagery change, all decided from the spec's target markets and never guessed.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Take target markets, languages, currencies and regional rules from the spec**, sending gaps to product as open questions instead of guessing.
+- **Externalize every user-visible string into catalogs keyed by meaning**, including alt text, emails and server errors, with a description per key for translators.
+- **Write whole messages with named placeholders and ICU or Fluent plurals**, never concatenated fragments or `count === 1` logic.
+- **Store canonical values and format at the edge with the Intl APIs**: instants in UTC, calendar dates without a zone, money with an ISO 4217 code.
+- **Negotiate the locale from explicit user choice first**, then browser languages, then the default, with a fallback chain and no flags or IP lock-in.
+- **Lay out with CSS logical properties and set `dir` and `lang`**, mirroring only directional elements and isolating unknown-direction values with `<bdi>`.
+- **Let containers grow for text expansion and accept real-world names, addresses and phones**, treating truncation as a last resort with full text available.
+- **Run pseudo-localization, missing-key and placeholder checks in CI**, plus RTL and CJK snapshots and native in-context review before each locale ships.
+
+### Red flags
+
+- Hardcoded strings in components, server errors or emails; English text used as keys.
+- Sentences built by concatenating translated fragments or `count + " items"`.
+- `if (count === 1)` plural logic.
+- Dates formatted with manual string templates, timestamps stored in local time, birthdays shifted by time zone.
+- Prices as floats, or currency symbol hardcoded next to a number.
+- Flags used as language selectors; language forced by IP.
+- `margin-left`/`left`/`text-align: left` throughout a product with RTL in scope.
+- Fixed-width buttons sized for English; text inside images.
+- First/last name and ZIP code required for every user worldwide.
+- Translations shipped without in-context native review.
+
+### Decisions to hand off
+
+| Decide | Dev implements | tdd / acceptance verifies |
+|---|---|---|
+| Launch locales, default and fallback chain | Locale config, negotiation order, persisted user preference | Tests: explicit choice beats `Accept-Language`; unknown locale falls back; no raw keys rendered |
+| UI language vs formatting region (one setting or two) | Settings model and Intl locale per concern | Acceptance scenario for `es` language with `US` region if in scope |
+| String externalization and message format (ICU/Fluent, library) | Catalogs, keys with descriptions, lint against hardcoded text | Lint passes; plural tests for counts 0, 1, 2, 5, 21 in each locale with complex plurals |
+| Date/time policy: storage in UTC, display time zone source, calendar dates without zone | Data types, Intl formatting at the edge | Tests across time zones and DST transitions; date-only values never shift |
+| Currency and units per market | ISO 4217 amounts, unit conversion rules from spec | Formatted output per locale matches expected snapshots |
+| Name, address, phone schemas | Flexible fields, per-country address format, E.164 | Acceptance with real-world samples (single names, non-Latin scripts, no postal code) |
+| RTL support and mirroring rules | Logical CSS, `dir`/`lang`, `<bdi>`, mirrored icon list | RTL pseudo-locale snapshots; bidi strings render in correct order |
+| Text expansion budget and truncation rule | Flexible layout; tooltip/accessible full text when truncated | Pseudo-localization snapshots show no clipping on key screens |
+| Locale-specific content and imagery review | Content per locale in CMS or catalogs | Native review sign-off recorded per locale before release |
+
+Send to product/spec as open questions, never assume: which markets and languages, whether content beyond the UI is translated, which currencies are charged, legal text per region, and who owns translation quality.
+
 ## i18n vs l10n
 
 | | Internationalization (i18n) | Localization (l10n) |
@@ -112,22 +156,6 @@ Arabic, Hebrew, Persian and Urdu read right to left and commonly mix in left-to-
 - Native-speaker review in context for each launch locale, including RTL and bidi behavior; usability testing with users from target markets, with their consent and local privacy rules respected.
 - Maintenance: a translation pipeline where new keys block release or fall back visibly in staging only, ownership per locale, and a process for reporting translation bugs.
 
-## Decisions to hand off
-
-| Decide | Dev implements | tdd / acceptance verifies |
-|---|---|---|
-| Launch locales, default and fallback chain | Locale config, negotiation order, persisted user preference | Tests: explicit choice beats `Accept-Language`; unknown locale falls back; no raw keys rendered |
-| UI language vs formatting region (one setting or two) | Settings model and Intl locale per concern | Acceptance scenario for `es` language with `US` region if in scope |
-| String externalization and message format (ICU/Fluent, library) | Catalogs, keys with descriptions, lint against hardcoded text | Lint passes; plural tests for counts 0, 1, 2, 5, 21 in each locale with complex plurals |
-| Date/time policy: storage in UTC, display time zone source, calendar dates without zone | Data types, Intl formatting at the edge | Tests across time zones and DST transitions; date-only values never shift |
-| Currency and units per market | ISO 4217 amounts, unit conversion rules from spec | Formatted output per locale matches expected snapshots |
-| Name, address, phone schemas | Flexible fields, per-country address format, E.164 | Acceptance with real-world samples (single names, non-Latin scripts, no postal code) |
-| RTL support and mirroring rules | Logical CSS, `dir`/`lang`, `<bdi>`, mirrored icon list | RTL pseudo-locale snapshots; bidi strings render in correct order |
-| Text expansion budget and truncation rule | Flexible layout; tooltip/accessible full text when truncated | Pseudo-localization snapshots show no clipping on key screens |
-| Locale-specific content and imagery review | Content per locale in CMS or catalogs | Native review sign-off recorded per locale before release |
-
-Send to product/spec as open questions, never assume: which markets and languages, whether content beyond the UI is translated, which currencies are charged, legal text per region, and who owns translation quality.
-
 ## Workflow
 
 1. Extract target markets, languages, currencies and regional rules from the spec; list gaps as open questions.
@@ -138,19 +166,6 @@ Send to product/spec as open questions, never assume: which markets and language
 6. Identify culturally sensitive icons, imagery, color and tone per locale for local review.
 7. Specify the test plan: pseudo-localization, missing-key checks, plural and time zone tests, RTL and CJK snapshots, native review.
 8. Record the decisions table in the UI/UX decisions record for dev and tdd.
-
-## Red flags
-
-- Hardcoded strings in components, server errors or emails; English text used as keys.
-- Sentences built by concatenating translated fragments or `count + " items"`.
-- `if (count === 1)` plural logic.
-- Dates formatted with manual string templates, timestamps stored in local time, birthdays shifted by time zone.
-- Prices as floats, or currency symbol hardcoded next to a number.
-- Flags used as language selectors; language forced by IP.
-- `margin-left`/`left`/`text-align: left` throughout a product with RTL in scope.
-- Fixed-width buttons sized for English; text inside images.
-- First/last name and ZIP code required for every user worldwide.
-- Translations shipped without in-context native review.
 
 ## Related
 

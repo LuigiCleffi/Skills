@@ -7,6 +7,32 @@ description: "How automatic, shortcut-driven compliance works and how to use it 
 
 People cannot analyze every decision, so they rely on shortcuts: a single trigger feature (a price, a reason, a credential, a crowd) sets off a pre-learned response. Those shortcuts are usually sound, which is exactly why anyone who knows the trigger can activate the response at the wrong time. Use this chapter to identify which shortcut a marketing situation engages, to apply it only where the trigger is truthful, and to spot when a tactic works by faking the trigger rather than delivering the value it stands for.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Name the decision and the shortcut the audience will use** (price, reviews, credentials, deadlines, the messenger) when they cannot analyze it fully.
+- **Use a trigger only where the value behind it is real**: actual quality behind the price, actual customers behind reviews, actual limits behind a deadline.
+- **Pick one to three of the six principles** with the selection canvas, then consult that principle's chapter skill for the details.
+- **Design the sequence deliberately**: decide what the buyer sees first, what you give first, and which small step you ask for first.
+- **Order options high to low and anchor on true references**, such as the cost of the problem, the real alternative's price, or the customer's current spend.
+- **Attach a real reason to every request**, because people expect one and an empty reason is a counterfeit trigger.
+- **State the full price up front and keep every compared option genuinely available**, so contrast never relies on drip pricing or decoys.
+- **Apply the disclosure test and measure past the first conversion**: redesign anything buyers would resent seeing, and track refunds, churn, complaints and reviews.
+
+### Red flags
+
+- A 'decoy' option or reference price that exists only to make another look good.
+- Fees or mandatory extras revealed after the buyer has committed.
+- Price raised to signal quality the product does not have.
+- A call to action whose 'reason' is empty filler.
+- Countdown timers, stock counters, review counts or badges with no real data behind them.
+- Tactics that would embarrass the team if a customer saw the internal playbook.
+- Copy that only works on inattentive buyers and fails when they read carefully.
+- A campaign judged only on first-click conversion, ignoring refunds and churn.
+
 ## Click, whirr: fixed-action patterns and trigger features
 
 - **Fixed-action pattern**: a behavior sequence that runs the same way, in the same order, every time it is activated, like a recorded tape. Cialdini uses animal examples (a mother bird that mothers anything producing the chick's call; a territorial bird that attacks a clump of the right-colored feathers) to show that the whole sequence is set off by one small cue.
@@ -96,17 +122,6 @@ Use it to pick which chapter to apply:
 6. Give a real reason with every request.
 7. Run the manipulation test: would the buyer feel deceived if they saw how the page or script was designed? Would the tactic survive full disclosure? If not, redesign.
 8. Measure the outcome beyond the first conversion (refunds, churn, complaints, reviews): counterfeit triggers win the first click and lose the customer.
-
-## Red flags
-
-- A 'decoy' option or reference price that exists only to make another look good.
-- Fees or mandatory extras revealed after the buyer has committed.
-- Price raised to signal quality the product does not have.
-- A call to action whose 'reason' is empty filler.
-- Countdown timers, stock counters, review counts or badges with no real data behind them.
-- Tactics that would embarrass the team if a customer saw the internal playbook.
-- Copy that only works on inattentive buyers and fails when they read carefully.
-- A campaign judged only on first-click conversion, ignoring refunds and churn.
 
 ## Related
 

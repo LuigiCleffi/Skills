@@ -11,6 +11,11 @@ Do not read every skill file by default. Read only the skills whose
 "Use when" matches the task, and follow their references to other skills
 only when needed.
 
+Longer skills open with **Essentials**: the rules to apply, the red flags
+to check for, and any decisions to hand off. Read that first; it is usually
+enough. Read a later section only when the task turns on it, and read its
+heading list before the section.
+
 Each skill comes from one chapter of Eric Evans's *Domain-Driven Design:
 Tackling Complexity in the Heart of Software* (Addison-Wesley, 2003). When
 `actions/ddd.md` is installed, it owns the workflow: it turns the approved

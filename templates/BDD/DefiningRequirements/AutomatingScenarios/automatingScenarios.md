@@ -7,6 +7,33 @@ description: "Covers deciding which scenarios to automate, step definitions as g
 
 A BDD tool cannot run plain-text scenarios by itself: step definitions translate each step into calls on the application, and the tool reports each step's outcome. Keep step definitions thin translators that delegate to a separate test automation layer, keep state scoped to one scenario, and treat undefined or pending steps as unfinished work, never as passing.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Automate key examples that are stable, valuable and cheap to check**, leaving costly ones to manual testing and developer-only detail to unit or integration tests.
+- **Keep step definitions thin translators**: parse typed parameters, call an intention-revealing automation layer, and assert only in Then steps.
+- **Keep state scoped to one scenario** in the World, an injected typed context or `context`, never in static or module-level variables.
+- **Give each step text one meaning across all features**, tightening patterns to remove ambiguity and using alternatives or optional text instead of near-duplicate definitions.
+- **Use the tool's table API** to turn rows into typed objects and to compare expected tables, converting cell strings explicitly.
+- **Build coarser steps by calling automation-layer functions**, not by invoking other steps by their text.
+- **Mark unfinished steps pending explicitly** and watch each scenario fail on an assertion, not an exception or undefined step, before handing it to dev.
+- **Run strictly in CI with tag filters and reports**, so undefined or pending steps never reach main and work in progress stays behind a `@wip` tag.
+
+### Red flags
+
+- Step definitions that contain selectors, SQL, HTTP calls or sleeps instead of delegating.
+- Assertions inside Given or When steps; Then steps that assert nothing.
+- Static or module-level variables carrying data between scenarios.
+- Several near-identical step definitions differing only in a literal value.
+- Capturing regex groups used for alternatives, giving a mismatched parameter count.
+- Undefined or pending steps tolerated in CI, or empty step bodies that pass.
+- Errors (exceptions) reported and triaged as if they were application failures.
+- Steps calling other steps by text in long chains.
+- Production code written or changed while automating scenarios.
+
 ## Decide what to automate
 
 - Automate key examples that are stable, valuable to the business, and cheap enough to check repeatedly; they cut manual regression, speed releases, and feed a progress view of delivered features.
@@ -198,18 +225,6 @@ behave --tags=transfers --junit --junit-directory reports
 6. Run the scenario: it must fail with an assertion (failed), not an exception (error) or undefined/pending step. Fix the glue until it fails for the right reason.
 7. Hand off to `../../../actions/dev.md` to make it pass with TDD inside; rerun until green.
 8. Wire tag filters and JSON/JUnit reports into CI; no undefined or pending steps on main.
-
-## Red flags
-
-- Step definitions that contain selectors, SQL, HTTP calls or sleeps instead of delegating.
-- Assertions inside Given or When steps; Then steps that assert nothing.
-- Static or module-level variables carrying data between scenarios.
-- Several near-identical step definitions differing only in a literal value.
-- Capturing regex groups used for alternatives, giving a mismatched parameter count.
-- Undefined or pending steps tolerated in CI, or empty step bodies that pass.
-- Errors (exceptions) reported and triaged as if they were application failures.
-- Steps calling other steps by text in long chains.
-- Production code written or changed while automating scenarios.
 
 ## Related
 

@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: "Turn a settled, technology-agnostic product plan and checked spec into an architecture the engineer chooses, in four steps and always in this order: confirm the architecture drivers (load, latency, availability, data, integrations, compliance, team, budget) in product terms; suggest code architectures (modular monolith, microservices, hexagonal layering, event-driven) and infrastructure architectures (managed platform, containers, serverless, edge, datastores by kind) without naming any technology; then suggest the technologies for each slot (React, Angular, Vue or none on the client, TypeScript, Java with Spring Boot, C# with .NET, Node.js with NestJS, Hono or Fastify, Go, Python, datastores, cloud, infrastructure as code); then lead the engineer through the engineering conversation: folder and module layout, how modules talk, API gateway, BFF, REST, GraphQL, tRPC or gRPC, component structure such as atomic design, state, debug mode, observability, configuration, testing layout, environments. Recommends at every step; the engineer decides every choice, and each confirmed decision becomes an ADR. Writes docs/architecture/Architecture.md. Use after spec-checklist (and strategy) and before ddd, bdd, uiux and dev, for a new product, or a feature that needs a structure, technology or convention the ADRs do not settle yet."
+description: "Turn a settled, technology-agnostic product plan and checked spec into an architecture the engineer chooses, in four steps and always in this order: confirm the architecture drivers (load, latency, availability, data, integrations, compliance, team, budget) in product terms; suggest code architectures (modular monolith, microservices, hexagonal layering, event-driven) and infrastructure architectures (managed platform, containers, serverless, edge, datastores by kind) without naming any technology; then suggest the technologies for each slot (React, Angular, Vue or none on the client, TypeScript, Java with Spring Boot, C# with .NET, Node.js with NestJS, Hono or Fastify, Go, Python, datastores, cloud, infrastructure as code); then lead the engineer through the engineering conversation: folder and module layout, how modules talk, API gateway, BFF, REST, GraphQL, tRPC or gRPC, component structure such as atomic design, state, debug mode, observability, configuration, testing layout, environments. Recommends at every step; the engineer decides every choice (with a non-technical person, questions are about outcomes and the data lives in a local test database, PGlite or SQLite, with the production database deferred to an engineer), and each confirmed decision becomes an ADR. Writes docs/architecture/Architecture.md. Use after spec-checklist (and strategy) and before ddd, bdd, uiux and dev, for a new product, or a feature that needs a structure, technology or convention the ADRs do not settle yet."
 ---
 
 # architecture — From Product to Architecture, Decided by the Engineer
@@ -75,6 +75,7 @@ Read only what the current question needs, through each library's `README.md` wh
 | Relational schema and engine | `DBA/README.md`, then the engine folder chosen |
 | Client implementation and design system | `UIUX/Implementation/implementation.md`, `JavaScript/README.md` |
 | LLM or ML components | `LLM/README.md` |
+| Threat model, security policy, authentication and access control, cryptography, privacy, assurance | `Security/README.md`, then only the chapters it routes to |
 
 ## How to run the conversation
 
@@ -87,6 +88,10 @@ The same rules hold in every step:
 - **Deferring is a decision too.** The engineer may defer a topic ("no API gateway until a second client exists"). Record what holds meanwhile and the event that reopens it.
 - **Record as you go.** After each confirmed decision, write its ADR (`actions/adr.md`, record mode) and its line in the blueprint, so a stopped session loses nothing.
 - **Check for contradictions.** After each answer, check it against the earlier ones (microservices with a team of one, gRPC to a browser without a proxy) and raise any conflict before moving on.
+
+## When the person is not technical
+
+When the person designing the product is not an engineer (they say so, ask what a database or framework is, or describe only what the product should do), read `actions/architecture/non-technical.md`: ask about outcomes in plain words, and give the product a local test database (PGlite or SQLite) with the production database deferred in an ADR.
 
 ## Workflow
 
@@ -173,8 +178,8 @@ Now ask the engineer how they want to build it. Walk through the topics that app
 | How modules talk | In-process calls through interfaces, domain events, an internal bus, HTTP or messages between services; sync or async; who owns which data |
 | Edge and API | API gateway or not; BFF per client or not; REST, GraphQL, tRPC, gRPC, or WebSockets; contract-first (OpenAPI, schema, `.proto`) or code-first; versioning; pagination and error format |
 | Shared types and contracts | Types shared between client and server, generated clients, schema registry |
-| Client component structure | Atomic design (atoms, molecules, organisms, templates, pages), feature-sliced design, container and presentational, a component library or design system; where components, hooks, and styles live |
-| Client state and data | Server-state cache, global store, URL as state, forms and validation; routing |
+| Client component structure | Recommend atomic design (atoms, molecules, organisms, templates, pages) with the project's own versioned design system package (`UIUX/AtomicDesign/atomicDesign.md`, when installed) by default, for every client. When the engineer does not want it, offer the alternatives that fit what the product decided (an existing component library, feature-sliced design, container and presentational, platform defaults), each with its trade-off. Also: the level names, the import rule between levels, where components, hooks, and styles live |
+| Client state and data | Server-state cache (recommend one by default: the UI/UX standards assume data already seen comes back instantly), global store, URL as state, forms and validation; routing |
 | Rendering and styling | Client, server, static, or hybrid rendering; styling approach and design tokens |
 | Type safety | TypeScript strictness on client and server, runtime validation at the edges, nullability rules |
 | Debug mode | Whether there is one; how it is turned on (environment variable, flag, header for allowed users); what it shows (verbose logs, request traces, a debug panel, source maps); and how it is kept out of production or restricted there |

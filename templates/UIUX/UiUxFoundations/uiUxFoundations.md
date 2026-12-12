@@ -7,6 +7,47 @@ description: The baseline vocabulary and quality bar for UI/UX work, covering UI
 
 UI is what people see and operate; UX is whether they reach their goal with that UI easily and with confidence. Every UI/UX decision starts from a named user, their goal and their context as stated in the spec, is judged against usability and accessibility criteria that dev can implement and tdd can test, and goes back to product as an open question whenever the spec is silent about who the user is or what they are trying to do.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Take users, goals and context of use from the spec**, and raise an open question rather than inventing a persona, environment or motive.
+- **Choose the right lens for each part**: UI, UX, CX or DX, treating any public API, CLI or SDK as a UI for developers.
+- **Set measurable criteria for the usability attributes that matter most**, such as a step budget, consistent labels and undo for destructive actions.
+- **Treat WCAG 2.2 AA as a requirement by default**, using semantic HTML before ARIA, and test with automated scans plus keyboard and screen reader passes.
+- **Prevent errors first, then explain and recover**, with inline messages naming the field and the fix, and confirmation or undo for risky actions.
+- **Specify every state and its feedback**: empty, loading, partial, success, error and offline where relevant.
+- **Organize navigation and labels around users' mental model and one glossary term per concept**, validating with card sorts and tree tests.
+- **Involve real users early and repeatedly with informed consent**, then compare measured behavior against the criteria after release and iterate.
+
+### Red flags
+
+- Personas, goals or contexts invented by the designer or agent instead of taken from the spec or research.
+- "Make it intuitive" or "user-friendly" with no measurable criterion.
+- Accessibility deferred to a later phase, or reduced to an automated scan.
+- `div` with click handlers instead of `button`; ARIA roles added to redo what native elements already do.
+- Meaning carried only by color; placeholder text used as the only label.
+- Navigation mirroring the database schema or org chart; one concept named differently on two screens.
+- Destructive actions with neither confirmation nor undo; errors shown only in a toast that disappears.
+- Usability tests or analytics on real users without consent.
+- Business metrics (sign-ups, purchases) pursued through tricks that work against the user's goal.
+
+### Decisions to hand off
+
+| Decide | Dev implements | TDD / acceptance verifies |
+|---|---|---|
+| Primary users, goals and context of use (copied from spec, not invented) | Supported devices, breakpoints, input modes | Acceptance scenarios name the user and goal; responsive tests at agreed breakpoints |
+| Accessibility target (WCAG 2.2 AA unless spec says otherwise) | Semantic markup, labels, focus management, contrast tokens | axe scan with zero A/AA violations; keyboard-only E2E for the primary task; contrast check on tokens |
+| Usability budget for the primary task (max steps, defaults, shortcuts) | Flow with that number of steps; defaults prefilled | E2E counts steps; tests assert defaults and shortcuts |
+| Error prevention and recovery per destructive or risky action | Confirmation or undo; inline validation; field-level messages | Tests for invalid-input messages, undo restoring state, confirmation before destructive action |
+| System status feedback (loading, success, failure, empty) | Each state rendered for every async view | Component test per state; status announced via live region |
+| IA: navigation placement, labels and glossary | Routes, nav components, copy taken from glossary | Route tests; copy tests that labels match glossary; tree-test result recorded |
+| Search scope and empty-result behavior (if search is in scope) | Query handling and empty state | Tests for zero results and, if decided, typo tolerance |
+| DX contract for any API or CLI exposed (naming, errors, defaults) | Consistent names; error payloads with code, message and fix | Contract tests on error shape and defaults |
+| Open questions for product (unknown user, legal a11y target, channel ownership) | Nothing until answered | Listed in the UI/UX decisions record as blocking |
+
 ## UI, UX, CX and DX: pick the right lens
 
 | Lens | Scope | Typical decisions | Evidence of success |
@@ -81,20 +122,6 @@ flowchart TD
   Home --> Help
 ```
 
-## Decisions to hand off
-
-| Decide | Dev implements | TDD / acceptance verifies |
-|---|---|---|
-| Primary users, goals and context of use (copied from spec, not invented) | Supported devices, breakpoints, input modes | Acceptance scenarios name the user and goal; responsive tests at agreed breakpoints |
-| Accessibility target (WCAG 2.2 AA unless spec says otherwise) | Semantic markup, labels, focus management, contrast tokens | axe scan with zero A/AA violations; keyboard-only E2E for the primary task; contrast check on tokens |
-| Usability budget for the primary task (max steps, defaults, shortcuts) | Flow with that number of steps; defaults prefilled | E2E counts steps; tests assert defaults and shortcuts |
-| Error prevention and recovery per destructive or risky action | Confirmation or undo; inline validation; field-level messages | Tests for invalid-input messages, undo restoring state, confirmation before destructive action |
-| System status feedback (loading, success, failure, empty) | Each state rendered for every async view | Component test per state; status announced via live region |
-| IA: navigation placement, labels and glossary | Routes, nav components, copy taken from glossary | Route tests; copy tests that labels match glossary; tree-test result recorded |
-| Search scope and empty-result behavior (if search is in scope) | Query handling and empty state | Tests for zero results and, if decided, typo tolerance |
-| DX contract for any API or CLI exposed (naming, errors, defaults) | Consistent names; error payloads with code, message and fix | Contract tests on error shape and defaults |
-| Open questions for product (unknown user, legal a11y target, channel ownership) | Nothing until answered | Listed in the UI/UX decisions record as blocking |
-
 ## Workflow
 
 1. Read the approved spec and spec-checklist; extract users, goals, context of use and constraints. Anything missing becomes an open question for product.
@@ -105,18 +132,6 @@ flowchart TD
 6. Specify every state (empty, loading, partial, success, error, offline if relevant) and the feedback for each.
 7. Write the decisions table and hand it to dev and tdd; plan a usability check with representative users when risk warrants it, with their consent.
 8. After release, compare measured behavior (task success, errors, zero-result searches) against the criteria and iterate.
-
-## Red flags
-
-- Personas, goals or contexts invented by the designer or agent instead of taken from the spec or research.
-- "Make it intuitive" or "user-friendly" with no measurable criterion.
-- Accessibility deferred to a later phase, or reduced to an automated scan.
-- `div` with click handlers instead of `button`; ARIA roles added to redo what native elements already do.
-- Meaning carried only by color; placeholder text used as the only label.
-- Navigation mirroring the database schema or org chart; one concept named differently on two screens.
-- Destructive actions with neither confirmation nor undo; errors shown only in a toast that disappears.
-- Usability tests or analytics on real users without consent.
-- Business metrics (sign-ups, purchases) pursued through tricks that work against the user's goal.
 
 ## Related
 

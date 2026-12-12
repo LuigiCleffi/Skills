@@ -7,6 +7,32 @@ description: How to design and operate EC2 Auto Scaling groups (min, max and des
 
 Scale horizontally across at least two Availability Zones, behind a load balancer, with instances that are disposable and identical (built from one launch template version). Pick the simplest policy that matches the demand pattern, size the group so the loss of one AZ still leaves enough capacity, and add lifecycle hooks only for work that must happen at launch or before termination. Capacity changes affect cost and availability in production: confirm account, region and environment, and get approval before changing a production group's limits, policies or launch template.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Record the group's current limits, policies and launch template version** before any change, so you can roll back.
+- **Spread the group across several AZs and size it to survive losing one**, pointing production at an explicit launch template version.
+- **Measure boot-to-healthy time and set warmup or grace period from it**, using ELB health checks when behind a load balancer.
+- **Choose the simplest scaling approach for the demand pattern**, defaulting to target tracking on a metric that rises with load and falls as capacity is added.
+- **Scale out fast and scale in slowly**, and check whether desired already equals max before tuning metrics.
+- **Roll out new versions immutably with instance refresh and automatic rollback**, or a blue/green group swap for risky changes.
+- **Keep lifecycle hook work short and idempotent**, abandon launches whose bootstrap fails, and read secrets from a managed store.
+- **Resume every suspended process after maintenance**, and alarm on the group at max, failed launches, unhealthy hosts and hook failures.
+
+### Red flags
+- Single-AZ group, or capacity that cannot absorb losing one AZ.
+- Production pinned to `$Latest`, or still on launch configurations.
+- EC2 health checks only behind a load balancer; app-dead instances stay in service.
+- Grace period shorter than boot time; healthy instances replaced in a loop.
+- Scaling on a metric unrelated to load, or thresholds that make the group flap.
+- Suspended `ReplaceUnhealthy` or `Terminate` processes nobody resumed.
+- Lifecycle hook scripts that run for many minutes or are not idempotent.
+- Manual edits to a group managed by CloudFormation or Terraform (drift).
+- Credentials baked into user data or AMIs.
+
 ## Group fundamentals
 
 - **Min / max / desired.** Min is the floor across all AZs, max is a hard ceiling no policy can exceed, desired is what the group converges to. If scaling stalls under load, check whether desired already equals max before tuning metrics.
@@ -111,17 +137,6 @@ aws autoscaling complete-lifecycle-action --auto-scaling-group-name web-prod \
 5. Roll out with instance refresh (with auto rollback) or blue/green; watch target health, alarms and scaling activity (`describe-scaling-activities`).
 6. Load test or replay traffic in staging to confirm scale-out, scale-in and hook behaviour, including a hook timeout.
 7. Alarm on group at max, failed launches, unhealthy host count and hook failures.
-
-## Red flags
-- Single-AZ group, or capacity that cannot absorb losing one AZ.
-- Production pinned to `$Latest`, or still on launch configurations.
-- EC2 health checks only behind a load balancer; app-dead instances stay in service.
-- Grace period shorter than boot time; healthy instances replaced in a loop.
-- Scaling on a metric unrelated to load, or thresholds that make the group flap.
-- Suspended `ReplaceUnhealthy` or `Terminate` processes nobody resumed.
-- Lifecycle hook scripts that run for many minutes or are not idempotent.
-- Manual edits to a group managed by CloudFormation or Terraform (drift).
-- Credentials baked into user data or AMIs.
 
 ## Related
 - `../../Monitoring/MetricsAndEventBridge/metricsAndEventBridge.md` — alarms, custom metrics and EventBridge rules that drive policies and hooks.

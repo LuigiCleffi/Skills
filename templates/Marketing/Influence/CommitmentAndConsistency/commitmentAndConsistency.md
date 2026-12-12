@@ -7,6 +7,32 @@ description: "How the drive to be and appear consistent with prior commitments s
 
 Once people take a stand, they feel personal and interpersonal pressure to behave consistently with it, and they generate new reasons to justify it. Commitments change self-image most when they are active, public, effortful and freely chosen. Use this to help customers take small, genuine steps toward something they actually want and to reinforce the identity behind it; never to trap them with extracted statements, survey pretexts or advantages you intend to withdraw.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Define the long-term behavior you want** and the identity that naturally supports it.
+- **Design the smallest genuine first step**, and make every step on the ladder deliver value on its own.
+- **Make commitments active, optionally public, appropriately effortful, and freely chosen**, never made on the user's behalf.
+- **Use the smallest sufficient incentive** so customers attribute the action to themselves, and disclose any reward for reviews or referrals.
+- **Ask customers to articulate their own reasons** through goals, honest reviews, and case studies, and reflect those reasons back.
+- **Keep the terms offered at decision time**: every price, bonus, and condition shown before the decision must hold at close.
+- **Audit for consistency traps**: survey pretexts, extracted statements used against the user, and guilt-based cancellation copy.
+- **Measure persistence such as retention and repeat use**, not only first conversion.
+
+### Red flags
+
+- A 'survey' or quiz that is a pretext to extract statements the sales pitch then holds against the prospect.
+- Advertised price, bonus or trade-in value that changes after the customer commits (lowball, bait and switch).
+- Cancellation or downgrade copy that shames the user for being inconsistent.
+- Large rewards for reviews or referrals, especially undisclosed ones.
+- First steps that deliver no value and exist only to start a 'yes ladder'.
+- Pre-checked pledges, public sharing on by default, or commitments made on the user's behalf.
+- A plan that relies on sunk cost ('you have already invested so much') rather than ongoing value.
+- Asking for a commitment the product cannot help the customer keep.
+
 ## Why consistency is so powerful
 
 - Bettors are more confident in their horse right after placing the bet than right before. The decision itself raises confidence.
@@ -93,17 +119,6 @@ Not allowed: a quiz that 'proves' the user needs the premium plan, a trial price
 6. Lock the terms: verify that every price, bonus and condition shown before the decision holds at close.
 7. Audit for traps: survey pretexts, extracted statements used against the user, guilt-based cancellation copy.
 8. Measure persistence (retention, repeat use), not just first conversion.
-
-## Red flags
-
-- A 'survey' or quiz that is a pretext to extract statements the sales pitch then holds against the prospect.
-- Advertised price, bonus or trade-in value that changes after the customer commits (lowball, bait and switch).
-- Cancellation or downgrade copy that shames the user for being inconsistent.
-- Large rewards for reviews or referrals, especially undisclosed ones.
-- First steps that deliver no value and exist only to start a 'yes ladder'.
-- Pre-checked pledges, public sharing on by default, or commitments made on the user's behalf.
-- A plan that relies on sunk cost ('you have already invested so much') rather than ongoing value.
-- Asking for a commitment the product cannot help the customer keep.
 
 ## Related
 

@@ -7,6 +7,35 @@ description: "How to reason about the three core non-functional goals of a data 
 
 Before choosing tools, state which faults the system must tolerate, describe load with concrete load parameters and performance with response-time percentiles, and design so operators and future engineers can run and change it. "Scalable" and "reliable" are not labels you attach to a technology; they are answers to specific questions about specific growth and specific faults.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write down each guarantee your composite system offers clients** and name the code path that enforces it; a guarantee no code owns does not exist.
+- **Write a fault model** of which hardware, software, and human faults must be tolerated and which are accepted risks, and record any deliberate reliability cuts.
+- **Describe load with parameters from real data**, including the distribution of skewed quantities such as fan-out, and pick work-on-write, work-on-read, or a hybrid from that distribution.
+- **Set performance targets as client-side percentiles plus availability**, and aggregate percentiles by combining histograms, never by averaging them.
+- **Keep stateful systems on one node until cost, throughput, or availability forces distribution**, and record the load assumptions so you know when they break.
+- **Design for operability**: metrics, alerts on promised invariants, runbooks, rolling deploys, fast rollback, and a way to rebuild derived data from the source of truth.
+- **Validate with open-loop load tests using realistic skew** and with fault injection outside production first.
+- **Contain accidental complexity behind good abstractions** so the system stays simple to understand and easy to change as requirements shift.
+
+### Red flags
+
+- "X is scalable" or "Y doesn't scale" with no load parameters attached.
+- SLOs or dashboards based on mean response time only; percentiles averaged across hosts or time windows.
+- Latency measured only on the server; load tests where the client waits for each response.
+- Designing for average fan-out while the distribution has a long tail.
+- Redundant hardware treated as sufficient while every node runs the same untested failure path.
+- No timeouts, limits or isolation around dependencies; one slow service can cascade.
+- No sandbox with realistic data; config changes with no quick rollback; all-at-once deploys.
+- Derived data (cache, index, report) with no way to rebuild it from the source of truth.
+- Distributed stateful architecture adopted with no stated reason (cost, throughput, availability).
+- Fault injection or failover drills run against production without approval or a revert plan.
+- Performance hacks and special cases accumulating without an abstraction to contain them.
+
 ## You are building a composite data system
 
 Most applications stitch together a primary database, a cache, a search index, a queue and batch jobs with application code. Once you do, your service is itself a data system and you own its guarantees.
@@ -119,20 +148,6 @@ Most cost is in operating and changing the system after launch. Design for three
 6. Design operability: metrics, alerts on invariants, runbooks, rolling deploys, fast rollback, a way to recompute derived data.
 7. Validate: open-loop load tests with realistic skew; fault injection in a non-production environment first.
 8. For any change that touches production (failover drills, fault injection, scaling changes, rollouts), confirm the environment, get approval, and have a tested revert plan before starting.
-
-## Red flags
-
-- "X is scalable" or "Y doesn't scale" with no load parameters attached.
-- SLOs or dashboards based on mean response time only; percentiles averaged across hosts or time windows.
-- Latency measured only on the server; load tests where the client waits for each response.
-- Designing for average fan-out while the distribution has a long tail.
-- Redundant hardware treated as sufficient while every node runs the same untested failure path.
-- No timeouts, limits or isolation around dependencies; one slow service can cascade.
-- No sandbox with realistic data; config changes with no quick rollback; all-at-once deploys.
-- Derived data (cache, index, report) with no way to rebuild it from the source of truth.
-- Distributed stateful architecture adopted with no stated reason (cost, throughput, availability).
-- Fault injection or failover drills run against production without approval or a revert plan.
-- Performance hacks and special cases accumulating without an abstraction to contain them.
 
 ## Related
 

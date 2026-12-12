@@ -7,6 +7,32 @@ description: "How to bind the domain model and the implementation into one: MODE
 
 Keep exactly one model, and design the domain part of the code to mirror it literally: every domain object plays a role named in the model, and every important model concept has an obvious home in code. When the model is impractical to implement, change the model; when the code drifts from the model, change the code. Modeling and coding are one loop, done by the same people.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Read the domain model record and glossary for the context before writing domain code**, and keep exactly one model for analysis and design.
+- **Map the model literally into code**: same names, responsibilities and associations, so a ubiquitous-language sentence leads to code without translation.
+- **Give every model concept a home in code**, turning concepts that live only as naming conventions or string matching into explicit domain objects.
+- **When a concept is impractical to implement, propose and record a model change** instead of quietly writing a different design.
+- **Keep technical plumbing in separate services and repositories**, so the core reads like the model and is unit tested in domain language.
+- **Make the UI and API expose the same model as the code**, rather than a superimposed one that surprises users.
+- **Treat every domain class and method name as a modeling decision**, so whoever shapes the model codes and whoever codes joins model discussions.
+- **Update the model record and glossary in the same change as the code** whenever implementation teaches something new.
+
+### Red flags
+
+- An architecture or analysis diagram nobody can find in the code.
+- Classes named after model concepts holding only fields, with the logic in procedural services or scripts.
+- Business concepts existing only as naming conventions, prefixes, flags or string matching.
+- "The model is right, we just can't implement it that way," followed by an unrelated design.
+- New names invented during coding that never reach the glossary.
+- UI terms or behavior that contradict the underlying model; silent data changes to fit an implementation detail.
+- A designated modeler or architect who never touches code, or developers excluded from model discussions.
+- Only end-to-end file-in/file-out tests, because there is no model to unit test.
+
 ## Why the split fails
 
 | Situation | Result |
@@ -117,17 +143,6 @@ it("applies a family's rule to every SKU in the family", () => {
 5. Test the core model in isolation with domain-language test names; end-to-end tests are a supplement, not the only check.
 6. Check the UI and API expose concepts consistent with the domain model; flag any superimposed alternative model.
 7. When implementation teaches something new, update the model record and glossary in the same change as the code.
-
-## Red flags
-
-- An architecture or analysis diagram nobody can find in the code.
-- Classes named after model concepts holding only fields, with the logic in procedural services or scripts.
-- Business concepts existing only as naming conventions, prefixes, flags or string matching.
-- "The model is right, we just can't implement it that way," followed by an unrelated design.
-- New names invented during coding that never reach the glossary.
-- UI terms or behavior that contradict the underlying model; silent data changes to fit an implementation detail.
-- A designated modeler or architect who never touches code, or developers excluded from model discussions.
-- Only end-to-end file-in/file-out tests, because there is no model to unit test.
 
 ## Related
 

@@ -7,6 +7,46 @@ description: How to run the empathize, define, ideate, prototype and test loop f
 
 Design thinking is a loop: understand the people affected, state their problem in their terms, generate several solutions, make the cheapest artifact that can be tested, and test it with real users before committing code. In this repository the loop serves an approved spec: its artifacts (personas, journeys, decision trees) must trace back to research or to the spec, and any insight that would change product scope goes back to product as an open question rather than being decided in the UI.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Write a problem statement and success criteria that match the spec's acceptance criteria**, and raise any mismatch with product instead of deciding it in the UI.
+- **Base personas and journeys on cited research**, map each persona to a spec actor, and state accessibility needs explicitly.
+- **Turn each journey step the feature owns into at least one acceptance scenario**, noting entry, exit and handoffs to other teams.
+- **Generate at least two approaches and choose one with explicit trade-offs**, recording the rejected options and why.
+- **Prototype at the lowest fidelity that answers the open question** and test it with representative users before committing code.
+- **Use focus groups for attitudes and language only**, and validate behavior with usability tests or analytics; obtain consent for all research.
+- **Record each SME rule with its source**, and give every decision-tree leaf a defined outcome and a test.
+- **Use gamification only for behavior users already want**, with transparent rules, opt-outs and no penalties for breaks or rewards for spending.
+
+### Red flags
+
+- Personas or journeys with no research source, written from the team's assumptions.
+- Focus-group opinions treated as proof of how people will behave.
+- Jumping to high-fidelity screens before the problem is defined.
+- Only one idea considered, or the first idea defended against test results.
+- Test findings that change product scope silently implemented in the UI.
+- Decision trees with leaves that have no defined outcome, or outcomes no test covers.
+- Gamification that rewards spending, punishes breaks, shames users or cannot be turned off.
+- Research or feedback collected without consent or retained beyond need.
+
+### Decisions to hand off
+
+| Decide | Dev implements | TDD / acceptance verifies |
+|---|---|---|
+| Problem statement and success criteria (aligned with spec acceptance criteria) | Scope limited to the defined problem | Acceptance tests trace to each criterion |
+| Personas mapped to spec actors, including accessibility needs | Roles, permissions, device and input support per persona | Scenarios written per persona; a11y needs covered by tests |
+| Journey steps the feature owns, with entry and exit points | Routes, states and transitions for each owned step | One acceptance scenario per owned step; handoffs to other channels checked |
+| Chosen solution among the ideated options, with rejected options and why | The chosen approach only | Prototype test findings recorded; scenarios reflect the chosen flow |
+| Domain rules from SMEs, each with its source | Validation and business logic | Unit tests per rule citing the source |
+| Decision-tree branches and outcomes | Conditional steps, fields and messages | One test per leaf; no undefined leaf |
+| Gamification mechanics (if any), rules, opt-outs | Mechanic, transparent rules, opt-out setting | Tests for reward rules, opt-out, no penalty for breaks; ethics review noted |
+| Feedback loop for VoC after release | Feedback entry point and tagging | Test that feedback is captured and linked |
+| Insights that change scope | Nothing until product decides | Logged as open questions for product |
+
 ## The five stages and what each must produce
 
 | Stage | Purpose | Output that dev/tdd can use |
@@ -96,20 +136,6 @@ flowchart TD
 - Refuse mechanics that work against the user: streaks that punish breaks to drive compulsive use, variable rewards tied to spending, leaderboards that shame, fake scarcity or countdowns. These are dark patterns and are never an acceptable decision.
 - Provide opt-out for public leaderboards and social comparison; make rewards and their rules transparent; check that game elements do not distract from the real task or block accessibility (motion, color-only progress).
 
-## Decisions to hand off
-
-| Decide | Dev implements | TDD / acceptance verifies |
-|---|---|---|
-| Problem statement and success criteria (aligned with spec acceptance criteria) | Scope limited to the defined problem | Acceptance tests trace to each criterion |
-| Personas mapped to spec actors, including accessibility needs | Roles, permissions, device and input support per persona | Scenarios written per persona; a11y needs covered by tests |
-| Journey steps the feature owns, with entry and exit points | Routes, states and transitions for each owned step | One acceptance scenario per owned step; handoffs to other channels checked |
-| Chosen solution among the ideated options, with rejected options and why | The chosen approach only | Prototype test findings recorded; scenarios reflect the chosen flow |
-| Domain rules from SMEs, each with its source | Validation and business logic | Unit tests per rule citing the source |
-| Decision-tree branches and outcomes | Conditional steps, fields and messages | One test per leaf; no undefined leaf |
-| Gamification mechanics (if any), rules, opt-outs | Mechanic, transparent rules, opt-out setting | Tests for reward rules, opt-out, no penalty for breaks; ethics review noted |
-| Feedback loop for VoC after release | Feedback entry point and tagging | Test that feedback is captured and linked |
-| Insights that change scope | Nothing until product decides | Logged as open questions for product |
-
 ## Workflow
 
 1. Read the approved spec; list its actors, goals and acceptance criteria. Gather existing research, VoC and SME input.
@@ -120,17 +146,6 @@ flowchart TD
 6. Prototype at the lowest fidelity that answers the open question; test with representative users.
 7. Turn decision trees, journey steps and SME rules into acceptance scenarios and test cases.
 8. Fill the decisions table and hand it to dev and tdd; plan the post-release feedback loop.
-
-## Red flags
-
-- Personas or journeys with no research source, written from the team's assumptions.
-- Focus-group opinions treated as proof of how people will behave.
-- Jumping to high-fidelity screens before the problem is defined.
-- Only one idea considered, or the first idea defended against test results.
-- Test findings that change product scope silently implemented in the UI.
-- Decision trees with leaves that have no defined outcome, or outcomes no test covers.
-- Gamification that rewards spending, punishes breaks, shames users or cannot be turned off.
-- Research or feedback collected without consent or retained beyond need.
 
 ## Related
 

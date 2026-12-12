@@ -7,6 +7,33 @@ description: "How to replicate PostgreSQL (WAL streaming replicas, synchronous v
 
 Pick the mechanism by the goal: physical (streaming) replication copies the whole cluster for availability and read scaling; logical replication copies chosen tables, across versions and platforms; foreign data wrappers leave data where it is and query it live. Every option here touches server configuration, `pg_hba.conf` or credentials, so confirm the environment and get approval before changing anything.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Choose the mechanism by the goal**: streaming replication for failover and full read replicas, logical replication for chosen tables or across versions, a foreign data wrapper for live remote queries.
+- **Confirm hosts, versions and extensions on both sides, and record current values**, before getting approval for configuration, `pg_hba.conf` and role changes.
+- **Use a dedicated least-privilege role with narrow `pg_hba.conf` rules**, keeping its password in `.pgpass` or a secrets store.
+- **Monitor replication lag, slot WAL retention and disk space before calling it done**, and drop slots whose consumer is gone.
+- **Before promoting a standby, confirm the old primary is down or fenced**, check replay lag, and plan to repoint clients and rebuild a standby.
+- **For logical replication, create and change the schema on both sides yourself**, and give every replicated table a primary key or replica identity.
+- **Map foreign servers to specific roles with a read-only remote account**, still granting local privileges on the foreign tables.
+- **Check foreign table pushdown with `EXPLAIN (VERBOSE)`** and verify imported tables exist, since `LIMIT TO` skips missing ones silently.
+
+### Red flags
+- Passwords in `primary_conninfo`, `CREATE ROLE`, user mappings or scripts committed to a repository.
+- `host replication all 0.0.0.0/0 trust` or similar broad `pg_hba.conf` rules.
+- Inactive replication slots on the primary; nobody watching WAL disk usage.
+- A single synchronous standby with no fallback: its outage stops all commits.
+- Promoting a standby while the old primary may still accept writes.
+- Expecting logical replication to carry DDL, sequences or tables without a primary key.
+- Standbys missing extension binaries that the primary installs.
+- `CREATE USER MAPPING FOR public` with a writable remote account.
+- Joining large foreign tables locally without checking what `Remote SQL` pushes down.
+- Coming from Oracle: database links and Data Guard are not the model; PostgreSQL uses FDWs and WAL-based standbys, with different syntax and failure modes.
+
 ## Choose the mechanism
 
 | Need | Use |
@@ -147,18 +174,6 @@ CREATE FOREIGN TABLE staging.vendors (name text, country text)
 5. Build the standby (`pg_basebackup -R`), subscription or foreign server and mappings.
 6. Verify: `pg_stat_replication`, `pg_replication_slots`, `pg_stat_subscription`, `\des`, `\deu`, `\det`, a test query, and `EXPLAIN (VERBOSE)` for FDW pushdown.
 7. Set up monitoring for replication lag, slot WAL retention and disk space before calling it done.
-
-## Red flags
-- Passwords in `primary_conninfo`, `CREATE ROLE`, user mappings or scripts committed to a repository.
-- `host replication all 0.0.0.0/0 trust` or similar broad `pg_hba.conf` rules.
-- Inactive replication slots on the primary; nobody watching WAL disk usage.
-- A single synchronous standby with no fallback: its outage stops all commits.
-- Promoting a standby while the old primary may still accept writes.
-- Expecting logical replication to carry DDL, sequences or tables without a primary key.
-- Standbys missing extension binaries that the primary installs.
-- `CREATE USER MAPPING FOR public` with a writable remote account.
-- Joining large foreign tables locally without checking what `Remote SQL` pushes down.
-- Coming from Oracle: database links and Data Guard are not the model; PostgreSQL uses FDWs and WAL-based standbys, with different syntax and failure modes.
 
 ## Related
 - `../DatabaseAdministration/databaseAdministration.md` — `postgresql.conf`, `pg_hba.conf`, roles, backup and restore with pg_dump.

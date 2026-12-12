@@ -7,6 +7,30 @@ description: "How the sources of power combine in one strategy, using Rumelt's c
 
 A complete good strategy shows the kernel (diagnosis, guiding policy, coherent action) and many sources of power working at once: anticipation, a guiding policy that reduces complexity, design, focus, advantage, a wave of change, and rivals' inertia. Rumelt illustrates with a fabless graphics-chip startup that went from a failed first product to dominating high-performance PC graphics. Use the case as a checklist for assembling your own strategy.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Find where the most intense demand really is** by talking to heavy users, not only reading market reports, and build the diagnosis on it.
+- **Draft a guiding policy that cuts complexity**: one focus, the approach and standards to adopt, and the dimension of advantage.
+- **Make supply-side and demand-side anticipations explicit** and check them.
+- **Back each advantage with the actions that make it feasible**, especially removing bottlenecks and delays, rather than slogans.
+- **Map the channel**: which intermediaries will block a better product, and which powerful buyers or partners could help bypass them.
+- **State for each rival why it will not copy the key policies**, and plan to exploit or induce overreach.
+- **Secure or deny scarce resources** such as talent, partners, and data.
+- **Define signals that the current wave is waning** and the candidate next bets.
+
+### Red flags
+
+- 'Be faster' or 'be the standard' stated as slogans with no enabling actions.
+- A launch cadence target with no investment in removing the causes of delay.
+- Chasing the mass market and advertising before winning the most demanding users.
+- Treating powerful buyers only as a threat when the product is genuinely better.
+- Depending on intermediaries whose margins the strategy threatens.
+- Assuming the wave that lifted you will continue.
+
 ## The case as a kernel
 
 ### Diagnosis
@@ -84,15 +108,6 @@ Current note: the case runs to about 2010. The company's later rise as the platf
 6. For each rival, state why it will not copy the key policies; plan to exploit or induce overreach.
 7. Identify scarce resources (talent, partners, data) to secure or deny.
 8. Define signals that the current wave is waning and the candidate next bets.
-
-## Red flags
-
-- 'Be faster' or 'be the standard' stated as slogans with no enabling actions.
-- A launch cadence target with no investment in removing the causes of delay.
-- Chasing the mass market and advertising before winning the most demanding users.
-- Treating powerful buyers only as a threat when the product is genuinely better.
-- Depending on intermediaries whose margins the strategy threatens.
-- Assuming the wave that lifted you will continue.
 
 ## Related
 

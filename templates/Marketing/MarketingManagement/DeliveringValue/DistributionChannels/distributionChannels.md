@@ -7,6 +7,35 @@ description: "How to design and manage marketing channels as part of a holistic 
 
 Value that is created but not delivered is wasted. Treat distribution as a designed system: decide which channel functions must be performed for each target segment, who performs each one most efficiently, and how the channels fit together without destructive conflict. Channel choices are long-term commitments that shape pricing, sales force, communications and brand, so make them from the customer's buying needs backward, and revisit them as the market and the product life cycle move.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Design channels backward from each segment's wanted service outputs**, such as speed, assortment, advice, installation and lot size, then set objectives for customers, service level and cost.
+- **Map the channel functions and five flows, and assign each to whoever performs it most efficiently**, passing savings on when work shifts to the customer.
+- **Choose exclusive, selective or intensive coverage to fit the product and brand**, and select members on service ability, financial strength and the image they lend.
+- **Integrate multiple channels by function and account size**, settling account ownership, territories, credit for sales and pricing before a new channel launches.
+- **Treat intermediaries like customers**: pay functional discounts for services actually performed, add training and support, and lean on expert and referent power over threats.
+- **Manage conflict with branded variants, dual compensation, shared goals and co-optation**, keeping mediation and legal recourse for last.
+- **Set logistics on a total-system basis with a published service promise**, and approve more inventory only when incremental profit beats carrying cost.
+- **Review channels as buyers, competitors and the life cycle shift**, using member KPIs and with-and-without analyses before adding or dropping anyone, and design reverse flows deliberately.
+
+### Red flags
+
+- Channel choice made on cost or habit without stating which segment and service outputs it serves.
+- A new direct or online channel launched without telling partners about account ownership, pricing or compensation.
+- Moving a premium brand to mass outlets for a quarter's volume.
+- Paying distributors margin for functions they do not perform.
+- Partner program built only on discounts and threats.
+- Territory or account-credit rules undefined across sales force, partners and web.
+- "Right goods, right place, right time, least cost" as the only logistics objective; departments minimizing their own costs.
+- Inventory increases requested with no comparison of incremental profit to carrying cost.
+- Just-in-time with no contingency for supplier or transport disruption.
+- Channel strategy unchanged since launch despite a shift in buyers or product life-cycle stage.
+- No designed path for returns, refurbishment or recycling.
+
 ## What channels are and why intermediaries exist
 
 A **marketing (trade, distribution) channel** is a set of interdependent organizations that make a product or service available for use or consumption; the pathway the offering follows after production until the end user buys and uses it.
@@ -211,20 +240,6 @@ A project-management SaaS sells direct (self-serve plus inside sales) and wants 
 7. Anticipate conflict: define account ownership, territories, pricing parity, branded variants and dual compensation before launch.
 8. Set the logistics service promise and the four logistics decisions on a total-cost basis.
 9. Define member KPIs and a review cadence; run incremental with/without analyses before adding or dropping members.
-
-## Red flags
-
-- Channel choice made on cost or habit without stating which segment and service outputs it serves.
-- A new direct or online channel launched without telling partners about account ownership, pricing or compensation.
-- Moving a premium brand to mass outlets for a quarter's volume.
-- Paying distributors margin for functions they do not perform.
-- Partner program built only on discounts and threats.
-- Territory or account-credit rules undefined across sales force, partners and web.
-- "Right goods, right place, right time, least cost" as the only logistics objective; departments minimizing their own costs.
-- Inventory increases requested with no comparison of incremental profit to carrying cost.
-- Just-in-time with no contingency for supplier or transport disruption.
-- Channel strategy unchanged since launch despite a shift in buyers or product life-cycle stage.
-- No designed path for returns, refurbishment or recycling.
 
 ## Related
 

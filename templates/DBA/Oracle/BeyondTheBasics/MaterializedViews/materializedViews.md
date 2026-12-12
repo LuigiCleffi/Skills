@@ -7,6 +7,29 @@ description: "Creating, refreshing and tuning materialized views and materialize
 
 A materialized view stores the result of a query as a table and keeps it in step with its master tables on a schedule, on demand or on commit. Use it to avoid repeated remote queries or repeated aggregation; choose the refresh method deliberately and verify what is actually possible with EXPLAIN_MVIEW rather than guessing.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **State the goal and acceptable staleness first**: a local replica of a remote table, a shared summary, or a transparent query-rewrite target.
+- **Prefer read-only materialized views**, using updatable ones only when replication is genuinely two-way and conflicts can be resolved.
+- **Choose refresh type, timing and `START WITH` explicitly**, preferring primary-key row matching over rowid unless the master has no key.
+- **Create materialized view logs on the masters for fast refresh**, in a dedicated tablespace, with the columns, rowid, sequence and new values aggregate views need.
+- **Run `EXPLAIN_MVIEW` instead of guessing** what the view can do, fix whatever blocks the capabilities you need, and recheck after an upgrade.
+- **Refresh related views together** with refresh groups or dependent refresh so they stay mutually consistent, and keep the job queue enabled for automatic refreshes.
+- **Index the container table on the columns users filter by**, gather statistics, and confirm rewrite in the execution plan or with `EXPLAIN_REWRITE`.
+- **Monitor refresh times, staleness in `USER_MVIEWS` and log growth**, and review any advisor-generated script before running it.
+
+### Red flags
+- `REFRESH FORCE` silently doing complete refreshes forever because no log exists.
+- Complete refreshes of large views in business hours; they truncate and reload.
+- `QUERY_REWRITE_INTEGRITY=STALE_TOLERATED` or `QUERY_REWRITE_ENABLED=FORCE` set at system level without approval: users may get stale answers. ALTER SYSTEM changes need explicit approval and a note of the prior value.
+- Dropping a materialized view log while simple views depend on it; fast refresh stops working. Confirm dependants in `USER_MVIEWS` first and get approval for the drop.
+- Updatable materialized views without a conflict-resolution plan.
+- Running advisor-generated scripts unreviewed.
+
 ## When to use one
 
 - A local replica of a remote table that changes rarely, to avoid querying across a database link.
@@ -119,14 +142,6 @@ Oracle indexes only the primary key (or rowid) columns of the container table. A
 5. Index the container table for user queries; gather statistics.
 6. For rewrite, confirm with the execution plan or `EXPLAIN_REWRITE`.
 7. Monitor refresh times, staleness in `USER_MVIEWS` and log growth.
-
-## Red flags
-- `REFRESH FORCE` silently doing complete refreshes forever because no log exists.
-- Complete refreshes of large views in business hours; they truncate and reload.
-- `QUERY_REWRITE_INTEGRITY=STALE_TOLERATED` or `QUERY_REWRITE_ENABLED=FORCE` set at system level without approval: users may get stale answers. ALTER SYSTEM changes need explicit approval and a note of the prior value.
-- Dropping a materialized view log while simple views depend on it; fast refresh stops working. Confirm dependants in `USER_MVIEWS` first and get approval for the drop.
-- Updatable materialized views without a conflict-resolution plan.
-- Running advisor-generated scripts unreviewed.
 
 ## Related
 - `../RemoteData/remoteData.md` — database links that remote materialized views read through.

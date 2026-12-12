@@ -7,6 +7,32 @@ description: "How to find and fix slow PostgreSQL queries with EXPLAIN (ANALYZE,
 
 Fix the SQL first, then indexes, then statistics, and only then planner settings or hardware knobs. Find the expensive statements with `pg_stat_statements`, read their plans with `EXPLAIN (ANALYZE, BUFFERS)`, change one thing, and re-measure on realistic data.
 
+## Essentials
+
+Read this section first; it is often enough. The sections after it give the reasons, the steps, and the cases behind these rules: read only the ones the task needs.
+
+### Rules
+
+- **Define the target first**: which statement, how slow now, how fast it must be, and whether latency or throughput matters.
+- **Rank statements by total time in `pg_stat_statements`**, since a fast query run very often can cost more than the slowest single call.
+- **Read plans with `EXPLAIN (ANALYZE, BUFFERS)` on production-like data**, wrapping writes in `BEGIN ... ROLLBACK`.
+- **Fix estimate errors before anything else**: run `ANALYZE`, raise per-column statistics, or add multicolumn statistics for correlated columns.
+- **Fix in order: SQL, then indexes, then statistics, then cost settings**, rewriting subqueries as joins, using `FILTER`, and selecting only needed columns.
+- **Check that the index's operator class serves the predicate's operator**, and use strategy settings only per session as a diagnostic.
+- **Change one thing, then re-measure warm and cold**, keeping before and after plans in the change record.
+- **Record the old value and get approval for any server-level change**, such as configuration, tablespace options or a new index on a large table.
+
+### Red flags
+- Tuning from `EXPLAIN` without `ANALYZE`, or from a single warm run.
+- `EXPLAIN ANALYZE` on a production UPDATE or DELETE outside a rolled-back transaction.
+- Estimated rows off by orders of magnitude and nobody ran `ANALYZE`.
+- Scalar subqueries per row in SELECT lists; `SELECT *` from wide tables or heavy views.
+- `enable_seqscan = off` or `force_parallel_mode` set in `postgresql.conf` permanently.
+- User functions in hot queries left `PARALLEL UNSAFE` (or `VOLATILE`) without reason.
+- Indexes with `idx_scan = 0` piling up on write-heavy tables.
+- Expecting Oracle-style hints; they are comments in PostgreSQL unless an extension such as pg_hint_plan is installed.
+- Creating indexes on large live tables without `CONCURRENTLY`, or changing `shared_buffers`, `random_page_cost` or preload libraries without approval and a revert plan.
+
 ## Find what is actually slow: pg_stat_statements
 
 The extension ships with most distributions but must be preloaded.
@@ -152,17 +178,6 @@ ANALYZE orders;
 6. Fix in order: rewrite the SQL (joins, FILTER, needed columns only), add or reshape an index that matches the operator, fix statistics, then adjust cost settings.
 7. Re-run the plan and timing warm and cold; keep before/after plans in the change record.
 8. For any server-level change (`postgresql.conf`, `ALTER SYSTEM`, tablespace options, new index on a large table), confirm the environment, get approval, and record the old value to revert.
-
-## Red flags
-- Tuning from `EXPLAIN` without `ANALYZE`, or from a single warm run.
-- `EXPLAIN ANALYZE` on a production UPDATE or DELETE outside a rolled-back transaction.
-- Estimated rows off by orders of magnitude and nobody ran `ANALYZE`.
-- Scalar subqueries per row in SELECT lists; `SELECT *` from wide tables or heavy views.
-- `enable_seqscan = off` or `force_parallel_mode` set in `postgresql.conf` permanently.
-- User functions in hot queries left `PARALLEL UNSAFE` (or `VOLATILE`) without reason.
-- Indexes with `idx_scan = 0` piling up on write-heavy tables.
-- Expecting Oracle-style hints; they are comments in PostgreSQL unless an extension such as pg_hint_plan is installed.
-- Creating indexes on large live tables without `CONCURRENTLY`, or changing `shared_buffers`, `random_page_cost` or preload libraries without approval and a revert plan.
 
 ## Related
 - `../TablesConstraintsIndexes/tablesConstraintsIndexes.md` — index types and operator classes that decide whether a plan can use an index.
