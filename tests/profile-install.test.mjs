@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { cleanUp, makeProject, repoDirectory } from "./helpers.mjs";
+import { cleanUp, makeProject, repoDirectory, kitPath } from "./helpers.mjs";
 
 after(cleanUp);
 
@@ -20,7 +20,7 @@ function put(project, file, content) {
   writeFileSync(target, typeof content === "string" ? content : JSON.stringify(content));
 }
 
-const read = (project, file) => readFileSync(path.join(project, file), "utf8");
+const read = (project, file) => readFileSync(path.join(project, kitPath(file)), "utf8");
 const install = (project, ...extra) => kit(project, "install", "--groups", "checks", "--yes", "--agents", "none", ...extra);
 
 const nextProject = () => {
@@ -38,7 +38,7 @@ describe("the Detected Project block", () => {
     const project = nextProject();
     assert.equal(install(project).code, 0);
     assert.match(read(project, "AGENTS.md"), /- \*\*Next\.js\*\* \(framework\): `package\.json`/);
-    const profile = JSON.parse(read(project, ".skills-code-kit/profile.json"));
+    const profile = JSON.parse(read(project, "docs/skills-code-kit/profile.json"));
     assert.deepEqual(profile.facts.map((fact) => fact.name).sort(), ["ESLint", "Next.js", "TypeScript", "Vitest"]);
     assert.ok(profile.facts.every((fact) => fact.evidence));
   });
@@ -47,7 +47,7 @@ describe("the Detected Project block", () => {
     const project = makeProject();
     install(project);
     assert.match(read(project, "AGENTS.md"), /Nothing was detected when the kit was installed/);
-    assert.deepEqual(JSON.parse(read(project, ".skills-code-kit/profile.json")).facts, []);
+    assert.deepEqual(JSON.parse(read(project, "docs/skills-code-kit/profile.json")).facts, []);
   });
 
   it("refreshes an unedited block, keeps an edited one, and replaces it only with --overwrite", () => {
@@ -86,10 +86,10 @@ describe("a block the kit cannot vouch for", () => {
   it("is kept, with a message that says the kit could not tell", () => {
     const project = nextProject();
     install(project);
-    rmSync(path.join(project, ".skills-code-kit/profile.json"));
+    rmSync(path.join(project, "docs/skills-code-kit/profile.json"));
     put(project, "package.json", { dependencies: { next: "15", react: "19" } });
     const rerun = install(project);
-    assert.match(rerun.out, /could not tell whether the Detected Project block in AGENTS\.md was edited \(\.skills-code-kit\/profile\.json is missing\), so it was kept/);
+    assert.match(rerun.out, /could not tell whether the Detected Project block in AGENTS\.md was edited \(docs\/skills-code-kit\/profile\.json is missing\), so it was kept/);
     assert.doesNotMatch(read(project, "AGENTS.md"), /React/);
     install(project, "--overwrite");
     assert.match(read(project, "AGENTS.md"), /React/);
@@ -154,12 +154,12 @@ describe("doctor", () => {
 
   it("names a deleted installed file and a configuration file that does not parse", () => {
     const project = healthy();
-    rmSync(path.join(project, "guards/guard.mjs"));
-    writeFileSync(path.join(project, "checks/config.json"), "{ broken");
+    rmSync(path.join(project, kitPath("guards/guard.mjs")));
+    writeFileSync(path.join(project, kitPath("checks/config.json")), "{ broken");
     const result = kit(project, "doctor");
     assert.equal(result.code, 1);
-    assert.match(result.stdout, /Installed files: missing: guards\/guard\.mjs/);
-    assert.match(result.stdout, /Configuration files: not valid JSON: checks\/config\.json/);
+    assert.match(result.stdout, /Installed files: missing: docs\/skills-code-kit\/guards\/guard\.mjs/);
+    assert.match(result.stdout, /Configuration files: not valid JSON: docs\/skills-code-kit\/checks\/config\.json/);
   });
 
   it("reports an invalid settings file without hiding the other checks", () => {
@@ -173,7 +173,7 @@ describe("doctor", () => {
 
   it("skips the hook check for a lock that never recorded hooks, and treats an older kit as no failure", () => {
     const project = healthy();
-    const lockPath = path.join(project, ".skills-code-kit/lock.json");
+    const lockPath = path.join(project, "docs/skills-code-kit/lock.json");
     const lock = JSON.parse(readFileSync(lockPath, "utf8"));
     delete lock.hooks;
     lock.version = "0.0.1";

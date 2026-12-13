@@ -5,16 +5,16 @@
 // an error box in a pull request or a doc site.
 //
 // Usage:
-//   node tools/mermaid-check.mjs                       # every tracked .md file
-//   node tools/mermaid-check.mjs docs/a.md docs/b.md   # these files
-//   node tools/mermaid-check.mjs --changed [--base origin/main]   # .md files the branch changed
+//   node docs/skills-code-kit/tools/mermaid-check.mjs                       # every tracked .md file
+//   node docs/skills-code-kit/tools/mermaid-check.mjs docs/a.md docs/b.md   # these files
+//   node docs/skills-code-kit/tools/mermaid-check.mjs --changed [--base origin/main]   # .md files the branch changed
 //
 // Exit codes: 0 every diagram parses · 1 a diagram is broken (file, line, and
 // Mermaid's message) · 2 the check cannot run: it needs the project's own
 // `mermaid` and `jsdom` packages (npm install -D mermaid jsdom).
 //
 // As a check before a pull request, in checks/config.json:
-//   { "name": "diagrams", "command": "node tools/mermaid-check.mjs --changed", "when": ["**/*.md"] }
+//   { "name": "diagrams", "command": "node docs/skills-code-kit/tools/mermaid-check.mjs --changed", "when": ["**/*.md"] }
 
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";

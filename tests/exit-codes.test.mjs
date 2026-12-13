@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { cleanUp, makeProject, run, templateDirectory, write } from "./helpers.mjs";
+import { cleanUp, makeProject, run, templateDirectory, write, kitPath } from "./helpers.mjs";
 
 after(cleanUp);
 
@@ -12,7 +12,7 @@ after(cleanUp);
 
 const SCRIPT_FOLDERS = ["checks", "guards", "harness", "tools"];
 
-const remove = (file) => (project) => rmSync(path.join(project, file));
+const remove = (file) => (project) => rmSync(path.join(project, kitPath(file)));
 const breakJson = (file) => (project) => write(project, file, "{ broken");
 const hookInput = JSON.stringify({ tool_name: "Read", tool_input: { file_path: "README.md" } });
 
@@ -24,7 +24,7 @@ const BREAKS = {
   "guards/guard.mjs": { prepare: breakJson("guards/config.json"), input: hookInput, code: 0, stderr: /^Guard failed: / },
   "harness/gate.mjs": { prepare: breakJson("harness/config.json"), args: ["status"], code: 2, stderr: /^gate: / },
   "harness/gate.mjs hook": { prepare: breakJson("harness/config.json"), input: hookInput, code: 1, stderr: /^gate: / },
-  "tools/context-audit.mjs": { prepare: breakJson("tools/context-audit.json"), code: 2, stderr: /^tools\/context-audit\.json is not valid JSON/ },
+  "tools/context-audit.mjs": { prepare: breakJson("tools/context-audit.json"), code: 2, stderr: /^docs\/skills-code-kit\/tools\/context-audit\.json is not valid JSON/ },
   "tools/cycle-metrics.mjs": { args: ["--since", "not-a-date"], code: 2, stderr: /^cycle-metrics: / },
   "tools/doctor.mjs": { prepare: remove("tools/doctor.json"), code: 2, stderr: /^doctor: / },
   "tools/kit-update.mjs": { code: 0, stderr: /^$/ },

@@ -16,7 +16,7 @@
 // - a file is over its line budget ("budgets", HTML comments not counted);
 // - a CLAUDE.md does not import AGENTS.md ("@AGENTS.md").
 //
-// Usage: node tools/rules-check.mjs     Exit 1 when something fails, 2 when it
+// Usage: node docs/skills-code-kit/tools/rules-check.mjs     Exit 1 when something fails, 2 when it
 // cannot run (rules-check.json missing or broken).
 // No dependencies beyond Node.js 20.
 
@@ -25,7 +25,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptFile = fileURLToPath(import.meta.url);
-const projectDirectory = path.resolve(path.dirname(scriptFile), "..");
+const // The kit is installed in docs/skills-code-kit/, so the project is three folders up.
+projectDirectory = path.resolve(path.dirname(scriptFile), "../../..");
 const skipped = new Set(["node_modules", ".git", "dist", "build", "vendor", "coverage", ".next"]);
 
 export function findContextFiles(root, names = ["AGENTS.md", "CLAUDE.md"]) {

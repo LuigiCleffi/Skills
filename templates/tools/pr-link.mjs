@@ -7,8 +7,8 @@
 // Gitea/Forgejo, cloud or self-hosted, is handled the same way.
 //
 // Usage:
-//   node tools/pr-link.mjs <link>          # a plain report
-//   node tools/pr-link.mjs <link> --json   # machine-readable
+//   node docs/skills-code-kit/tools/pr-link.mjs <link>          # a plain report
+//   node docs/skills-code-kit/tools/pr-link.mjs <link> --json   # machine-readable
 // Exit 0 when the link is a pull request link, 1 when it is not one, 2 when it
 // cannot run (no link given).
 //
@@ -21,7 +21,8 @@ import { fileURLToPath } from "node:url";
 
 const scriptFile = fileURLToPath(import.meta.url);
 // Installed at <project>/tools/pr-link.mjs.
-const projectDirectory = path.resolve(path.dirname(scriptFile), "..");
+const // The kit is installed in docs/skills-code-kit/, so the project is three folders up.
+projectDirectory = path.resolve(path.dirname(scriptFile), "../../..");
 
 const shellQuote = (text) => (/^[\w@%+=:,./-]+$/.test(text) ? text : `'${text.replaceAll("'", "'\\''")}'`);
 
@@ -207,7 +208,7 @@ function main() {
   const args = process.argv.slice(2);
   const json = args.includes("--json");
   const link = args.find((arg) => arg !== "--json");
-  if (!link) throw new Error("give a pull request link, for example: node tools/pr-link.mjs https://github.com/owner/repo/pull/42");
+  if (!link) throw new Error("give a pull request link, for example: node docs/skills-code-kit/tools/pr-link.mjs https://github.com/owner/repo/pull/42");
 
   const parsed = parseLink(link);
   if (!parsed) {

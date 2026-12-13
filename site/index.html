@@ -287,7 +287,7 @@ npx skills add LuigiCleffi/Skills --skill tdd-green-bar-patterns</code></pre>
         </div>
       </div>
       <h3>Automate the whole run</h3>
-      <p>To have the agent walk the pipeline for you, install <code>harness</code> and type <code>/kit-run add a refund button to the order page</code>, or ask in plain words: <span class="prompt">"Run the harness for: add a refund button to the order page."</span> It classifies the change as a feature, fix, or chore, runs only the stages that kind needs, stops whenever a question is yours to answer, and records each stage in <code>docs/harness/</code>. At any point, type <code>/kit-next</code>, ask <span class="prompt">"Where are we in the pipeline?"</span>, or run <code>node harness/gate.mjs status</code> to see what is done and what is next.</p>
+      <p>To have the agent walk the pipeline for you, install <code>harness</code> and type <code>/kit-run add a refund button to the order page</code>, or ask in plain words: <span class="prompt">"Run the harness for: add a refund button to the order page."</span> It classifies the change as a feature, fix, or chore, runs only the stages that kind needs, stops whenever a question is yours to answer, and records each stage in <code>docs/harness/</code>. At any point, type <code>/kit-next</code>, ask <span class="prompt">"Where are we in the pipeline?"</span>, or run <code>node docs/skills-code-kit/harness/gate.mjs status</code> to see what is done and what is next.</p>
       <h3>The <code>/kit-*</code> commands</h3>
       <p>For Claude Code and OpenCode, the installer adds one slash command per installed stage. Each runs its stage and ends by telling you the next command to type, so after <code>/kit-plan</code> you are told to run <code>/kit-research</code> when the domain needs it, or else <code>/kit-spec</code>.</p>
       <div class="table-wrap"><table>
@@ -331,9 +331,9 @@ npx skills add LuigiCleffi/Skills --skill tdd-green-bar-patterns</code></pre>
       </table></div>
       <p><b>Triggers add depth.</b> When a change touches a schema, permissions, a public contract, concurrency, a new entity, or several modules, the run adds the domain model and a task list. A one-line copy change stays light.</p>
       <p><b>The gate.</b> <code>harness/gate.mjs</code> runs as a Claude Code hook before each edit, and from the command line for any tool or CI. While pre-code stages are pending, editing production code or tests gets a warning by default, or is refused if your team chooses <code>"enforce": "block"</code>.</p>
-<pre><code>node harness/gate.mjs status                 # the active run and what is pending
-node harness/gate.mjs validate spec &lt;file&gt;   # check one stage's record
-node harness/gate.mjs scope --base origin/main   # modules touched that no record claims</code></pre>
+<pre><code>node docs/skills-code-kit/harness/gate.mjs status                 # the active run and what is pending
+node docs/skills-code-kit/harness/gate.mjs validate spec &lt;file&gt;   # check one stage's record
+node docs/skills-code-kit/harness/gate.mjs scope --base origin/main   # modules touched that no record claims</code></pre>
     </section>
 
     <section id="prompts">
@@ -372,9 +372,9 @@ node harness/gate.mjs scope --base origin/main   # modules touched that no recor
       <h3>Turn repeated mistakes into rules</h3>
       <p>The generated <code>AGENTS.md</code> starts an empty <b>Project Rules</b> table. When a review catches the same mistake twice, add a row with an ID, where it applies, and what enforces it. Docs then link to the ID instead of restating the rule.</p>
       <h3>Tune the harness to your repository</h3>
-      <p>Edit <code>harness/config.json</code> to set which paths are guarded, which triggers apply, and how each record is checked. Start in <code>warn</code>. Switch to <code>block</code> only when the team agrees, because a gate that blocks recoverable mistakes tends to get turned off.</p>
+      <p>Edit <code>docs/skills-code-kit/harness/config.json</code> to set which paths are guarded, which triggers apply, and how each record is checked. Start in <code>warn</code>. Switch to <code>block</code> only when the team agrees, because a gate that blocks recoverable mistakes tends to get turned off.</p>
       <h3>Watch what loads before the first prompt</h3>
-      <p><code>node tools/context-audit.mjs</code> shows what each agent tool loads at session start, largest first, against a token budget. Keep <code>AGENTS.md</code> a routing table, not a manual.</p>
+      <p><code>node docs/skills-code-kit/tools/context-audit.mjs</code> shows what each agent tool loads at session start, largest first, against a token budget. Keep <code>AGENTS.md</code> a routing table, not a manual.</p>
       <div class="callout warn"><p>The gate guards against skipping stages by accident. It is not a security boundary. For damage that cannot be undone, such as leaked secrets, destructive commands, or hand-edited migrations, install <code>guards</code>.</p></div>
     </section>
 
@@ -457,7 +457,7 @@ npx skills-code-kit verify      # what was edited, deleted, or is outdated since
       <details><summary>Which AI tools does it work with?</summary><p>Any tool that reads <code>AGENTS.md</code>, including Claude Code, Codex, OpenCode, and Cursor. The hooks (gate, guards, checks) are Claude Code hooks, and their scripts also run from the command line, a git hook, or CI. Any MCP client can use the optional server.</p></details>
       <details><summary>Does it send my code anywhere?</summary><p>No. The installer copies Markdown and Node.js scripts into your project. The update notice only checks the npm registry for a newer version, and never downloads anything.</p></details>
       <details><summary>Is this too much process for a small change?</summary><p>No. A fix or chore runs only a few stages, and a feature with no triggers skips the domain model and task list. Questions and documentation-only changes need no run at all.</p></details>
-      <details><summary>Can I turn the gate off?</summary><p>Yes. Set <code>"enforce": "off"</code> in <code>harness/config.json</code>, or <code>HARNESS_GATE=off</code> for one shell. The agent is told never to do this on its own.</p></details>
+      <details><summary>Can I turn the gate off?</summary><p>Yes. Set <code>"enforce": "off"</code> in <code>docs/skills-code-kit/harness/config.json</code>, or <code>HARNESS_GATE=off</code> for one shell. The agent is told never to do this on its own.</p></details>
       <details><summary>The library examples are in Python or Java. Will my TypeScript project get Python code?</summary><p>No. The installer detects your project's languages from its build files (TypeScript, JavaScript, Java, Kotlin, C#, Go, Python, Ruby, Rust, and more, per module in a monorepo) and lists them under <b>Project Languages</b> in <code>AGENTS.md</code>. The libraries keep each book's examples in the book's language, with the language named on every code block, and agents translate them into your language and its idioms instead of copying them. With nothing detected, the agent asks you, and the architecture stage records the choice.</p></details>
       <details><summary>Will it choose my framework for me?</summary><p>No. The architecture stage recommends, explains the trade-offs, and records <em>your</em> choice. A recommendation nobody confirmed is not a decision.</p></details>
       <details><summary>Where is the source?</summary><p>On <a href="https://github.com/LuigiCleffi/Skills">GitHub</a>, with the full reference in the <a href="https://github.com/LuigiCleffi/Skills#readme">README</a> and releases on <a href="https://www.npmjs.com/package/skills-code-kit">npm</a>.</p></details>

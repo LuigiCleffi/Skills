@@ -8,7 +8,7 @@ For a new screen, a redesign, or a problem the team has not solved before. Skip 
 
 1. Turn the job into one or two concrete questions ("how do people compare three plans on a phone?", "where does a filter panel go on a dense table?").
 2. Look first at what the product already has: screens doing a similar job, and screenshots or references the user supplied, which outrank anything else.
-3. When that does not answer the question, inspect a few public pages of products that solve the same problem, in the browser pane, and write a short note per example in `docs/design/references/`: what it is, the lesson, and what not to copy. One strong example is enough.
+3. When that does not answer the question, inspect a few public pages of products that solve the same problem, in the browser pane, and write a short note per example in `docs/design-system/references/`: what it is, the lesson, and what not to copy. One strong example is enough.
 4. Turn the lessons into a checkable list for the screen ("the plan price and its period are read together", "filters stay visible while the table scrolls").
 
 Borrow patterns, never another product's branding, imagery, or copy. Say which parts came from an observed example and which are your own judgment, and never claim to have looked at a page you did not open.

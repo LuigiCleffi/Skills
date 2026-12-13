@@ -61,7 +61,7 @@ In the added lines of the diff, look for colors, font sizes, spacing, and radii 
 
 ### 5b. The project's rules
 
-When `docs/design/RULES.md` exists, run its verification (`V`) and scan its defect list (`DONT`) against every screen in the diff, and cite the rule ID in each finding. A defect no rule covers goes to `actions/design-rules.md` as a new `DONT` entry.
+When `docs/design-system/RULES.md` exists, run its verification (`V`) and scan its defect list (`DONT`) against every screen in the diff, and cite the rule ID in each finding. A defect no rule covers goes to `actions/design-rules.md` as a new `DONT` entry.
 
 ### 6. Report
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { cleanUp, importFrom, makeProject, run, templateDirectory, write } from "./helpers.mjs";
+import { cleanUp, importFrom, makeProject, run, templateDirectory, write, kitPath } from "./helpers.mjs";
 
 after(cleanUp);
 
@@ -372,7 +372,7 @@ describe("tasks, coverage, and the board", () => {
     const first = run(project, "harness/gate.mjs", ["brief"], prompt);
     const context = JSON.parse(first.stdout).hookSpecificOutput.additionalContext;
     assert.match(context, /mode fix/);
-    assert.match(context, /Next stage: knowledge-gate, following actions\/knowledge\.md/);
+    assert.match(context, /Next stage: knowledge-gate, following docs\/skills-code-kit\/actions\/knowledge\.md/);
     assert.match(context, /Effort: routine/);
     assert.doesNotMatch(context, /Context: start this stage/);
     assert.match(context, /Tasks: 1\/3 done; can start: TASK-02/);
@@ -392,7 +392,7 @@ describe("tasks, coverage, and the board", () => {
   it("reminds what governs a path before it is edited", () => {
     const project = makeProject(["harness"]);
     write(project, "docs/knowledge/README.md", "| About… | Keywords | Paths | Read |\n|---|---|---|---|\n| Refunds | refund | `src/billing/**` | [BR-0003](rules/BR-0003.md) |\n");
-    write(project, "harness/config.json", JSON.stringify({ ...JSON.parse(readFileSync(path.join(project, "harness/config.json"), "utf8")), enforce: "warn" }));
+    write(project, "harness/config.json", JSON.stringify({ ...JSON.parse(readFileSync(path.join(project, kitPath("harness/config.json")), "utf8")), enforce: "warn" }));
     const edit = (file) => JSON.stringify({ session_id: `s-${Math.random()}`, tool_name: "Edit", tool_input: { file_path: path.join(project, file) } });
     const reminded = run(project, "harness/gate.mjs", [], edit("docs/billing-notes.md"));
     assert.equal(reminded.stdout, "");
@@ -414,10 +414,10 @@ describe("tasks, coverage, and the board", () => {
 describe("design rules territory", () => {
   it("reminds which rule groups govern a screen file", async () => {
     const project = makeProject(["harness"]);
-    write(project, "docs/design/RULES.md", readFileSync(path.join(templateDirectory, "docs/design/RULES.md"), "utf8"));
+    write(project, "docs/design-system/RULES.md", readFileSync(path.join(templateDirectory, "docs/design-system/RULES.md"), "utf8"));
     const gate = await importFrom(project, "harness/gate.mjs");
     assert.deepEqual(gate.territoryFor("src/orders/List.tsx"), [
-      "src/orders/List.tsx is governed by docs/design/RULES.md: read L, K, V, DONT before writing here.",
+      "src/orders/List.tsx is governed by docs/design-system/RULES.md: read L, K, V, DONT before writing here.",
     ]);
     assert.deepEqual(gate.territoryFor("server/api.go"), []);
   });

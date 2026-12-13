@@ -8,9 +8,9 @@
 // folder, narrowed by its "Applies to" globs when the row has them.
 //
 // Usage:
-//   node tools/review-context.mjs <fixed-point>   # files in git diff <fixed-point>...HEAD
-//   node tools/review-context.mjs --worktree      # uncommitted and untracked files
-//   node tools/review-context.mjs --files a b c   # these files
+//   node docs/skills-code-kit/tools/review-context.mjs <fixed-point>   # files in git diff <fixed-point>...HEAD
+//   node docs/skills-code-kit/tools/review-context.mjs --worktree      # uncommitted and untracked files
+//   node docs/skills-code-kit/tools/review-context.mjs --files a b c   # these files
 //   add --json for machine-readable output
 // Exit 0 with the list, 2 when it cannot run (no fixed point, outside git).
 //
@@ -23,7 +23,8 @@ import { fileURLToPath } from "node:url";
 
 const scriptFile = fileURLToPath(import.meta.url);
 // Installed at <project>/tools/review-context.mjs.
-export const projectDirectory = path.resolve(path.dirname(scriptFile), "..");
+export const // The kit is installed in docs/skills-code-kit/, so the project is three folders up.
+projectDirectory = path.resolve(path.dirname(scriptFile), "../../..");
 
 const skippedFolders = new Set(["node_modules", ".git", "dist", "build", "vendor", "coverage", ".next"]);
 // "Enforced by" values that mean a machine already refuses the breach.

@@ -5,13 +5,13 @@
 // counts as done. See actions/harness.md. No dependencies beyond Node.js 20.
 //
 // Usage:
-//   node harness/gate.mjs                     # Claude Code PreToolUse hook (reads JSON on stdin)
-//   node harness/gate.mjs status              # print the active run and what is pending
-//   node harness/gate.mjs check [paths...]    # report guarded paths changed before the run is ready
+//   node docs/skills-code-kit/harness/gate.mjs                     # Claude Code PreToolUse hook (reads JSON on stdin)
+//   node docs/skills-code-kit/harness/gate.mjs status              # print the active run and what is pending
+//   node docs/skills-code-kit/harness/gate.mjs check [paths...]    # report guarded paths changed before the run is ready
 //                                             # (default paths: files staged in git)
-//   node harness/gate.mjs validate <stage> <record>
+//   node docs/skills-code-kit/harness/gate.mjs validate <stage> <record>
 //                                             # check one record against harness/config.json "records"
-//   node harness/gate.mjs escapes             # escaped defects per month, from the run records
+//   node docs/skills-code-kit/harness/gate.mjs escapes             # escaped defects per month, from the run records
 //
 // "enforce" in harness/config.json decides what a problem does:
 //   "warn"  (default) the hook tells the agent and the user what is pending and lets the edit through;
@@ -47,7 +47,8 @@ const BLOCKED = 2; // Exit code Claude Code treats as "block this tool call".
 const gateFile = fileURLToPath(import.meta.url);
 const gateDirectory = path.dirname(gateFile);
 // The gate is installed at <project>/harness/gate.mjs.
-export const projectDirectory = path.resolve(gateDirectory, "..");
+export const // The kit is installed in docs/skills-code-kit/, so the project is three folders up.
+projectDirectory = path.resolve(gateDirectory, "../../..");
 
 // Template placeholders that mean a record was never filled in.
 const placeholders = ["[FEATURE NAME]", "[NOT STARTED]"];
@@ -343,7 +344,7 @@ export function evaluateRun(config, touched = []) {
     return { ready: false, summary: `Cannot read ${config.state}.`, problems: [error.message] };
   }
   if (!state) {
-    return { ready: false, summary: "No active harness run.", problems: ["open a run with actions/harness.md"] };
+    return { ready: false, summary: "No active harness run.", problems: ["open a run with docs/skills-code-kit/actions/harness.md"] };
   }
 
   const declared = Array.isArray(state.triggers) ? state.triggers : [];
@@ -391,8 +392,8 @@ function problemMessage(files, run, level) {
     run.summary,
     ...run.problems.map((problem) => `  - ${problem}`),
     level === "block"
-      ? "Settle the pre-code stages by following actions/harness.md, then retry."
-      : "Settle these by following actions/harness.md before going further, or tell the user why this edit cannot wait.",
+      ? "Settle the pre-code stages by following docs/skills-code-kit/actions/harness.md, then retry."
+      : "Settle these by following docs/skills-code-kit/actions/harness.md before going further, or tell the user why this edit cannot wait.",
     "Do not edit docs/harness/active.json to get past the gate; ask the user if the gate is wrong.",
   ].join("\n");
 }
@@ -821,22 +822,22 @@ function runBoard(config, args) {
 
 const stageWorkflows = {
   plan: "ProductDefinition/plan.md",
-  research: "actions/research.md",
+  research: "docs/skills-code-kit/actions/research.md",
   spec: "ProductDefinition/specs/spec-definition.md",
   "spec-checklist": "ProductDefinition/specs/spec-checklist.md",
-  reproduce: "actions/tdd.md",
-  strategy: "actions/strategy.md",
-  architecture: "actions/architecture.md",
-  ddd: "actions/ddd.md",
-  bdd: "actions/bdd.md",
-  uiux: "actions/uiux.md",
-  "knowledge-gate": "actions/knowledge.md",
-  "adr-gate": "actions/adr.md",
-  tasks: "actions/dev.md (Plan the tasks)",
-  dev: "actions/dev.md",
-  review: "actions/review.md",
-  qa: "actions/qa.md",
-  "code-review": "actions/code-review.md",
+  reproduce: "docs/skills-code-kit/actions/tdd.md",
+  strategy: "docs/skills-code-kit/actions/strategy.md",
+  architecture: "docs/skills-code-kit/actions/architecture.md",
+  ddd: "docs/skills-code-kit/actions/ddd.md",
+  bdd: "docs/skills-code-kit/actions/bdd.md",
+  uiux: "docs/skills-code-kit/actions/uiux.md",
+  "knowledge-gate": "docs/skills-code-kit/actions/knowledge.md",
+  "adr-gate": "docs/skills-code-kit/actions/adr.md",
+  tasks: "docs/skills-code-kit/actions/dev.md (Plan the tasks)",
+  dev: "docs/skills-code-kit/actions/dev.md",
+  review: "docs/skills-code-kit/actions/review.md",
+  qa: "docs/skills-code-kit/actions/qa.md",
+  "code-review": "docs/skills-code-kit/actions/code-review.md",
 };
 
 // What the agent needs before it acts on a prompt: the run, the next stage
@@ -849,10 +850,10 @@ export function briefOf(config) {
   const next = stages.find((stage) => stageProblem(stage, state.stages?.[stage], state.records?.[stage], config) !== null);
   const lines = [`Harness run ${state.run ?? "(no run record)"}: mode ${state.mode}${declared.length ? `, triggers ${declared.join(", ")}` : ""}.`];
   if (next) {
-    lines.push(`Next stage: ${next}, following ${stageWorkflows[next] ?? `actions/${next}.md`}. Skipping it loses what that stage checks; record it done or "skipped: <reason>".`);
+    lines.push(`Next stage: ${next}, following ${stageWorkflows[next] ?? `docs/skills-code-kit/actions/${next}.md`}. Skipping it loses what that stage checks; record it done or "skipped: <reason>".`);
     lines.push(...contextHints(config, next));
   } else {
-    lines.push("Every stage is settled; close the run with its result (actions/finish.md after the merge).");
+    lines.push("Every stage is settled; close the run with its result (docs/skills-code-kit/actions/finish.md after the merge).");
   }
   const tasks = state.records?.tasks ? readRecordText(state.records.tasks) : null;
   if (tasks) {
@@ -910,7 +911,7 @@ function runBrief(config) {
 
 // The rows of the knowledge and ADR gates whose "Paths" match a file: before
 // writing there, the agent reads what the row points to.
-export function territoryFor(relative, gates = ["docs/knowledge/README.md", "docs/adr/README.md", "docs/design/RULES.md"]) {
+export function territoryFor(relative, gates = ["docs/knowledge/README.md", "docs/adr/README.md", "docs/design-system/RULES.md"]) {
   const reminders = [];
   for (const gate of gates) {
     const text = readRecordText(gate);
@@ -960,7 +961,7 @@ function runIssueHook(config) {
   }
   const problems = issueProblems(config, input.tool_name, input.tool_input);
   if (problems.length === 0) return 0;
-  const message = `The issue does not follow the project's format (harness/config.json records.issue):\n${problems.map((problem) => `  - ${problem}`).join("\n")}\nFix the body before saving, or save it and fix it next.`;
+  const message = `The issue does not follow the project's format (docs/skills-code-kit/harness/config.json records.issue):\n${problems.map((problem) => `  - ${problem}`).join("\n")}\nFix the body before saving, or save it and fix it next.`;
   console.log(JSON.stringify({
     systemMessage: `Issue format: ${problems.length} problem(s).`,
     hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: message },
@@ -983,7 +984,7 @@ function runCheck(config, level, paths) {
 
 function runValidate(config, [stage, record]) {
   if (!stage || !record) {
-    console.error("Usage: node harness/gate.mjs validate <stage> <record>");
+    console.error("Usage: node docs/skills-code-kit/harness/gate.mjs validate <stage> <record>");
     return 1;
   }
   const problems = recordProblems(config, stage, record);

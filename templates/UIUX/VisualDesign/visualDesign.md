@@ -57,7 +57,7 @@ A small fix or a change that reuses an existing pattern with new content needs n
 
 ## Precedence
 
-The order is: the user's request and the project's own conventions, then the approved specification and `UIUXDecisions.md`, then `docs/design/RULES.md` when it exists, then this skill. Inside that order:
+The order is: the user's request and the project's own conventions, then the approved specification and `UIUXDecisions.md`, then `docs/design-system/RULES.md` when it exists, then this skill. Inside that order:
 
 - **The user approves a new direction.** For a new screen or a redesign, recommend one visual direction with its trade-off, ask the user, and record the answer in `UIUXDecisions.md` with its source. Inside a `uiux` run, do not stop for it: record the direction as *proposed*, make the target on it, and put the approval among the open questions the run asks together at the end. Polish inside an established visual system needs no confirmation.
 - **A mockup is a picture of intent.** The build is still assembled from the component inventory (`../../actions/uiux.md`, step 2). A part of the mockup no component covers becomes a candidate component for design review, not a one-off. Never a screenshot used as a background.

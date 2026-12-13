@@ -16,7 +16,7 @@
 //   two series are closer than "failDeltaECvd". Between that and
 //   "minDeltaECvd" it warns: pair those series with a pattern or a label.
 //
-// Usage: node tools/palette-check.mjs     Exit 1 on a failure, 2 when it cannot
+// Usage: node docs/skills-code-kit/tools/palette-check.mjs     Exit 1 on a failure, 2 when it cannot
 // run (palette.json or a CSS file missing or broken).
 // No dependencies beyond Node.js 20.
 
@@ -25,7 +25,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptFile = fileURLToPath(import.meta.url);
-const projectDirectory = path.resolve(path.dirname(scriptFile), "..");
+const // The kit is installed in docs/skills-code-kit/, so the project is three folders up.
+projectDirectory = path.resolve(path.dirname(scriptFile), "../../..");
 
 // The custom properties each selector sets, from the innermost CSS blocks.
 export function readVariables(css) {

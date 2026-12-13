@@ -11,6 +11,7 @@ import { healthLines, kitHealth, type HealthCheck } from "./doctor.js";
 import { checksHookCommand, guardsHookCommand, harnessHookCommand } from "./hooks.js";
 import { lockFile, readLock, rawHash, type Lock } from "./lock.js";
 import { detectProfile, extractBlock, readStoredProfile, type Fact } from "./profile.js";
+import { kitPath } from "./paths.js";
 
 type BlockStatus = "matches" | "edited" | "missing" | "unknown";
 type GateStatus = "not installed" | "installed, not wired into Claude Code" | "on";
@@ -24,7 +25,7 @@ export type AuditReport = {
 };
 
 const settingsFile = ".claude/settings.json";
-const contextTool = "tools/context-audit.mjs";
+const contextTool = kitPath("tools/context-audit.mjs");
 const factKey = (fact: Fact) => `${fact.category}|${fact.name}|${fact.folder}`;
 const isFact = (value: unknown): value is Fact => {
   const fact = value as Partial<Fact> | null;
@@ -105,15 +106,15 @@ const gateSpecs: GateSpec[] = [
     name: "harness",
     group: "harness",
     hook: harnessHookCommand,
-    configFile: "harness/config.json",
-    wiredFix: "npx skills-code-kit update --harness warn (or run `node harness/gate.mjs check` from a git hook or CI)",
+    configFile: kitPath("harness/config.json"),
+    wiredFix: "npx skills-code-kit update --harness warn (or run `node docs/skills-code-kit/harness/gate.mjs check` from a git hook or CI)",
     configure: (config) => ({ configuration: { enforce: typeof config.enforce === "string" ? config.enforce : "not set" }, todo: [] }),
   },
   {
     name: "guards",
     group: "guards",
     hook: guardsHookCommand,
-    configFile: "guards/config.json",
+    configFile: kitPath("guards/config.json"),
     wiredFix: "npx skills-code-kit update --guards",
     configure: (config) => {
       const production = (config.production ?? {}) as Record<string, unknown>;
@@ -135,7 +136,7 @@ const gateSpecs: GateSpec[] = [
     name: "checks",
     group: "checks",
     hook: checksHookCommand,
-    configFile: "checks/config.json",
+    configFile: kitPath("checks/config.json"),
     wiredFix: "npx skills-code-kit update --checks",
     configure: (config) => {
       const commands = chosenCommands(config);

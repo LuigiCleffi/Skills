@@ -13,14 +13,14 @@
 // from opening a pull request it would see go red.
 //
 // Usage:
-//   node checks/checks.mjs [--base origin/main]   run what the diff reaches; stamp HEAD when green
-//   node checks/checks.mjs --waive "reason"       stamp HEAD without running; repeat the reason in the PR
-//   node checks/checks.mjs status                 say whether HEAD is stamped
-//   node checks/checks.mjs hook                   PreToolUse hook (reads the hook JSON; exit 2 refuses)
-//   node checks/checks.mjs pre-push               git pre-push hook: reads git's ref lines on stdin
+//   node docs/skills-code-kit/checks/checks.mjs [--base origin/main]   run what the diff reaches; stamp HEAD when green
+//   node docs/skills-code-kit/checks/checks.mjs --waive "reason"       stamp HEAD without running; repeat the reason in the PR
+//   node docs/skills-code-kit/checks/checks.mjs status                 say whether HEAD is stamped
+//   node docs/skills-code-kit/checks/checks.mjs hook                   PreToolUse hook (reads the hook JSON; exit 2 refuses)
+//   node docs/skills-code-kit/checks/checks.mjs pre-push               git pre-push hook: reads git's ref lines on stdin
 //
 // As a git pre-push hook (.git/hooks/pre-push or .husky/pre-push):
-//   node checks/checks.mjs pre-push
+//   node docs/skills-code-kit/checks/checks.mjs pre-push
 // It checks each commit being pushed to a branch, not HEAD, and does nothing
 // for a commit already stamped against the same base. No dependencies beyond
 // Node.js 20.
@@ -36,7 +36,8 @@ import { fileURLToPath } from "node:url";
 const REFUSED = 2;
 const checksFile = fileURLToPath(import.meta.url);
 const checksDirectory = path.dirname(checksFile);
-export const projectDirectory = path.resolve(checksDirectory, "..");
+export const // The kit is installed in docs/skills-code-kit/, so the project is three folders up.
+projectDirectory = path.resolve(checksDirectory, "../../..");
 
 export function loadConfig() {
   return JSON.parse(readFileSync(path.join(checksDirectory, "config.json"), "utf8"));
@@ -134,7 +135,7 @@ function currentBaseSha(sha, base, cwd = projectDirectory) {
 
 function configuredBase(cwd = projectDirectory) {
   try {
-    return JSON.parse(readFileSync(path.join(cwd, "checks", "config.json"), "utf8")).base ?? "origin/main";
+    return JSON.parse(readFileSync(path.join(cwd, "docs", "skills-code-kit", "checks", "config.json"), "utf8")).base ?? "origin/main";
   } catch {
     return loadConfig().base ?? "origin/main";
   }
@@ -225,8 +226,8 @@ export function hookProblem(input) {
     : `the checks have not passed on commit ${sha.slice(0, 9)}`;
   return (
     `Checks: ${why}; the pull request does not open. ` +
-    "Run `node checks/checks.mjs` and fix what fails. If the checks do not apply, " +
-    '`node checks/checks.mjs --waive "<reason>"` and repeat the reason in the pull request body.'
+    "Run `node docs/skills-code-kit/checks/checks.mjs` and fix what fails. If the checks do not apply, " +
+    '`node docs/skills-code-kit/checks/checks.mjs --waive "<reason>"` and repeat the reason in the pull request body.'
   );
 }
 
@@ -272,11 +273,11 @@ function runStatus() {
   const sha = git(["rev-parse", "HEAD"]);
   const stamp = readStamp(sha);
   if (!stamp) {
-    console.log(`${sha.slice(0, 9)}: not stamped. Run node checks/checks.mjs.`);
+    console.log(`${sha.slice(0, 9)}: not stamped. Run node docs/skills-code-kit/checks/checks.mjs.`);
     return 1;
   }
   if (!stampStands(stamp, currentBaseSha(sha, stamp.base ?? configuredBase()))) {
-    console.log(`${sha.slice(0, 9)}: stamped against an older ${stamp.base}; the base moved, so run node checks/checks.mjs again.`);
+    console.log(`${sha.slice(0, 9)}: stamped against an older ${stamp.base}; the base moved, so run node docs/skills-code-kit/checks/checks.mjs again.`);
     return 1;
   }
   console.log(
@@ -318,7 +319,7 @@ function checkCommit(config, sha, base) {
   }
 
   if (git(["rev-parse", "HEAD"]) !== sha) {
-    console.error(`checks: ${sha.slice(0, 9)} is not the checked-out commit, and the checks run on the working tree. Check it out and run node checks/checks.mjs, then push again.`);
+    console.error(`checks: ${sha.slice(0, 9)} is not the checked-out commit, and the checks run on the working tree. Check it out and run node docs/skills-code-kit/checks/checks.mjs, then push again.`);
     return 1;
   }
 

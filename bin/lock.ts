@@ -1,4 +1,4 @@
-// The install lock: .skills-code-kit/lock.json records the sha256 of every
+// The install lock: docs/skills-code-kit/lock.json records the sha256 of every
 // file the installer wrote. With it, a rerun updates the files nobody changed
 // without asking, asks only about the files someone edited, and
 // `skills-code-kit verify` reports installed files that changed since.
@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export const lockFile = ".skills-code-kit/lock.json";
+export const lockFile = "docs/skills-code-kit/lock.json";
 
 // groups: the instruction groups installed so far, so a rerun with fewer
 // groups keeps the others in AGENTS.md. Locks written before 1.3.1 lack it.
@@ -75,11 +75,11 @@ export function classify(current: string | null, locked: string | undefined, inc
 
 export type VerifyReport = { missing: string[]; modified: string[]; outdated: string[]; checked: number };
 
-// Compares the project with its lock and, where a template exists, with the
-// templates of the running package version.
+// Compares the project with its lock and, where a template exists, with what
+// the running package version would install there.
 export async function verifyProject(
   projectDirectory: string,
-  templateDirectory: string,
+  installedTemplate: (file: string) => Promise<Buffer | null>,
 ): Promise<VerifyReport | null> {
   const lock = await readLock(projectDirectory);
   if (!lock) return null;
@@ -94,8 +94,8 @@ export async function verifyProject(
       continue;
     }
     if (current !== locked) report.modified.push(file);
-    const template = await hashFile(path.join(templateDirectory, file));
-    if (template !== null && template !== locked) report.outdated.push(file);
+    const template = await installedTemplate(file);
+    if (template !== null && hashContent(template) !== locked) report.outdated.push(file);
   }
 
   return report;

@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 import { classify, hashContent, verifyProject, writeLock } from "../dist/lock.js";
@@ -29,7 +30,7 @@ describe("install lock", () => {
       version: "1.0.0",
       files: { "a.md": hashContent("original"), "b.md": hashContent("same"), "c.md": hashContent("gone") },
     });
-    assert.deepEqual(await verifyProject(project, templates), {
+    assert.deepEqual(await verifyProject(project, (file) => readFile(path.join(templates, file)).catch(() => null)), {
       checked: 3,
       missing: ["c.md"],
       modified: ["a.md"],
@@ -38,7 +39,7 @@ describe("install lock", () => {
   });
 
   it("returns null without a lock", async () => {
-    assert.equal(await verifyProject(makeProject(), makeProject()), null);
+    assert.equal(await verifyProject(makeProject(), async () => null), null);
   });
 });
 

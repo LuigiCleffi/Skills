@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { lstatSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { cleanUp, git, importFrom, makeProject, run, write } from "./helpers.mjs";
+import { cleanUp, git, importFrom, makeProject, run, write, kitPath } from "./helpers.mjs";
 
 after(cleanUp);
 
@@ -62,7 +62,7 @@ describe("worktree provisioning", () => {
     write(project, ".env.local", "TOKEN=dev\n");
     write(project, "config/db.local.json", "{}");
     write(project, "node_modules/x/index.js", "");
-    writeFileSync(path.join(project, "tools/worktree.json"), JSON.stringify({ ports: { PORT: 3000 }, include: ".worktreeinclude", linkDependencies: ["node_modules"] }));
+    writeFileSync(path.join(project, kitPath("tools/worktree.json")), JSON.stringify({ ports: { PORT: 3000 }, include: ".worktreeinclude", linkDependencies: ["node_modules"] }));
     git(project, "init", "-q", "-b", "main");
     git(project, "add", "-A");
     git(project, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "start");
@@ -96,7 +96,7 @@ describe("orphaned slots", () => {
     assert.equal(slots.cleanupCommand("dropdb --if-exists {DATABASE_NAME}", { DATABASE_NAME: "app_wt1" }), "dropdb --if-exists app_wt1");
 
     const project = makeProject(["tools"]);
-    writeFileSync(path.join(project, "tools/worktree.json"), JSON.stringify({ ...config, cleanup: "echo dropped {DATABASE_NAME} >> cleaned.txt" }));
+    writeFileSync(path.join(project, kitPath("tools/worktree.json")), JSON.stringify({ ...config, cleanup: "echo dropped {DATABASE_NAME} >> cleaned.txt" }));
     git(project, "init", "-q", "-b", "main");
     git(project, "add", "-A");
     git(project, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "start");

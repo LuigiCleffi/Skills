@@ -11,8 +11,8 @@
 // - It asks npm at most once every 8 hours per project (a cache in the
 //   system's temporary folder).
 //
-// Usage: node tools/kit-update.mjs           (SessionStart hook; prints JSON for the agent)
-//        node tools/kit-update.mjs --check   (prints a line for a person; ignores the cache)
+// Usage: node docs/skills-code-kit/tools/kit-update.mjs           (SessionStart hook; prints JSON for the agent)
+//        node docs/skills-code-kit/tools/kit-update.mjs --check   (prints a line for a person; ignores the cache)
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -22,7 +22,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptFile = fileURLToPath(import.meta.url);
-const projectDirectory = path.resolve(path.dirname(scriptFile), "..");
+const // The kit is installed in docs/skills-code-kit/, so the project is three folders up.
+projectDirectory = path.resolve(path.dirname(scriptFile), "../../..");
 const eightHours = 8 * 60 * 60 * 1000;
 
 // -1, 0, or 1, comparing dotted numeric versions; pre-release tags count as older.
@@ -46,7 +47,7 @@ export function updateMessage(installed, latest, groups = []) {
 }
 
 function readLock() {
-  return JSON.parse(readFileSync(path.join(projectDirectory, ".skills-code-kit", "lock.json"), "utf8"));
+  return JSON.parse(readFileSync(path.join(projectDirectory, "docs", "skills-code-kit", "lock.json"), "utf8"));
 }
 
 function cacheFile() {

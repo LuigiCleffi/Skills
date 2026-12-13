@@ -10,6 +10,7 @@ import { z } from "zod";
 import { consultGate, gateFiles } from "./gates.js";
 import { closeRun, declareTriggers, harnessStatus, openRun, setStage } from "./harnessRuns.js";
 import { captureRule } from "./rules.js";
+import { kitPath } from "./paths.js";
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -121,16 +122,16 @@ function registerHarnessTools(server: McpServer, project: string): void {
     {
       title: "Open a harness run",
       description:
-        "Open a run for a request that will change guarded code, following actions/harness.md. Creates docs/harness/runs/<date>-<slug>.md and docs/harness/active.json with every stage of the mode pending. Declare every trigger the change hits (from harness/config.json: schema, permission, public-contract, concurrency, new-entity, cross-module by default); a trigger adds the mode's deeper stages, and none keeps the run light.",
+        "Open a run for a request that will change guarded code, following docs/skills-code-kit/actions/harness.md. Creates docs/harness/runs/<date>-<slug>.md and docs/harness/active.json with every stage of the mode pending. Declare every trigger the change hits (from docs/skills-code-kit/harness/config.json: schema, permission, public-contract, concurrency, new-entity, cross-module by default); a trigger adds the mode's deeper stages, and none keeps the run light.",
       inputSchema: {
         request: z.string().describe("The request in one line"),
-        mode: z.string().describe("feature, fix, or chore (or a mode defined in harness/config.json)"),
+        mode: z.string().describe("feature, fix, or chore (or a mode defined in docs/skills-code-kit/harness/config.json)"),
         reason: z.string().describe("Why this mode"),
         slug: z.string().describe("Short kebab-case name for the run file"),
         triggers: z
           .array(z.string())
           .default([])
-          .describe("Triggers from harness/config.json the change hits; empty when none applies"),
+          .describe("Triggers from docs/skills-code-kit/harness/config.json the change hits; empty when none applies"),
         escapedFrom: z
           .string()
           .optional()
@@ -145,7 +146,7 @@ function registerHarnessTools(server: McpServer, project: string): void {
     {
       title: "Settle a harness stage",
       description:
-        "Record a stage of the active run as done (with the record it produced), skipped or n/a (with a reason), or back to pending. Refuses done when the record does not exist or fails its checks in harness/config.json \"records\" (required headings, \"Open Questions: None.\", no placeholders, word budget), and skipped without a reason. Mark a stage done only when its workflow's completion criteria are met.",
+        "Record a stage of the active run as done (with the record it produced), skipped or n/a (with a reason), or back to pending. Refuses done when the record does not exist or fails its checks in docs/skills-code-kit/harness/config.json \"records\" (required headings, \"Open Questions: None.\", no placeholders, word budget), and skipped without a reason. Mark a stage done only when its workflow's completion criteria are met.",
       inputSchema: {
         stage: z.string(),
         status: z.enum(["pending", "done", "skipped", "n/a"]),
@@ -163,7 +164,7 @@ function registerHarnessTools(server: McpServer, project: string): void {
       description:
         "Declare triggers found after the run opened (a migration turned out to be needed, a second module is touched). Their deeper stages join the run as pending, so guarded code waits for them again.",
       inputSchema: {
-        triggers: z.array(z.string()).min(1).describe("Triggers from harness/config.json"),
+        triggers: z.array(z.string()).min(1).describe("Triggers from docs/skills-code-kit/harness/config.json"),
         evidence: z.string().describe("What showed the trigger applies, e.g. \"needs a new column on orders\""),
       },
     },
@@ -189,14 +190,14 @@ function registerHarnessTools(server: McpServer, project: string): void {
   );
 }
 
-// One prompt per installed workflow in actions/, so any client can start it.
+// One prompt per installed workflow in docs/skills-code-kit/actions/, so any client can start it.
 async function registerWorkflowPrompts(server: McpServer, project: string): Promise<void> {
-  const actionsDirectory = path.join(project, "actions");
+  const actionsDirectory = path.join(project, kitPath("actions"));
   const files = await readdir(actionsDirectory).catch(() => [] as string[]);
 
   for (const file of files.filter((name) => name.endsWith(".md")).sort()) {
     const name = path.basename(file, ".md");
-    const relative = `actions/${file}`;
+    const relative = kitPath(`actions/${file}`);
     const document = await readFile(path.join(actionsDirectory, file), "utf8");
 
     server.registerPrompt(

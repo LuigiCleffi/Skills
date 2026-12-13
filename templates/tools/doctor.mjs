@@ -10,8 +10,8 @@
 // from someone else, ready to send), and "optional" for what only some tasks
 // need.
 //
-// Usage: node tools/doctor.mjs           # a list for a person
-//        node tools/doctor.mjs --json    # the same, for an agent
+// Usage: node docs/skills-code-kit/tools/doctor.mjs           # a list for a person
+//        node docs/skills-code-kit/tools/doctor.mjs --json    # the same, for an agent
 // Exit 1 when a required check fails, 2 when it cannot run (doctor.json missing
 // or broken).
 
@@ -21,7 +21,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptFile = fileURLToPath(import.meta.url);
-const projectDirectory = path.resolve(path.dirname(scriptFile), "..");
+const // The kit is installed in docs/skills-code-kit/, so the project is three folders up.
+projectDirectory = path.resolve(path.dirname(scriptFile), "../../..");
 
 export function runCheck(check, cwd = projectDirectory, exec = execSync) {
   if (check.exists) {
