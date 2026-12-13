@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { cleanUp, git, importFrom, makeProject, run, write } from "./helpers.mjs";
+import { cleanUp, git, importFrom, makeProject, run, write, kitPath } from "./helpers.mjs";
 
 after(cleanUp);
 
@@ -61,13 +61,13 @@ describe("rulers", () => {
     const byFile = new Map([["src/a.ts", new Set([1, 2, 3, 4, 5])], ["src/legacy.ts", new Set([1, 2, 3])]]);
     assert.deepEqual(rulers.judge({ rulers: [block] }, byFile, (file) => files[file] ?? null), [
       "src/a.ts:1 [long-comments] 3 lines of comment (at most 2): say it in fewer lines, or in the commit or the docs",
-      'src/clean.ts [long-comments] complies now: remove it from "legacy" in tools/rulers.json (the list only shrinks)',
+      'src/clean.ts [long-comments] complies now: remove it from "legacy" in docs/skills-code-kit/tools/rulers.json (the list only shrinks)',
     ]);
   });
 
   it("checks a real branch against its base, untracked files included", () => {
     const project = makeProject(["tools"]);
-    writeFileSync(path.join(project, "tools/rulers.json"), JSON.stringify({
+    writeFileSync(path.join(project, kitPath("tools/rulers.json")), JSON.stringify({
       base: "main",
       rulers: [{ name: "any-type", files: ["**/*.ts"], pattern: ":\\s*any\\b", allow: "ruler:allow-any" }],
     }));

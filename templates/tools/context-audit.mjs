@@ -6,9 +6,9 @@
 // a hook, or fetches a URL.
 //
 // Usage (from the project root):
-//   node tools/context-audit.mjs                 # text report
-//   node tools/context-audit.mjs --json          # the same, as JSON
-//   node tools/context-audit.mjs --budget 8000   # override tools/context-audit.json for one run
+//   node docs/skills-code-kit/tools/context-audit.mjs                 # text report
+//   node docs/skills-code-kit/tools/context-audit.mjs --json          # the same, as JSON
+//   node docs/skills-code-kit/tools/context-audit.mjs --budget 8000   # override tools/context-audit.json for one run
 //
 // What counts (docs/knowledge rules BR-0001 to BR-0005 in the kit's repository):
 //   Claude Code  CLAUDE.md, .claude/CLAUDE.md, CLAUDE.local.md (AGENTS.md only when none
@@ -460,13 +460,13 @@ function parseArguments(argv) {
       const value = argv[++index];
       if (!/^[1-9]\d*$/.test(value ?? "")) throw new UsageError(`--budget takes a positive whole number of tokens, not "${value ?? ""}".`);
       options.budget = Number(value);
-    } else throw new UsageError(`Unknown option: ${argument}. Usage: node tools/context-audit.mjs [--json] [--budget <tokens>]`);
+    } else throw new UsageError(`Unknown option: ${argument}. Usage: node docs/skills-code-kit/tools/context-audit.mjs [--json] [--budget <tokens>]`);
   }
   return options;
 }
 
 function configuredBudget(root) {
-  const relative = "tools/context-audit.json";
+  const relative = "docs/skills-code-kit/tools/context-audit.json";
   const text = readText(root, relative);
   if (text === null) return DEFAULT_BUDGET;
   let config;

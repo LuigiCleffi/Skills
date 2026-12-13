@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { cleanUp, makeProject, repoDirectory } from "./helpers.mjs";
+import { cleanUp, makeProject, repoDirectory, kitPath } from "./helpers.mjs";
 
 after(cleanUp);
 
@@ -15,7 +15,7 @@ function kit(project, ...args) {
   return { code: result.status, out: result.stdout + result.stderr };
 }
 
-const read = (project, file) => readFileSync(path.join(project, file), "utf8");
+const read = (project, file) => readFileSync(path.join(project, kitPath(file)), "utf8");
 
 describe("commands", () => {
   it("prints help, the version, and the groups without installing", () => {
@@ -25,7 +25,7 @@ describe("commands", () => {
     assert.equal(kit(project, "--version").out.trim(), version);
     assert.match(kit(project, "list").out, /^harness\s+.*also installs .*\bqa\b/m);
     assert.match(kit(project, "list").out, /^harness\s+.*also installs .*\bcontext-audit\b/m);
-    assert.match(kit(project, "list").out, /^context-audit\s+tools\/context-audit\.mjs/m);
+    assert.match(kit(project, "list").out, /^context-audit\s+docs\/skills-code-kit\/tools\/context-audit\.mjs/m);
     assert.equal(existsSync(path.join(project, "AGENTS.md")), false);
   });
 
@@ -52,16 +52,16 @@ describe("install --yes", () => {
     const project = makeProject();
     const { code } = kit(project, "install", "--groups", "harness,guards", "--yes");
     assert.equal(code, 0);
-    assert.ok(existsSync(path.join(project, "actions/qa.md")), "harness requires qa");
-    assert.ok(existsSync(path.join(project, "tools/context-audit.mjs")), "harness requires context-audit");
-    assert.ok(existsSync(path.join(project, "tools/context-audit.json")));
+    assert.ok(existsSync(path.join(project, kitPath("actions/qa.md"))), "harness requires qa");
+    assert.ok(existsSync(path.join(project, kitPath("tools/context-audit.mjs"))), "harness requires context-audit");
+    assert.ok(existsSync(path.join(project, kitPath("tools/context-audit.json"))));
     assert.match(read(project, "AGENTS.md"), /harness/i);
     assert.equal(JSON.parse(read(project, "harness/config.json")).enforce, "warn");
     const hooks = JSON.parse(read(project, ".claude/settings.json")).hooks.PreToolUse.map((entry) => entry.hooks[0].command);
     assert.deepEqual(hooks, [
-      'node "$CLAUDE_PROJECT_DIR"/harness/gate.mjs',
-      'node "$CLAUDE_PROJECT_DIR"/harness/gate.mjs issue',
-      'node "$CLAUDE_PROJECT_DIR"/guards/guard.mjs',
+      'node "$CLAUDE_PROJECT_DIR"/docs/skills-code-kit/harness/gate.mjs',
+      'node "$CLAUDE_PROJECT_DIR"/docs/skills-code-kit/harness/gate.mjs issue',
+      'node "$CLAUDE_PROJECT_DIR"/docs/skills-code-kit/guards/guard.mjs',
     ]);
   });
 
@@ -85,8 +85,8 @@ describe("install --yes", () => {
     assert.ok(existsSync(path.join(project, ".claude/agents/scrum-dev.md")));
     assert.equal(read(project, "CLAUDE.md"), "@AGENTS.md\n");
 
-    appendFileSync(path.join(project, "scrum/handoff.md"), "\nlocal note\n");
-    assert.match(kit(project, "install", "--groups", "scrum", "--yes").out, /Skipped to protect your changes:\n\s+- scrum\/handoff.md/);
+    appendFileSync(path.join(project, kitPath("scrum/handoff.md")), "\nlocal note\n");
+    assert.match(kit(project, "install", "--groups", "scrum", "--yes").out, /Skipped to protect your changes:\n\s+- docs\/skills-code-kit\/scrum\/handoff.md/);
     assert.match(read(project, "scrum/handoff.md"), /local note/);
     assert.equal(kit(project, "verify").code, 1);
 
@@ -108,7 +108,7 @@ describe("pipeline slash commands", () => {
     ]);
     const plan = read(project, ".claude/commands/kit-plan.md");
     assert.match(plan, /^description: ".+"$/m);
-    assert.match(plan, /Follow `ProductDefinition\/plan\.md` for: \$ARGUMENTS/);
+    assert.match(plan, /Follow `docs\/skills-code-kit\/ProductDefinition\/plan\.md` for: \$ARGUMENTS/);
     assert.match(plan, /- Next: `\/kit-spec`/);
     assert.match(read(project, ".claude/commands/kit-next.md"), /\| `\/kit-scenarios` \|/);
     assert.equal(existsSync(path.join(project, ".opencode")), false);
@@ -121,7 +121,7 @@ describe("pipeline slash commands", () => {
     const plan = read(project, ".opencode/commands/kit-plan.md");
     assert.match(plan, /- Next: `\/kit-research`.*when the domain/);
     assert.match(plan, /- If it does not apply, then: `\/kit-spec`/);
-    assert.match(read(project, ".opencode/commands/kit-next.md"), /node harness\/gate\.mjs status/);
+    assert.match(read(project, ".opencode/commands/kit-next.md"), /node docs\/skills-code-kit\/harness\/gate\.mjs status/);
   });
 
   it("ends /kit-uiux as a draft with open questions or as done, and only done moves on", () => {
@@ -158,7 +158,7 @@ describe("pipeline slash commands", () => {
 });
 
 describe("rerunning with fewer groups", () => {
-  const lockOf = (project) => JSON.parse(read(project, ".skills-code-kit/lock.json"));
+  const lockOf = (project) => JSON.parse(read(project, "docs/skills-code-kit/lock.json"));
 
   it("keeps the groups installed earlier in AGENTS.md and the lock", () => {
     const project = makeProject();
@@ -179,7 +179,7 @@ describe("rerunning with fewer groups", () => {
     kit(project, "install", "--groups", "bdd", "--yes");
     const lock = lockOf(project);
     delete lock.groups;
-    writeFileSync(path.join(project, ".skills-code-kit/lock.json"), JSON.stringify(lock));
+    writeFileSync(path.join(project, "docs/skills-code-kit/lock.json"), JSON.stringify(lock));
 
     assert.match(kit(project, "install", "--groups", "dev", "--yes").out, /keeps the groups installed earlier: bdd/);
     assert.ok(read(project, "AGENTS.md").includes("actions/bdd.md"));
@@ -194,12 +194,12 @@ describe("hooks for checks and worktrees", () => {
     kit(project, "install", "--groups", "checks,worktrees", "--yes");
     const hooks = JSON.parse(read(project, ".claude/settings.json")).hooks;
     assert.deepEqual(hooks.PreToolUse, [
-      { matcher: "Bash|mcp__.*create_pull_request", hooks: [{ type: "command", command: 'node "$CLAUDE_PROJECT_DIR"/checks/checks.mjs hook' }] },
+      { matcher: "Bash|mcp__.*create_pull_request", hooks: [{ type: "command", command: 'node "$CLAUDE_PROJECT_DIR"/docs/skills-code-kit/checks/checks.mjs hook' }] },
     ]);
     assert.equal(hooks.SessionStart.length, 1);
     assert.equal(hooks.SessionStart[0].matcher, undefined);
     assert.match(hooks.SessionStart[0].hooks[0].command, /worktree-slot\.mjs --hook$/);
-    assert.match(read(project, "AGENTS.md"), /node checks\/checks.mjs/);
+    assert.match(read(project, "AGENTS.md"), /node docs\/skills-code-kit\/checks\/checks.mjs/);
   });
 
   it("leaves them out when told to", () => {
@@ -224,7 +224,7 @@ describe("harness helpers", () => {
     const project = makeProject();
     kit(project, "install", "--groups", "harness", "--yes", "--no-checks");
     const hooks = JSON.parse(read(project, ".claude/settings.json")).hooks;
-    assert.equal(hooks.UserPromptSubmit[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR"/harness/gate.mjs brief');
+    assert.equal(hooks.UserPromptSubmit[0].hooks[0].command, 'node "$CLAUDE_PROJECT_DIR"/docs/skills-code-kit/harness/gate.mjs brief');
     assert.ok(hooks.PreToolUse.some((entry) => entry.matcher === "mcp__.*__(save_issue|create_issue|update_issue)"));
 
     const without = makeProject();

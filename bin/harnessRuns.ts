@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { kitPath } from "./paths.js";
 
 type HarnessConfig = {
   modes?: Record<string, unknown>;
@@ -36,9 +37,9 @@ export type StageStatus = "pending" | "done" | "skipped" | "n/a";
 const postCodeStages = ["dev", "review", "qa", "code-review"];
 
 async function loadGate(projectDirectory: string): Promise<Gate> {
-  const gateFile = path.join(projectDirectory, "harness", "gate.mjs");
+  const gateFile = path.join(projectDirectory, kitPath("harness/gate.mjs"));
   if (!existsSync(gateFile)) {
-    throw new Error("The harness is not installed in this project (harness/gate.mjs is missing).");
+    throw new Error("The harness is not installed in this project (docs/skills-code-kit/harness/gate.mjs is missing).");
   }
   return (await import(pathToFileURL(gateFile).href)) as Gate;
 }
@@ -110,7 +111,7 @@ export async function openRun(
 
   if (unknown.length > 0) {
     throw new Error(
-      `Unknown trigger(s): ${unknown.join(", ")}. Defined in harness/config.json: ${Object.keys(config.triggers ?? {}).join(", ") || "none"}.`,
+      `Unknown trigger(s): ${unknown.join(", ")}. Defined in docs/skills-code-kit/harness/config.json: ${Object.keys(config.triggers ?? {}).join(", ") || "none"}.`,
     );
   }
 

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { cleanUp, makeProject, repoDirectory } from "./helpers.mjs";
+import { cleanUp, makeProject, repoDirectory, kitPath } from "./helpers.mjs";
 
 after(cleanUp);
 
@@ -15,13 +15,13 @@ function kit(project, ...args) {
   return { code: result.status, out: result.stdout + result.stderr, stdout: result.stdout, stderr: result.stderr };
 }
 
-const read = (project, file) => readFileSync(path.join(project, file), "utf8");
+const read = (project, file) => readFileSync(path.join(project, kitPath(file)), "utf8");
 const write = (project, file, content) => {
-  mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
-  writeFileSync(path.join(project, file), content);
+  mkdirSync(path.dirname(path.join(project, kitPath(file))), { recursive: true });
+  writeFileSync(path.join(project, kitPath(file)), content);
 };
-const lockOf = (project) => JSON.parse(read(project, ".skills-code-kit/lock.json"));
-const saveLock = (project, lock) => write(project, ".skills-code-kit/lock.json", JSON.stringify(lock));
+const lockOf = (project) => JSON.parse(read(project, "docs/skills-code-kit/lock.json"));
+const saveLock = (project, lock) => write(project, "docs/skills-code-kit/lock.json", JSON.stringify(lock));
 const sha = (text) => createHash("sha256").update(text).digest("hex");
 
 // Every file in the project with its content, to compare before and after.
@@ -40,7 +40,7 @@ const install = (project, ...extra) => kit(project, "install", "--groups", "chec
 function makeStale(project, file) {
   write(project, file, "// an older template\n");
   const lock = lockOf(project);
-  lock.files[file] = sha("// an older template\n");
+  lock.files[kitPath(file)] = sha("// an older template\n");
   saveLock(project, lock);
 }
 
@@ -201,7 +201,7 @@ describe("update does less than the install where an answer is not recorded", ()
     const result = kit(project, "update");
     assert.equal(result.code, 0, result.out);
     assert.doesNotMatch(result.out, /Checks found in the project/);
-    assert.match(kit(project, "update", "--suggest-checks").out, /Wrote them to checks\/config\.json/);
+    assert.match(kit(project, "update", "--suggest-checks").out, /Wrote them to docs\/skills-code-kit\/checks\/config\.json/);
   });
 
   it("does not set the output style again once the developer cleared it", () => {
@@ -240,8 +240,8 @@ describe("update --dry-run", () => {
     const preview = kit(project, "update", "--dry-run");
     assert.equal(preview.code, 0, preview.out);
     assert.deepEqual(tree(project), before);
-    assert.match(preview.out, /Would update:[\s\S]*checks\/checks\.mjs/);
-    assert.match(preview.out, /Would keep[\s\S]*guards\/guard\.mjs/);
+    assert.match(preview.out, /Would update:[\s\S]*docs\/skills-code-kit\/checks\/checks\.mjs/);
+    assert.match(preview.out, /Would keep[\s\S]*docs\/skills-code-kit\/guards\/guard\.mjs/);
     assert.match(preview.out, /hooks and MCP registrations are not previewed/i);
     kit(project, "update");
     assert.notEqual(read(project, "checks/checks.mjs"), "// an older template\n");
@@ -253,7 +253,7 @@ describe("update --dry-run", () => {
     install(project);
     edit(project, "guards/guard.mjs");
     const preview = kit(project, "update", "--dry-run", "--overwrite");
-    assert.match(preview.out, /Would update:[\s\S]*guards\/guard\.mjs/);
+    assert.match(preview.out, /Would update:[\s\S]*docs\/skills-code-kit\/guards\/guard\.mjs/);
     assert.equal(read(project, "guards/guard.mjs"), "// my own change\n");
   });
 
@@ -349,5 +349,71 @@ describe("update that cannot run", () => {
     const result = kit(project, "update", "--groups", "dev");
     assert.equal(result.code, 2);
     assert.match(result.out, /install --groups/);
+  });
+});
+
+// A kit older than 1.18.0 installed at the project root, with its records in
+// .skills-code-kit/ and the design rules in docs/design/. Built here by moving
+// a fresh install back to that layout.
+function rootLayoutInstall() {
+  const project = makeProject();
+  kit(project, "install", "--groups", "checks,guards,design-rules", "--yes", "--agents", "none");
+  const kitFolder = path.join(project, "docs/skills-code-kit");
+  const lock = JSON.parse(readFileSync(path.join(kitFolder, "lock.json"), "utf8"));
+  const old = (file) => file.replace(/^docs\/skills-code-kit\//, "").replace(/^docs\/design-system\//, "docs/design/");
+  for (const file of Object.keys(lock.files)) {
+    if (old(file) === file) continue;
+    mkdirSync(path.dirname(path.join(project, old(file))), { recursive: true });
+    renameSync(path.join(project, file), path.join(project, old(file)));
+  }
+  lock.files = Object.fromEntries(Object.entries(lock.files).map(([file, hash]) => [old(file), hash]));
+  lock.hooks = lock.hooks.map((hook) => ({ ...hook, command: hook.command.replace("/docs/skills-code-kit/", "/") }));
+  mkdirSync(path.join(project, ".skills-code-kit"));
+  writeFileSync(path.join(project, ".skills-code-kit/lock.json"), JSON.stringify(lock));
+  renameSync(path.join(kitFolder, "profile.json"), path.join(project, ".skills-code-kit/profile.json"));
+  rmSync(path.join(project, "docs/skills-code-kit/lock.json"));
+  const settings = path.join(project, ".claude/settings.json");
+  writeFileSync(settings, readFileSync(settings, "utf8").replaceAll("/docs/skills-code-kit/", "/"));
+  rmSync(kitFolder, { recursive: true });
+  rmSync(path.join(project, "docs/design-system"), { recursive: true });
+  return project;
+}
+
+describe("an install made before 1.18.0", () => {
+  it("moves into docs/skills-code-kit/ and docs/design-system/, keeping edits and pointing the hooks at the new folder", () => {
+    const project = rootLayoutInstall();
+    writeFileSync(path.join(project, "guards/guard.mjs"), "// my own change\n");
+    writeFileSync(path.join(project, "docs/design/BEHAVIOR.md"), "# Behavior\n");
+
+    const preview = kit(project, "update", "--dry-run");
+    assert.equal(preview.code, 0);
+    assert.match(preview.out, /Would move \d+ file\(s\) into docs\/skills-code-kit/);
+    assert.ok(existsSync(path.join(project, ".skills-code-kit/lock.json")), "the dry run moves nothing");
+
+    const { code, out } = kit(project, "update");
+    assert.equal(code, 0, out);
+    assert.match(out, /Moved \d+ file\(s\) into docs\/skills-code-kit/);
+    assert.match(out, /Skipped to protect your changes:\n\s+- docs\/skills-code-kit\/guards\/guard\.mjs/);
+    for (const gone of [".skills-code-kit", "guards", "checks", "tools", "actions", "docs/design"]) {
+      assert.equal(existsSync(path.join(project, gone)), false, `${gone} is still there`);
+    }
+    assert.equal(readFileSync(path.join(project, "docs/skills-code-kit/guards/guard.mjs"), "utf8"), "// my own change\n");
+    assert.equal(readFileSync(path.join(project, "docs/design-system/BEHAVIOR.md"), "utf8"), "# Behavior\n");
+    assert.ok(existsSync(path.join(project, "docs/design-system/RULES.md")));
+    assert.ok(existsSync(path.join(project, "docs/skills-code-kit/profile.json")));
+
+    const settings = readFileSync(path.join(project, ".claude/settings.json"), "utf8");
+    const commands = settings.match(/CLAUDE_PROJECT_DIR\\"\/[^ "\\]+/g);
+    assert.ok(commands.length > 0);
+    assert.ok(commands.every((command) => command.includes("/docs/skills-code-kit/")), commands.join("\n"));
+    assert.equal(new Set(commands).size, commands.length, "no hook was added twice");
+    assert.ok(lockOf(project).hooks.every((hook) => hook.command.includes("/docs/skills-code-kit/")));
+    assert.equal(kit(project, "verify").code, 1, "verify reports the kept edit");
+  });
+
+  it("asks for update before verify", () => {
+    const { code, stderr } = kit(rootLayoutInstall(), "verify");
+    assert.equal(code, 2);
+    assert.match(stderr, /Run `npx skills-code-kit update` to move it into docs\/skills-code-kit\//);
   });
 });

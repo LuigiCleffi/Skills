@@ -1,18 +1,18 @@
 ---
 name: design-rules
-description: "Keep the project's interface rules: docs/design/RULES.md, one file of rules with stable IDs (laws, components, tokens, motion, data, writing, permissions, accessibility, verification, and a list of defects that must not come back), routed by what is being built, with the reasons in docs/design/BEHAVIOR.md. Turn a design decision into a rule, a UI defect found by QA or review into a DONT entry, and a disagreement between code and rules into a fix. Use when the user says \"add a design rule\", \"this keeps happening in the UI\", \"set up our interface rules\", or when uiux, ui-review, or qa finds a rule missing; never to build a screen."
+description: "Keep the project's interface rules: docs/design-system/RULES.md, one file of rules with stable IDs (laws, components, tokens, motion, data, writing, permissions, accessibility, verification, and a list of defects that must not come back), routed by what is being built, with the reasons in docs/design-system/BEHAVIOR.md. Turn a design decision into a rule, a UI defect found by QA or review into a DONT entry, and a disagreement between code and rules into a fix. Use when the user says \"add a design rule\", \"this keeps happening in the UI\", \"set up our interface rules\", or when uiux, ui-review, or qa finds a rule missing; never to build a screen."
 ---
 
 # design-rules — The Interface Rules, With IDs
 
 ## Purpose and ownership
 
-Without written rules, every screen re-decides the same things and the same defects return. `design-rules` keeps one file an agent reads before any UI work, with rules short enough to check and IDs stable enough to cite. It owns `docs/design/RULES.md` and `docs/design/BEHAVIOR.md`; it does not build screens.
+Without written rules, every screen re-decides the same things and the same defects return. `design-rules` keeps one file an agent reads before any UI work, with rules short enough to check and IDs stable enough to cite. It owns `docs/design-system/RULES.md` and `docs/design-system/BEHAVIOR.md`; it does not build screens.
 
 ## The files
 
-- **`docs/design/RULES.md`**: the rules. A routing table first (what is being built → paths → which groups to read), then the groups: `L` laws in priority order, `K` components, `T` tokens and type, `M` motion, `D` data honesty, `W` writing, `P` permissions, `Z` accessibility, `V` verification, and `DONT`, the defects found in this product. Add groups the product needs (a group for an assistant's behavior, for a customer portal, for navigation).
-- **`docs/design/BEHAVIOR.md`**: the reason behind each rule that is not obvious, by ID, with the story that produced it. Agents read it only when a rule is unclear.
+- **`docs/design-system/RULES.md`**: the rules. A routing table first (what is being built → paths → which groups to read), then the groups: `L` laws in priority order, `K` components, `T` tokens and type, `M` motion, `D` data honesty, `W` writing, `P` permissions, `Z` accessibility, `V` verification, and `DONT`, the defects found in this product. Add groups the product needs (a group for an assistant's behavior, for a customer portal, for navigation).
+- **`docs/design-system/BEHAVIOR.md`**: the reason behind each rule that is not obvious, by ID, with the story that produced it. Agents read it only when a rule is unclear.
 
 ## Workflow
 

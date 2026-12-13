@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { cleanUp, git, importFrom, makeProject, run, write } from "./helpers.mjs";
+import { cleanUp, git, importFrom, makeProject, run, write, kitPath } from "./helpers.mjs";
 
 after(cleanUp);
 
 async function guardIn(project, changes = {}) {
-  const configFile = path.join(project, "guards/config.json");
+  const configFile = path.join(project, kitPath("guards/config.json"));
   const config = { ...JSON.parse(readFileSync(configFile, "utf8")), ...changes };
   writeFileSync(configFile, JSON.stringify(config));
   const guard = await importFrom(project, "guards/guard.mjs");

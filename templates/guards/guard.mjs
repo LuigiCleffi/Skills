@@ -14,7 +14,7 @@
 // It reads the tool call, not the shell's mind: it parses the command text,
 // so it is a safety net against accidents, not a sandbox.
 //
-// Usage: node guards/guard.mjs   (reads the hook JSON on stdin; exit 2 blocks)
+// Usage: node docs/skills-code-kit/guards/guard.mjs   (reads the hook JSON on stdin; exit 2 blocks)
 
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
@@ -25,7 +25,8 @@ import { fileURLToPath } from "node:url";
 const BLOCKED = 2;
 const guardFile = fileURLToPath(import.meta.url);
 const guardDirectory = path.dirname(guardFile);
-export const projectDirectory = path.resolve(guardDirectory, "..");
+export const // The kit is installed in docs/skills-code-kit/, so the project is three folders up.
+projectDirectory = path.resolve(guardDirectory, "../../..");
 
 export function loadConfig() {
   return JSON.parse(readFileSync(path.join(guardDirectory, "config.json"), "utf8"));
@@ -306,7 +307,7 @@ function productionReason(config, segment, name, args) {
   const words = [...args, ...env];
   const action = `${name} ${verbs.slice(0, 3).join(" ")}`;
   if (hasMarker(words, markers)) {
-    return `${action} changes production (guards/config.json "production"); production changes go through the deploy pipeline or the user`;
+    return `${action} changes production (docs/skills-code-kit/guards/config.json "production"); production changes go through the deploy pipeline or the user`;
   }
   if (settings.requireNonProduction && !hasMarker(words, safe)) {
     return `${action} changes a target the command does not prove is non-production; name it explicitly (${safe.join(", ") || "set nonProductionMarkers"}) or ask the user`;
@@ -394,7 +395,7 @@ export function scopeProblem(config, target, cwd, sessionId) {
     return null;
   }
   if (claimed === unit) return null;
-  return `this session works in ${claimed}, and ${relative} belongs to ${unit} (guards/config.json "sessionScope"); open a new session for ${unit}`;
+  return `this session works in ${claimed}, and ${relative} belongs to ${unit} (docs/skills-code-kit/guards/config.json "sessionScope"); open a new session for ${unit}`;
 }
 
 const branchChanging = new Set(["commit", "push", "merge", "rebase", "cherry-pick", "revert", "am", "pull"]);
@@ -494,7 +495,7 @@ export function bashProblem(config, command, cwd = projectDirectory, sessionId =
       ...((name === "sed" || name === "perl") && args.some((arg) => /^-[a-zA-Z]*i/.test(arg)) ? words : []),
     ];
     const protectedTarget = writeTargets.find((word) => isProtected(config, word, here));
-    if (protectedTarget) return `${protectedTarget} is protected (guards/config.json "protectedPaths"); let the project's tool write it`;
+    if (protectedTarget) return `${protectedTarget} is protected (docs/skills-code-kit/guards/config.json "protectedPaths"); let the project's tool write it`;
 
     const production = productionReason(config, segment, name, args) ?? queryReason(config, segment, name, args);
     if (production) return production;
@@ -508,7 +509,7 @@ export function bashProblem(config, command, cwd = projectDirectory, sessionId =
     if (outOfScope) return outOfScope;
 
     const elsewhere = writeTargets.map((word) => otherWorktree(config, word, here)).find(Boolean);
-    if (elsewhere) return `${elsewhere} is another worktree (guards/config.json "worktreeIsolation"); work only in this session's own worktree`;
+    if (elsewhere) return `${elsewhere} is another worktree (docs/skills-code-kit/guards/config.json "worktreeIsolation"); work only in this session's own worktree`;
 
     if (onProtected) {
       const sub = name === "git" ? args.find((arg) => !arg.startsWith("-")) : null;
@@ -540,10 +541,10 @@ export function toolProblem(config, input) {
   }
   if (tool === "Read" || tool === "Grep" || tool === "Glob") return null;
   if (isProtected(config, target, cwd)) {
-    return `${target} is protected (guards/config.json "protectedPaths"); let the project's tool write it`;
+    return `${target} is protected (docs/skills-code-kit/guards/config.json "protectedPaths"); let the project's tool write it`;
   }
   const elsewhere = otherWorktree(config, target, cwd);
-  if (elsewhere) return `${elsewhere} is another worktree (guards/config.json "worktreeIsolation"); work only in this session's own worktree`;
+  if (elsewhere) return `${elsewhere} is another worktree (docs/skills-code-kit/guards/config.json "worktreeIsolation"); work only in this session's own worktree`;
   const outOfScope = scopeProblem(config, target, cwd, input.session_id);
   if (outOfScope) return outOfScope;
   const branch = (config.protectedBranches ?? []).length > 0 ? currentBranch(path.dirname(path.resolve(cwd, target))) ?? currentBranch(cwd) : null;

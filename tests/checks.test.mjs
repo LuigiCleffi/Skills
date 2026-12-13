@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
-import { cleanUp, git, importFrom, makeProject, run, write } from "./helpers.mjs";
+import { cleanUp, git, importFrom, makeProject, run, write, kitPath } from "./helpers.mjs";
 
 after(cleanUp);
 
@@ -10,7 +10,7 @@ after(cleanUp);
 // have a base to measure the diff against.
 function repo(checks) {
   const project = makeProject(["checks"]);
-  const configFile = path.join(project, "checks/config.json");
+  const configFile = path.join(project, kitPath("checks/config.json"));
   const config = { ...JSON.parse(readFileSync(configFile, "utf8")), base: "main", checks };
   writeFileSync(configFile, JSON.stringify(config));
   git(project, "init", "-q", "-b", "main");

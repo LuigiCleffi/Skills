@@ -14,7 +14,7 @@
 // removed from the list.
 //
 // Usage:
-//   node tools/rulers.mjs [--base origin/main]
+//   node docs/skills-code-kit/tools/rulers.mjs [--base origin/main]
 // The base is --base, else $CHECKS_BASE (set by checks/checks.mjs), else the
 // config's "base". Untracked files count as all added. A diff wider than
 // "maxFiles" files, or a branch in "skipBranches" (an accumulator of work
@@ -148,7 +148,7 @@ export function judge(config, byFile, read) {
     for (const file of ruler.legacy ?? []) {
       const text = read(file);
       if (text !== null && violations(ruler, text.split("\n")).length === 0) {
-        problems.push(`${file} [${ruler.name}] complies now: remove it from "legacy" in tools/rulers.json (the list only shrinks)`);
+        problems.push(`${file} [${ruler.name}] complies now: remove it from "legacy" in docs/skills-code-kit/tools/rulers.json (the list only shrinks)`);
       }
     }
   }

@@ -26,6 +26,8 @@ import { checksUnconfigured } from "./checksConfig.js";
 import { briefHookCommand, checksHookCommand, guardsHookCommand, harnessHookCommand, issueHookCommand, updateHookCommand, worktreeHookCommand } from "./hooks.js";
 import { blockToWrite, detectProfileSafely, extractBlock, profileBlock, profileFile, profileJson, readStoredProfile, suggestChecks, type Profile, type SuggestedCheck } from "./profile.js";
 import { detectLanguages, languagesSection, type DetectedLanguage } from "./languages.js";
+import { installedPath, kitPath, withInstalledPaths } from "./paths.js";
+import { hasRootLayout, moveRootLayout, planLayoutMove, type LayoutMove } from "./migrate.js";
 import { detectMcpClients, mcpClients, registerMcpServer } from "./mcpConfig.js";
 
 type Skill = {
@@ -315,20 +317,20 @@ const skills: Skill[] = [
   {
     value: "cycle-metrics",
     name: "Cycle metrics",
-    description: "tools/cycle-metrics.mjs: the numbers of a sprint or any window from git and GitHub (merged pull requests, time to merge and to a first look, reviewless merges, size, CI failures, reverts, releases, escaped defects), each next to the previous window, with fixed definitions",
+    description: "docs/skills-code-kit/tools/cycle-metrics.mjs: the numbers of a sprint or any window from git and GitHub (merged pull requests, time to merge and to a first look, reviewless merges, size, CI failures, reverts, releases, escaped defects), each next to the previous window, with fixed definitions",
     files: ["tools/cycle-metrics.mjs"],
   },
   {
     value: "context-audit",
     name: "Context audit",
-    description: "tools/context-audit.mjs: what Claude Code, Codex, and OpenCode each load from the project before the first prompt (instruction files and imports, skill and agent descriptions, MCP servers and hooks named), largest first, against a token budget CI can enforce",
+    description: "docs/skills-code-kit/tools/context-audit.mjs: what Claude Code, Codex, and OpenCode each load from the project before the first prompt (instruction files and imports, skill and agent descriptions, MCP servers and hooks named), largest first, against a token budget CI can enforce",
     files: ["tools/context-audit.mjs", "tools/context-audit.json"],
   },
   {
     value: "design-rules",
     name: "Interface rules with IDs",
-    description: "docs/design/RULES.md: the product's interface rules with stable IDs (laws, components, tokens, motion, data, writing, permissions, accessibility, verification) and the defects that must not come back, routed by what is being built",
-    files: ["actions/design-rules.md", "docs/design/RULES.md", "tools/palette-check.mjs", "tools/palette.json"],
+    description: "docs/design-system/RULES.md: the product's interface rules with stable IDs (laws, components, tokens, motion, data, writing, permissions, accessibility, verification) and the defects that must not come back, routed by what is being built",
+    files: ["actions/design-rules.md", "docs/design-system/RULES.md", "tools/palette-check.mjs", "tools/palette.json"],
   },
   {
     value: "writing-style",
@@ -469,7 +471,7 @@ const skills: Skill[] = [
     value: "uiux",
     name: "UI/UX decisions",
     description: "Design handoff between specs and dev, plus the UI/UX skill library",
-    files: ["actions/uiux.md", "actions/uiux/behavior-preview.md", "actions/uiux/component-states.md", "actions/uiux/app-standards.md", "UIUX/README.md"],
+    files: ["actions/uiux.md", "actions/uiux/behavior-preview.md", "actions/uiux/component-states.md", "actions/uiux/app-standards.md", "actions/uiux/design-system.md", "UIUX/README.md"],
     directories: ["UIUX"],
   },
   {
@@ -869,18 +871,45 @@ are clearly communicated.
 `;
 }
 
+let templateFileSet: Promise<ReadonlySet<string>> | undefined;
+
+function allTemplateFiles(): Promise<ReadonlySet<string>> {
+  templateFileSet ??= listTemplateFiles(".").then((files) => new Set(files));
+  return templateFileSet;
+}
+
+// The text an agent reads, with each template path rewritten to the path the
+// file is installed at.
+async function withKitPaths(text: string): Promise<string> {
+  return withInstalledPaths(text, await allTemplateFiles());
+}
+
+// The bytes a template file is installed with, or null when there is none.
+async function installedTemplate(templateFile: string): Promise<Buffer | null> {
+  const source = path.join(templateDirectory, templateFile);
+  if (!(await exists(source))) return null;
+  const content = await readFile(source);
+  return templateFile.endsWith(".md") ? Buffer.from(await withKitPaths(content.toString("utf8")), "utf8") : content;
+}
+
+// The installed path of every template file, mapped back to its template.
+async function templateSources(): Promise<Map<string, string>> {
+  return new Map([...(await allTemplateFiles())].map((file) => [installedPath(file), file]));
+}
+
 async function readIncoming(
   file: string,
   generatedFiles: Map<string, string>,
 ): Promise<Buffer> {
   const generatedContent = generatedFiles.get(file);
-  if (generatedContent !== undefined) return Buffer.from(generatedContent, "utf8");
+  if (generatedContent !== undefined) return Buffer.from(await withKitPaths(generatedContent), "utf8");
 
-  const source = path.join(templateDirectory, file);
-  if (!(await exists(source))) {
-    throw new Error(`Template not found: ${file}\nExpected location: ${source}`);
+  const templateFile = (await templateSources()).get(file);
+  const content = templateFile ? await installedTemplate(templateFile) : null;
+  if (!content) {
+    throw new Error(`Template not found for ${file}\nExpected location: ${path.join(templateDirectory, templateFile ?? file)}`);
   }
-  return readFile(source);
+  return content;
 }
 
 function printList(title: string, files: string[], mark: string): void {
@@ -1024,7 +1053,7 @@ async function installFiles(
   }
 
   console.log(
-    `\nRecorded what was installed in .skills-code-kit/lock.json. Run \`npx skills-code-kit verify\` to see what changed since.`,
+    `\nRecorded what was installed in ${lockFile}. Run \`npx skills-code-kit verify\` to see what changed since.`,
   );
   console.log("\nHappy coding!\n");
   return { installed, updated, upToDate, skipped };
@@ -1034,6 +1063,7 @@ async function main(): Promise<InstallResult | null> {
   console.log("\n🧹 Clean Code Installer\n");
 
   console.log(`Target project: ${projectDirectory}\n`);
+  reportLayoutMove(await moveRootLayout(projectDirectory), "Moved");
 
   if (options.groups) {
     const selectedSkills = withRequiredSkills(skills.filter((skill) => options.groups?.includes(skill.value)));
@@ -1091,7 +1121,7 @@ async function installedGroups(): Promise<string[]> {
   if (!lock) return [];
   if (Array.isArray(lock.groups)) return lock.groups.filter((value) => skills.some((skill) => skill.value === value));
   return skills
-    .filter((skill) => skill.files.every((file) => file in lock.files))
+    .filter((skill) => skill.files.every((file) => installedPath(file) in lock.files || file in lock.files))
     .map((skill) => skill.value);
 }
 
@@ -1154,7 +1184,7 @@ async function installSkills(selectedSkills: Skill[]): Promise<InstallResult | n
 
   const skillFiles = await Promise.all(selectedSkills.map(listSkillFiles));
   const filesToInstall = [
-    ...new Set([...skillFiles.flat(), ...generatedFiles.keys()]),
+    ...new Set([...skillFiles.flat().map(installedPath), ...generatedFiles.keys()]),
   ];
 
   if (!options.dryRun) {
@@ -1175,7 +1205,7 @@ async function installSkills(selectedSkills: Skill[]): Promise<InstallResult | n
     return null;
   }
 
-  harnessConfigExisted = await exists(path.join(projectDirectory, "harness", "config.json"));
+  harnessConfigExisted = await exists(path.join(projectDirectory, kitPath("harness/config.json")));
   const result = await installFiles(filesToInstall, generatedFiles, listedSkills.map((skill) => skill.value));
   if (options.dryRun) return result;
 
@@ -1311,7 +1341,7 @@ async function addHook(event: string, command: string, matcher: string | undefin
 
 async function currentEnforcement(): Promise<"warn" | "block" | null> {
   try {
-    const config = JSON.parse(await readFile(path.join(projectDirectory, "harness", "config.json"), "utf8")) as { enforce?: unknown };
+    const config = JSON.parse(await readFile(path.join(projectDirectory, kitPath("harness/config.json")), "utf8")) as { enforce?: unknown };
     return config.enforce === "warn" || config.enforce === "block" ? config.enforce : null;
   } catch {
     return null;
@@ -1320,7 +1350,7 @@ async function currentEnforcement(): Promise<"warn" | "block" | null> {
 
 // Sets "enforce" in the installed harness/config.json, keeping the rest.
 async function setHarnessEnforcement(level: "warn" | "block"): Promise<void> {
-  const configPath = path.join(projectDirectory, "harness", "config.json");
+  const configPath = path.join(projectDirectory, kitPath("harness/config.json"));
   try {
     const config = JSON.parse(await readFile(configPath, "utf8")) as Record<string, unknown>;
     if (config.enforce === level) return;
@@ -1350,7 +1380,7 @@ async function offerHarnessHook(): Promise<void> {
       {
         name: "No hook",
         value: "none",
-        description: "Use node harness/gate.mjs check from a git hook or CI instead",
+        description: "Use node docs/skills-code-kit/harness/gate.mjs check from a git hook or CI instead",
       },
     ],
   }));
@@ -1363,7 +1393,7 @@ async function offerHarnessHook(): Promise<void> {
   resolved.harness = choice;
   if (choice === "none") {
     console.log(
-      "\nSkipped the hook. Run `node harness/gate.mjs check` from a git pre-commit hook or CI to check the harness instead.\n",
+      "\nSkipped the hook. Run `node docs/skills-code-kit/harness/gate.mjs check` from a git pre-commit hook or CI to check the harness instead.\n",
     );
     return;
   }
@@ -1422,12 +1452,12 @@ async function offerChecksHook(): Promise<void> {
   resolved.checks = enable;
 
   if (!enable) {
-    console.log("\nSkipped the checks hook. Run `node checks/checks.mjs` from a git pre-push hook instead.\n");
+    console.log("\nSkipped the checks hook. Run `node docs/skills-code-kit/checks/checks.mjs` from a git pre-push hook instead.\n");
     return;
   }
 
   await addPreToolUseHook(checksHookCommand, "Bash|mcp__.*create_pull_request", "checks");
-  console.log('List the commands that prove a change in checks/config.json "checks" ("when" limits one to the paths it covers). To run them on every push too, add `node checks/checks.mjs` to your git pre-push hook.\n');
+  console.log('List the commands that prove a change in docs/skills-code-kit/checks/config.json "checks" ("when" limits one to the paths it covers). To run them on every push too, add `node docs/skills-code-kit/checks/checks.mjs` to your git pre-push hook.\n');
 }
 
 async function offerWorktreeHook(): Promise<void> {
@@ -1451,13 +1481,13 @@ async function offerGuardsHook(): Promise<void> {
   resolved.guards = enable;
 
   if (!enable) {
-    console.log("\nSkipped the guards hook. guards/guard.mjs reads the same hook JSON if you wire it into another tool.\n");
+    console.log("\nSkipped the guards hook. docs/skills-code-kit/guards/guard.mjs reads the same hook JSON if you wire it into another tool.\n");
     return;
   }
 
   await addPreToolUseHook(guardsHookCommand, "Bash|Read|Edit|Write|MultiEdit|NotebookEdit", "guards");
   console.log(
-    'List the folders your tools must own (migrations, generated code) in guards/config.json "protectedPaths", the branches nobody commits to directly in "protectedBranches", and the words that name your production cloud targets (a project, profile, or context such as "prod") in "production.markers".\n',
+    'List the folders your tools must own (migrations, generated code) in docs/skills-code-kit/guards/config.json "protectedPaths", the branches nobody commits to directly in "protectedBranches", and the words that name your production cloud targets (a project, profile, or context such as "prod") in "production.markers".\n',
   );
 }
 
@@ -1586,7 +1616,7 @@ async function writeProfile(profile: Profile, chosen: { block: string; kept: boo
 async function offerSuggestedChecks(profile: Profile): Promise<void> {
   // update repeats recorded answers; suggested checks are an install-time confirmation.
   if (updating && options.suggestChecks === undefined) return;
-  const configPath = path.join(projectDirectory, "checks", "config.json");
+  const configPath = path.join(projectDirectory, kitPath("checks/config.json"));
   let config: { checks?: SuggestedCheck[] } & Record<string, unknown>;
   try {
     config = JSON.parse(await readFile(configPath, "utf8"));
@@ -1602,17 +1632,17 @@ async function offerSuggestedChecks(profile: Profile): Promise<void> {
   for (const check of suggestions) console.log(`  - ${check.name}: ${check.command}`);
 
   const write = await answer("--suggest-checks or --no-suggest-checks", options.suggestChecks, () => false, () => confirm({
-    message: "Write these to checks/config.json as the commands that prove a change?",
+    message: "Write these to docs/skills-code-kit/checks/config.json as the commands that prove a change?",
     default: true,
   }));
   if (!write) {
-    console.log("Left checks/config.json as it was. Add the ones you want under \"checks\".\n");
+    console.log("Left docs/skills-code-kit/checks/config.json as it was. Add the ones you want under \"checks\".\n");
     return;
   }
   // The lock keeps the hash of the shipped file on purpose: the file then reads
   // as changed, and a later install keeps these commands instead of resetting them.
   await writeFile(configPath, `${JSON.stringify({ ...config, checks: suggestions }, null, 2)}\n`, "utf8");
-  console.log("Wrote them to checks/config.json.\n");
+  console.log(`Wrote them to ${kitPath("checks/config.json")}.\n`);
 }
 
 // `skills-code-kit doctor` reports whether the kit is installed correctly.
@@ -1688,6 +1718,14 @@ async function runUpdate(args: string[]): Promise<number> {
   }
 
   try {
+    if (hasRootLayout(projectDirectory)) {
+      if (options.dryRun) {
+        reportLayoutMove(await planLayoutMove(projectDirectory), "Would move");
+        console.log("Run `npx skills-code-kit update` to move them; the dry run of the rest works once they are moved.");
+        return 0;
+      }
+      reportLayoutMove(await moveRootLayout(projectDirectory), "Moved");
+    }
     const lock = await readLock(projectDirectory);
     if (!lock) {
       console.error(`update: no install found (${lockFile}). Run \`npx skills-code-kit\` to install the kit.`);
@@ -1727,13 +1765,32 @@ async function runUpdate(args: string[]): Promise<number> {
   }
 }
 
+// Says what moving an install made before 1.18.0 did, or would do.
+function reportLayoutMove(plan: LayoutMove | null, verb: "Moved" | "Would move"): void {
+  if (!plan) return;
+  console.log(`\nThis install keeps the kit at the project root, from a kit older than 1.18.0. ${verb} ${plan.moves.length} file(s) into ${kitPath("")} and docs/design-system/.`);
+  if (plan.hooks > 0) console.log(`${verb === "Moved" ? "Pointed" : "Would point"} ${plan.hooks} hook command(s) in .claude/settings.json at the new folder.`);
+  if (plan.kept.length > 0) {
+    console.log("Left in place, because a file already sits at the new path (compare them, keep one, and delete the other):");
+    for (const file of plan.kept) console.log(`  - ${file}`);
+  }
+}
+
 // `skills-code-kit verify` reports installed files that were edited, deleted,
-// or have a newer template, using .skills-code-kit/lock.json.
+// or have a newer template, using docs/skills-code-kit/lock.json.
 async function runVerify(): Promise<number> {
-  const report = await verifyProject(projectDirectory, templateDirectory);
+  if (hasRootLayout(projectDirectory)) {
+    console.error("verify: this install keeps the kit at the project root, from a kit older than 1.18.0. Run `npx skills-code-kit update` to move it into docs/skills-code-kit/ first.");
+    return 2;
+  }
+  const sources = await templateSources();
+  const report = await verifyProject(projectDirectory, async (file) => {
+    const templateFile = sources.get(file);
+    return templateFile ? installedTemplate(templateFile) : null;
+  });
 
   if (!report) {
-    console.log("No .skills-code-kit/lock.json here. Run `npx skills-code-kit` to install and record the files.");
+    console.log(`No ${lockFile} here. Run \`npx skills-code-kit\` to install and record the files.`);
     return 1;
   }
 
@@ -1743,7 +1800,7 @@ async function runVerify(): Promise<number> {
     for (const file of files) console.log(`  - ${file}`);
   };
 
-  console.log(`Checked ${report.checked} installed file(s) against .skills-code-kit/lock.json.`);
+  console.log(`Checked ${report.checked} installed file(s) against ${lockFile}.`);
   section("Changed since installed:", report.modified);
   section("Deleted since installed:", report.missing);
   section(`Newer template in skills-code-kit ${await packageVersion()}:`, report.outdated);

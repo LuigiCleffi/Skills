@@ -3,7 +3,7 @@
 // path (harness/gate.mjs, guards/guard.mjs) run exactly as installed.
 
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -13,28 +13,36 @@ export const templateDirectory = path.join(repoDirectory, "templates");
 
 const created = [];
 
+// The kit installs its files under docs/skills-code-kit/. Tests name a kit file
+// by its template path (`harness/gate.mjs`); this gives its installed path.
+export const kitDirectory = "docs/skills-code-kit";
+const kitFolders = new Set(readdirSync(templateDirectory).filter((name) => name !== "docs" && !name.startsWith(".")));
+export function kitPath(file) {
+  return kitFolders.has(file.split("/")[0]) ? path.posix.join(kitDirectory, file) : file;
+}
+
 export function makeProject(templateFolders = []) {
   const project = realpathSync(mkdtempSync(path.join(os.tmpdir(), "skills-code-kit-test-")));
   created.push(project);
   for (const folder of templateFolders) {
-    cpSync(path.join(templateDirectory, folder), path.join(project, folder), { recursive: true });
+    cpSync(path.join(templateDirectory, folder), path.join(project, kitPath(folder)), { recursive: true });
   }
   return project;
 }
 
 export function write(project, file, content) {
-  const target = path.join(project, file);
+  const target = path.join(project, kitPath(file));
   mkdirSync(path.dirname(target), { recursive: true });
   writeFileSync(target, content);
   return target;
 }
 
 export function importFrom(project, file) {
-  return import(`${pathToFileURL(path.join(project, file)).href}?t=${Date.now()}-${Math.random()}`);
+  return import(`${pathToFileURL(path.join(project, kitPath(file))).href}?t=${Date.now()}-${Math.random()}`);
 }
 
 export function run(project, script, args = [], input = "", env = {}) {
-  const result = spawnSync(process.execPath, [path.join(project, script), ...args], {
+  const result = spawnSync(process.execPath, [path.join(project, kitPath(script)), ...args], {
     cwd: project,
     input,
     encoding: "utf8",

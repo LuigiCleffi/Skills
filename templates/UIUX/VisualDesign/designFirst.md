@@ -16,13 +16,13 @@ The brief is a few plain sentences, written into `UIUXDecisions.md`:
 
 ## 2. Make the mockup
 
-Write one self-contained HTML file per screen, under `docs/design/mockups/<feature>/<screen>.html` unless the project keeps prototypes elsewhere.
+Write one folder per page under `docs/design-system/preview/` (`index.html`, `styles.css`, `script.js`, inner pages as nested folders), linking the shared `preview/tokens.css`, as `actions/uiux/design-system.md` describes; ask the user first whether to keep the previews there, unless `docs/design-system/decisions.md` records the answer. A project that keeps prototypes elsewhere keeps them there.
 
-- **Tokens, not values.** Put the project's tokens at the top as CSS custom properties, copied from the real token source with a comment naming that source, and style everything through them. A value the design needs that no token has is marked `/* new token */`, so it becomes a token decision rather than a literal in the build.
+- **Tokens, not values.** Keep the project's tokens as CSS custom properties in `preview/tokens.css`, copied from the real token source with a comment naming that source, and style everything through them. A value the design needs that no token has is marked `/* new token */`, so it becomes a token decision rather than a literal in the build.
 - **The project's components, drawn.** Draw each block as the component the inventory names (the same button, the same table, the same card) so the mockup shows what the build will be. A block with no matching component is marked as a candidate with an HTML comment.
 - **Semantic HTML.** Real headings, buttons, links, labels, and landmarks, so the mockup can be checked for structure and contrast.
-- **No external requests.** No CDN scripts, remote fonts, or hotlinked images: fonts and images come from the project's assets or system fonts, and a missing image is a plain box with its intended size and a label. The file opens offline.
-- **States side by side.** When a state changes the layout (empty, error, loading, no permission), add it as another section of the same file or a sibling file named for the state.
+- **No external requests.** No CDN scripts, remote fonts, or hotlinked images: fonts and images come from the project's assets or system fonts, and a missing image is a plain box with its intended size and a label. The page opens offline.
+- **States side by side.** When a state changes the layout (empty, error, loading, no permission), add it as another section of the page, switched by `script.js`.
 - **Placeholders marked.** Anything invented to make the screen legible (a person's name, a quote, a logo) carries `data-placeholder` so it is easy to find and replace.
 
 Build each screen in one pass, then refine it with small edits. Do not start over for each comment.
@@ -32,7 +32,7 @@ Build each screen in one pass, then refine it with small edits. Do not start ove
 - Open the mockup in the browser pane, or give the user the file path to open, and take a screenshot at the brief's viewport (the **viewport shot**, what the user sees on load) plus a full-page shot (the **review shot**, to judge everything below the fold).
 - Describe each screen in one line and name the choices that need the user's decision (density, emphasis, what comes first).
 - Before calling the mockup done, check it like a build: contrast of every text and control pair, clipped or overlapping text, touch targets, and how it reflows at a phone width.
-- Change it on the user's comments, and record the approved version (file and commit) in `UIUXDecisions.md` as the visual target. Inside a `uiux` run, the paths and shots go in the run's final message with the open questions, and the user's comments come back in the next run.
+- Change it on the user's comments, and record the approved version (folder and commit) in `UIUXDecisions.md` as the visual target, and the approved direction in `docs/design-system/decisions.md`. Inside a `uiux` run, the paths and shots go in the run's final message with the open questions, and the user's comments come back in the next run.
 
 Show the screens before writing production code. If the user already asked for the build, say you are moving on to it after showing them; otherwise ask which screens to build when that is unclear.
 

@@ -28,6 +28,6 @@ Part of `actions/uiux.md`. Read it before writing the first behavior preview of 
    | Cancel order | US-2, AC-2.1 | List | confirmation dialog naming the order | ConfirmCancel | UX-06 |
 
 4. **Add a sequence diagram** (`sequenceDiagram`) for an action whose screen waits on the backend, when the order of calls changes what the user sees (optimistic update, retry, timeout).
-5. **Make a prototype when the screen is new or redesigned**, or when the user asks: a local HTML prototype (`UIUX/VisualDesign/designFirst.md`) on the visual target (step 5 of `actions/uiux.md`), where every action in the table can be clicked and leads to the state the diagram says, with the copy from section 5. It is a throwaway file outside the production code; record its path in section 7. The diagram stays in the record either way, because `tdd` writes one test per arrow.
+5. **Make a prototype when the screen is new or redesigned**, or when the user asks: a page preview (`actions/uiux/design-system.md`: `index.html`, `styles.css`, and `script.js` in the page's folder) on the visual target (step 5 of `actions/uiux.md`), where every action in the table can be clicked and leads to the state the diagram says, with the copy from section 5. It stays outside the production code; record its folder in section 7. The diagram stays in the record either way, because `tdd` writes one test per arrow.
 
 Every action in the spec appears in a diagram, and every arrow traces to the spec or a UX ID.

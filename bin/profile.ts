@@ -329,7 +329,7 @@ export function extractBlock(content: string): string | null {
   return start === -1 || end === -1 || end < start ? null : content.slice(start, end + profileEnd.length);
 }
 
-export const profileFile = ".skills-code-kit/profile.json";
+export const profileFile = "docs/skills-code-kit/profile.json";
 
 type StoredProfile = { facts?: Fact[]; blockSha256?: string };
 

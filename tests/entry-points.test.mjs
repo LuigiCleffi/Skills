@@ -25,7 +25,7 @@ const INVOCATIONS = {
   "tools/doctor.mjs": { files: { "tools/doctor.json": JSON.stringify({ checks: [{ name: "Node.js", run: "node --version" }] }) } },
   "tools/kit-update.mjs": {
     args: ["--check"],
-    files: { ".skills-code-kit/lock.json": JSON.stringify({ version: "1.0.0", groups: ["dev"] }), "fakebin/npm": "#!/bin/sh\necho 9.9.9\n" },
+    files: { "docs/skills-code-kit/lock.json": JSON.stringify({ version: "1.0.0", groups: ["dev"] }), "fakebin/npm": "#!/bin/sh\necho 9.9.9\n" },
     fakeNpm: true,
   },
   "tools/mermaid-check.mjs": {},

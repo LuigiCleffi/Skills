@@ -11,11 +11,11 @@
 // in the worktree for the app's scripts to load.
 //
 // Usage (from inside any worktree):
-//   node tools/worktree-slot.mjs           # assign or reuse this worktree's slot and write the file
-//   node tools/worktree-slot.mjs --print   # print the variables without writing
-//   node tools/worktree-slot.mjs --list    # list every worktree and its slot
-//   node tools/worktree-slot.mjs --hook    # as a SessionStart hook: one line for the agent, never fails
-//   node tools/worktree-slot.mjs --orphans [--yes]   # slots of removed worktrees, and their cleanup
+//   node docs/skills-code-kit/tools/worktree-slot.mjs           # assign or reuse this worktree's slot and write the file
+//   node docs/skills-code-kit/tools/worktree-slot.mjs --print   # print the variables without writing
+//   node docs/skills-code-kit/tools/worktree-slot.mjs --list    # list every worktree and its slot
+//   node docs/skills-code-kit/tools/worktree-slot.mjs --hook    # as a SessionStart hook: one line for the agent, never fails
+//   node docs/skills-code-kit/tools/worktree-slot.mjs --orphans [--yes]   # slots of removed worktrees, and their cleanup
 //
 // In tools/worktree.json, "include" names a file in the main checkout that
 // lists untracked files a new worktree needs (.env.local, say), copied when
@@ -211,7 +211,7 @@ function main() {
       console.log(`slot ${orphan.slot} (was ${worktree}): ${Object.entries(orphan.variables).filter(([name]) => name !== "WORKTREE_SLOT").map(([name, value]) => `${name}=${value}`).join(", ")}${command ? `\n    cleanup: ${command}` : ""}`);
     }
     if (!template) {
-      console.log('\nSet "cleanup" in tools/worktree.json (for example "dropdb --if-exists {DATABASE_NAME}") to clean these up with --yes.');
+      console.log('\nSet "cleanup" in docs/skills-code-kit/tools/worktree.json (for example "dropdb --if-exists {DATABASE_NAME}") to clean these up with --yes.');
       return 0;
     }
     if (!args.includes("--yes")) {
@@ -245,11 +245,11 @@ function main() {
 
   const inherited = Object.values(orphans).find((orphan) => orphan.slot === slot && slot > 0);
   const warning = inherited
-    ? `Slot ${slot} still has resources from a removed worktree (${Object.entries(inherited.variables).filter(([name]) => name !== "WORKTREE_SLOT").map(([name, value]) => `${name}=${value}`).join(", ")}); clean them up first: node tools/worktree-slot.mjs --orphans`
+    ? `Slot ${slot} still has resources from a removed worktree (${Object.entries(inherited.variables).filter(([name]) => name !== "WORKTREE_SLOT").map(([name, value]) => `${name}=${value}`).join(", ")}); clean them up first: node docs/skills-code-kit/tools/worktree-slot.mjs --orphans`
     : null;
 
   const output = path.join(here, config.output ?? ".worktree-slot.env");
-  writeFileSync(output, `# Written by tools/worktree-slot.mjs for slot ${slot}. Do not commit.\n${body}\n`, "utf8");
+  writeFileSync(output, `# Written by docs/skills-code-kit/tools/worktree-slot.mjs for slot ${slot}. Do not commit.\n${body}\n`, "utf8");
   const mainCheckout = listWorktrees(cwd)[0];
   const copied = config.include ? provisionFiles(mainCheckout, here, config.include) : [];
   const linked = linkDependencies(mainCheckout, here, config.linkDependencies ?? []);

@@ -5,9 +5,9 @@
 // means. Reads git and GitHub (through the gh CLI) only; it never writes.
 //
 // Usage:
-//   node tools/cycle-metrics.mjs                          # the last 14 days and the 14 before
-//   node tools/cycle-metrics.mjs --since 2026-11-03 --until 2026-11-16
-//   node tools/cycle-metrics.mjs --markdown               # a table for the review, instead of JSON
+//   node docs/skills-code-kit/tools/cycle-metrics.mjs                          # the last 14 days and the 14 before
+//   node docs/skills-code-kit/tools/cycle-metrics.mjs --since 2026-11-03 --until 2026-11-16
+//   node docs/skills-code-kit/tools/cycle-metrics.mjs --markdown               # a table for the review, instead of JSON
 //
 // Definitions (UTC days, both ends included):
 //   merged            pull requests merged in the window
